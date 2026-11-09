@@ -1825,12 +1825,24 @@ def cmd_run() -> int:
     start_watchdog()
     start_command_listener()
 
-    try:
-        ensure_jail()
-    except (DockerError, subprocess.SubprocessError) as exc:
-        log(f"jail setup failed: {exc}", level="ERROR")
-        ntfy(f"Could not set up the sandbox: {exc}", title="NIGHTSHIFT: startup failed",
-             priority="urgent")
+    # The weekly backup's after-hook brings containers back with a plain
+    # `docker start`, which ignores depends_on, so the orchestrator can come up
+    # before dind is answering (2026-11-05: "lookup docker ... no such host").
+    # One failed attempt used to leave the loop running with no sandbox until a
+    # manual restart, so retry for a few minutes before giving up.
+    for attempt in range(1, 11):
+        try:
+            ensure_jail()
+            break
+        except (DockerError, subprocess.SubprocessError) as exc:
+            if attempt < 10:
+                log(f"jail setup failed (attempt {attempt}/10), retrying in 30s: {exc}",
+                    level="WARN")
+                time.sleep(30)
+                continue
+            log(f"jail setup failed: {exc}", level="ERROR")
+            ntfy(f"Could not set up the sandbox: {exc}", title="NIGHTSHIFT: startup failed",
+                 priority="urgent")
 
     state = state_load()
     gov = Governor(cfg)
