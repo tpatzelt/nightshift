@@ -63,6 +63,11 @@ services:
       # Read-only: the loop clones a charter's project from here into a bare repo
       # under /data/repos. Nothing ever writes back to Tim's working copies.
       - ${NS_CODING_DIR:-/home/tim/coding}:/coding:ro
+      # ...except that the tree also holds every homelab secret. Nothing here
+      # needs them (clones take tracked files only), so an empty tmpfs hides them.
+      - type: tmpfs
+        target: /coding/homelab/secrets
+        tmpfs: {size: 1m}
     networks: [nightshift-net]
     healthcheck:
       test: ["CMD", "python3", "/app/healthcheck.py"]
@@ -91,11 +96,19 @@ services:
     volumes:
       - ./data:/data
       - ./charters:/charters:ro
+      # Lists the repositories the charter form offers. Homelab secrets are
+      # masked, as in the orchestrator.
       - ${NS_CODING_DIR:-/home/tim/coding}:/coding:ro
-    # No published port: Caddy reaches it over caddy_network, and *.dev is a
-    # LAN-only wildcard. See the Caddyfile note - the UI can spend real money,
-    # so it sits behind basic auth there.
-    networks: [nightshift-net, caddy_network]
+      - type: tmpfs
+        target: /coding/homelab/secrets
+        tmpfs: {size: 1m}
+    # No published port: Caddy reaches it over nightshift_network, and *.dev is
+    # a LAN-only wildcard. See the Caddyfile note - the UI can spend real money,
+    # so it sits behind basic auth there. The dashboard itself has no login and
+    # basic auth only covers traffic through Caddy, so it is not on the shared
+    # caddy_network: nightshift_network holds just Caddy, the homelab's
+    # blackbox-exporter and this container.
+    networks: [nightshift-net, nightshift_network]
     healthcheck:
       test: ["CMD", "python3", "-c",
              "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8080/api/health', timeout=5).status == 200 else 1)"]
@@ -113,7 +126,8 @@ volumes:
 networks:
   nightshift-net:
     name: nightshift-net
-  # Created by the homelab caddy stack; the dashboard joins it to be proxied.
-  caddy_network:
+  # Created by the homelab (scripts/restart-services.sh); shared with Caddy so
+  # the dashboard can be proxied.
+  nightshift_network:
     external: true
-    name: caddy_network
+    name: nightshift_network
