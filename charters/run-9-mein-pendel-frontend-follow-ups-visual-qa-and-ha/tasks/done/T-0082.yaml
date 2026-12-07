@@ -1,0 +1,49 @@
+depends_on:
+- T-0045
+new_tests_required: false
+attempts: 0
+notes:
+- Render with `uv run python tests/visual_pages.py .shots/pages`, then shoot today-board
+  and index at 360/1280 × light/dark × de/en (16 shots) into .shots/ (lesson 1). Open
+  every one.
+- Replace the T-0075 re-check rows with one row per opened shot. Each row names only
+  the strings shown in that row's language and records at least one detail specific
+  to that shot, such as where the h1 wraps or the footer link spacing.
+- Remove the 'Widths below are border boxes' sentence, or give real widths and say
+  which box they measure (lesson 11).
+- This is an audit. Do not fix anything here; file any new defect as a followup (lesson
+  7).
+created: 2026-11-09T14:11:25+0100
+max_diff_lines: 200
+timeout_min: 40
+max_turns: 70
+status: done
+id: T-0082
+project: mein-pendel
+charter_goal: G1
+roadmap_ref: M1
+title: Re-check today-board and index in all eight combinations after the footer gap
+  fix, and rewrite the copy-pasted T-0075 rows with per-shot observations
+why: The T-0075 re-check rows in today.md and static-pages.md are identical across
+  combinations. They name both languages' strings in single-language rows, and they
+  claim 'Widths below are border boxes' with no widths given (T-0075 reviewer). G1
+  requires each page to be seen by eye in all eight combinations. Re-rendering after
+  T-0045 also confirms the English footer fix on these pages.
+acceptance:
+- uv run pytest -q
+- '! grep -q ''Gleis N statt M / Platform N instead of M'' docs/visual-qa/today.md'
+- '! grep -q ''Widths below are border boxes'' docs/visual-qa/today.md'
+- '! grep -q ''Widths below are border boxes'' docs/visual-qa/static-pages.md'
+allowed_paths:
+- docs/visual-qa/today.md
+- docs/visual-qa/static-pages.md
+protected_paths:
+- docs/CHARTER.md
+- src/**
+- tests/**
+- Dockerfile
+- deploy/**
+- .github/**
+rank: 8
+merged_sha: 8c9a93d
+merged_at: 2026-11-10T00:40:18+0100

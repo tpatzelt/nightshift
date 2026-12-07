@@ -1,0 +1,84 @@
+depends_on:
+- T-0177
+new_tests_required: true
+attempts: 1
+notes:
+- 'Add margin-top: var(--space-2) to the existing ''figcaption'' rule in site.css.
+  Do not add a new rule.'
+- 'Add test_figcaption_uses_space_token, which reads CSS via _site_css(empty_site),
+  strips comments, finds the figcaption rule and asserts margin-top: var(--space-2),
+  with a message.'
+- Take viewport shots (--height 800) of the footprint section and one other chart
+  on index.html and index.en.html at 360 and 1280, light and dark, d28. Report what
+  you saw.
+- "attempt 1: reviewer said revise: The CSS change is a single in-place edit of the\
+  \ existing figcaption rule, as the task asked, and it uses the right token. The\
+  \ test parses the rule with comments and @media blocks stripped and splits the selector\
+  \ list. It would fail with the change reverted, because margins would be [], and\
+  \ its failure message shows the actual value. Gates pass, the diff stays within\
+  \ allowed_paths, and it carries no risk. It cannot merge yet because the charter's\
+  \ visual-check rule was skipped entirely, and that check is what proves the reported\
+  \ defect is fixed. I built the d28 site and took two shots myself, but the sandbox\
+  \ guard blocks reading files outside /work, and as a read-only reviewer I could\
+  \ not write them inside /work. So I have not seen the result either, and I make\
+  \ no claim about how it looks.\nBlocking, fix all of these:\n  1. Visual check missing\
+  \ (charter constraint, task note 3, lessons 7 and 9). The charter says every visual\
+  \ task checks its pages at 360px and 1280px, in light and dark mode, and says in\
+  \ its report what it saw. Task note 3 asks for viewport shots (--height 800) of\
+  \ the footprint section and one other chart, on index.html and index.en.html, at\
+  \ 360 and 1280, light and dark, with the d28 data. The worker's assumptions say\
+  \ they took none of these, and they listed the visual check as a followup. The task's\
+  \ own defect is 'the caption sits tight under the x-axis title', so whether it is\
+  \ fixed can only be judged by eye. Take the 8 shots for each chart from a 28-day\
+  \ synthetic build (for example `ns-screenshot --width 360 --height 800 [--dark]\
+  \ <site>/index.html#footprint site-out/shots/<name>.png`, and the same for one other\
+  \ chart such as #availability). Open every PNG. In the report, name the files you\
+  \ opened and say whether the caption now clears the axis title in each one. The\
+  \ change also reaches map.html's .map-profile figcaption, so open one map shot over\
+  \ http as well (lesson 8). Commit no screenshots."
+- 'attempt 1 handoff from the worker:
+
+  T-0184 done: css rule + test committed; screenshots not taken.'
+created: 2026-11-11T06:11:38+0100
+max_diff_lines: 50
+timeout_min: 30
+max_turns: 40
+status: done
+id: T-0184
+project: berlin-bike-data
+charter_goal: G3
+roadmap_ref: M3
+title: 'index.html and index.en.html, 360px, light and dark, with data: the footprint
+  figcaption sits tight under the x-axis title; give figcaption a token top margin'
+why: G3 lists spacing that does not follow the tokens. T-0160's worker found that
+  the chart caption touches the axis title. figcaption has no margin, so it sits directly
+  under the SVG.
+acceptance:
+- PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_layout.py -k figcaption_uses_space_token
+allowed_paths:
+- src/berlinbikes/site/static/site.css
+- tests/test_site_layout.py
+protected_paths:
+- src/berlinbikes/analysis/**
+- src/berlinbikes/site/templates/**
+- deploy/**
+- Dockerfile
+- .github/**
+rank: 4
+prior_blocking:
+- 'Visual check missing (charter constraint, task note 3, lessons 7 and 9). The charter
+  says every visual task checks its pages at 360px and 1280px, in light and dark mode,
+  and says in its report what it saw. Task note 3 asks for viewport shots (--height
+  800) of the footprint section and one other chart, on index.html and index.en.html,
+  at 360 and 1280, light and dark, with the d28 data. The worker''s assumptions say
+  they took none of these, and they listed the visual check as a followup. The task''s
+  own defect is ''the caption sits tight under the x-axis title'', so whether it is
+  fixed can only be judged by eye. Take the 8 shots for each chart from a 28-day synthetic
+  build (for example `ns-screenshot --width 360 --height 800 [--dark] <site>/index.html#footprint
+  site-out/shots/<name>.png`, and the same for one other chart such as #availability).
+  Open every PNG. In the report, name the files you opened and say whether the caption
+  now clears the axis title in each one. The change also reaches map.html''s .map-profile
+  figcaption, so open one map shot over http as well (lesson 8). Commit no screenshots.'
+saved_attempt: 17d64be
+merged_sha: 188114b
+merged_at: 2026-11-11T16:07:57+0100

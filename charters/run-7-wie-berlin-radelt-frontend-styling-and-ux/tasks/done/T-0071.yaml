@@ -1,0 +1,51 @@
+depends_on: []
+new_tests_required: true
+attempts: 0
+notes:
+- 'Add one test function next to the other _SourcesTable users, e.g. test_sources_table_collector_survives_a_nested_table.
+  Feed _sources_table() an inline string: a <table class="sources-table" role="table">
+  whose first <td> holds a nested <table><tr><td>inner</td></tr></table>, followed
+  by a second <td>after</td> in the outer table. Then add a separate non-sources <table><tr><td>outside</td></tr></table>
+  after it.'
+- Assert tables == 1, that 'after' appears in the collected cells (this fails without
+  the depth counter), that 'outside' does not, and that table_roles == ['table'].
+- Before trusting the test, temporarily break the depth handling locally (e.g. make
+  handle_endtag set _depth = 0 on any </table>), confirm the new test fails, then
+  restore it. Mention this in the commit body. Do not commit the mutation.
+- Tests only. No visual change, so no screenshots are needed; say so in the commit
+  body.
+- 'Follow lessons 1–4: run only this file first, then the full suite once in the foreground
+  with `timeout 1800`, and record the outcome honestly in the commit body.'
+created: 2026-10-12T08:27:40+0200
+max_diff_lines: 60
+timeout_min: 30
+max_turns: 30
+status: done
+id: T-0071
+project: berlin-bike-data
+charter_goal: G5
+roadmap_ref: M5
+title: 'Methodology tests: a unit test pins that a nested <table> inside .sources-table
+  does not end _SourcesTable collection early'
+why: Idle work (tests, within G5's methodology care). T-0067 added nesting-depth tracking
+  to the shared _SourcesTable collector in tests/test_site_methodology.py, but no
+  test exercises it. Reverting the depth counter would go unnoticed. The test must
+  feed the collector a small HTML string, not rebuild the site.
+acceptance:
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_methodology.py
+- test -z "$(git status --porcelain)"
+allowed_paths:
+- tests/test_site_methodology.py
+protected_paths:
+- src/**
+- tests/helpers/**
+- tests/conftest.py
+- tests/synthetic.py
+- tests/__pycache__/**
+- tests/helpers/__pycache__/**
+- pyproject.toml
+- uv.lock
+- deploy/**
+- Dockerfile
+merged_sha: 27f9d8a
+merged_at: 2026-10-12T08:28:39+0200

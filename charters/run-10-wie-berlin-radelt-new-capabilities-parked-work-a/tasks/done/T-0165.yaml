@@ -1,0 +1,46 @@
+depends_on: []
+new_tests_required: false
+attempts: 0
+notes:
+- '_ColumnHeaders: clear _article in handle_endtag(''article''), or keep a stack as
+  _ids does.'
+- '_NotEnoughData: count nested span depth and stop capturing only at the span that
+  opened the capture.'
+- 'Replace the days-collected regex with an equality check: STRINGS[''common.days_collected''][lang].format(days=<the
+  empty build''s real full-day count>, needed=MIN_FULL_DAYS) from berlinbikes.analysis.
+  Message names page and language.'
+- 'Weather-table header coverage with a hand-built payload: only if it fits the budget.
+  Otherwise report it as a followup.'
+created: 2026-11-11T02:15:42+0100
+max_diff_lines: 150
+timeout_min: 30
+max_turns: 40
+status: done
+id: T-0165
+project: berlin-bike-data
+charter_goal: G5
+roadmap_ref: M5
+title: 'tests/test_site_i18n.py: reset _ColumnHeaders._article at </article>, track
+  span depth in _NotEnoughData, and check the days-collected text against the filled-in
+  STRINGS template'
+why: Followups from the T-0155 review. The parsers can attribute headers to the wrong
+  article, or cut the title text short. The days-collected regex accepts any numbers,
+  so it checks less than it claims. Tests are made stricter, never looser.
+acceptance:
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_i18n.py
+allowed_paths:
+- tests/test_site_i18n.py
+protected_paths:
+- src/**
+- tests/conftest.py
+- tests/synthetic.py
+- tests/fixtures/**
+- pyproject.toml
+- uv.lock
+- Dockerfile
+- deploy/**
+- .github/**
+- '**/*.pyc'
+rank: 7
+merged_sha: aec9b84
+merged_at: 2026-11-11T03:31:51+0100

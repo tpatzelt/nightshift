@@ -1,0 +1,51 @@
+depends_on:
+- T-0147
+- T-0148
+- T-0149
+new_tests_required: true
+attempts: 0
+notes:
+- 'Add visual scenarios: ''today-holiday'' (now frozen on 2026-12-25, one flagged
+  card and one unflagged card) and ''commutes-holidays'' (one card with the flag on,
+  one off). The existing commute-new and commute-edit scenarios already show the checkbox.
+  Add a scoped test for each new scenario, as the skip-until scenarios have.'
+- 'This is an audit task (lesson 8): file defects as followups and do not fix them.
+  Before filing one, check docs/visual-qa/defects.md and say ''already tracked'' instead
+  of filing it again (for example, the nav spacing at 1280 is tracked by T-0153).'
+- 'Rows: 8 shots each for today-holiday, commutes-holidays and commute-new (checkbox
+  area), in the existing table format. Report rendered vs opened.'
+created: 2026-11-10T01:29:14+0100
+max_diff_lines: 400
+timeout_min: 60
+max_turns: 90
+status: done
+id: T-0150
+project: mein-pendel
+charter_goal: G6
+roadmap_ref: M10
+title: Visual check of the holiday skip on commute-new, commute-edit, commutes-list
+  and today-board, 360px and 1280px, light and dark, de and en
+why: 'M10 exit criteria and G1: the new checkbox, summary row and holiday card must
+  be checked by eye in all eight combinations.'
+acceptance:
+- uv run pytest -q tests/test_visual_pages.py
+- uv run python tests/visual_pages.py .shots/pages
+- grep -q 'today-holiday' docs/visual-qa/today.md
+- grep -q 'holiday' docs/visual-qa/commutes.md
+- test -z "$(git ls-files | grep -E '\.png$' | grep -v '^src/pendel/static/icons/')"
+- uv run pytest -q
+allowed_paths:
+- tests/visual_pages.py
+- tests/test_visual_pages.py
+- docs/visual-qa/today.md
+- docs/visual-qa/commutes.md
+- docs/visual-qa/setup-flow.md
+protected_paths:
+- docs/CHARTER.md
+- src/**
+- Dockerfile
+- deploy/**
+- pyproject.toml
+- uv.lock
+merged_sha: c5f35c4
+merged_at: 2026-11-10T04:19:30+0100

@@ -1,0 +1,147 @@
+depends_on:
+- T-0023
+new_tests_required: true
+attempts: 1
+notes:
+- 'This reworks parked T-0024. Its CLI, its 30/30/1/1 schedule test, its ttl=300 test,
+  its KeyError test and its stop test were all approved by the reviewer, so rebuild
+  them the same way. The ONLY blocking defect was the retry logic described below.
+  The branch was not merged: src/berlinbikes/__main__.py does not exist yet, and collector.py
+  only has poll_feed.'
+- Do NOT write gap rows, stale handling or exponential backoff sleeps here. That is
+  T-0025. In this task, a FeedError or an unexpected exception in one feed is logged
+  as a warning, and the loop continues with the other feeds.
+- 'Collector.run(stop: threading.Event | None = None, max_iterations: int | None =
+  None). Intervals: FEED_INTERVALS_S = 120 s for station_status and free_bike_status,
+  86400 s for station_information and vehicle_types. Never call time.sleep directly.
+  Always use self.clock.sleep.'
+- 'REQUIRED retry rule (this is what failed twice). Keep a per-feed dict `_retry_at:
+  dict[str, datetime]`. Whenever a poll raises (FeedError or any Exception), set _retry_at[feed]
+  = clock.now() + timedelta(seconds=min(FEED_INTERVALS_S[feed], 120)). When poll_feed
+  returns normally, delete _retry_at[feed]. Effective due time for a feed = max of
+  the values that exist among client.next_due(feed, interval) and _retry_at.get(feed).
+  If both are None (never attempted), the feed is due now. A feed is due iff now >=
+  effective due. Sleep until the earliest effective due across feeds. If that time
+  is already past, sleep 0 or skip the sleep, but never re-poll a feed whose _retry_at
+  is in the future. The ''1 s minimum'' clamp in the old notes is removed. Do not
+  use it as a retry schedule.'
+- 'Consequence to verify: after a feed has succeeded once, client.next_due stays in
+  the past during an outage (gbfs.py never clears _last_results on failure). The max()
+  with _retry_at is what stops the 1 Hz loop. Do not special-case next_due is None.'
+- '__main__.py: argparse with a `collect` subcommand that builds Settings.from_env(),
+  Storage(settings.data_dir), NextbikeSource(settings) and GbfsClient(user_agent=settings.user_agent,
+  ...), then runs until SIGTERM/SIGINT sets the stop event. `--help` and `collect
+  --help` must work with no env vars set, so build Settings only after parsing. The
+  charter forbids running `collect` against the live feed during the run, so never
+  execute it in tests or acceptance.'
+- 'Tests (tests/test_collector_loop.py) use the tests/helpers fixture-replay transport
+  and FakeClock: (a) simulate 1 hour with last_updated advancing on every call and
+  assert ~30 station_status and free_bike_cells snapshots, exactly 1 station_information
+  and 1 vehicle_types snapshot, and all sleeps equal to 120 s; (b) a fixture ttl of
+  300 s makes sleeps of 300 s; (c) a feed whose payload raises KeyError is logged
+  and the other feeds keep being polled; (d) a stop event set mid-run ends run() promptly.'
+- 'Required regression tests for the retry rule: (e) NEVER-SUCCEEDED: vehicle_types
+  returns a permanent 503. Run ~6 iterations and assert no sleep below 120 s (and
+  no 1.0 entries), and that vehicle_types is requested at most once per 120 s of simulated
+  time. Count requests in the handler. (f) SUCCEEDED-THEN-FAILING: restrict the source
+  to station_status only (a small Source stub with feeds=(''station_status'',)). The
+  handler returns the fixture with an advancing last_updated on call 0 and 503 on
+  every later call. Run 6 iterations and assert that every entry in clock.sleeps is
+  >= 120, that no entry is 1.0, and that the request count equals the iteration count.
+  (g) RECOVERY: after the failures in (f), returning 200 again clears _retry_at, and
+  the normal ttl schedule resumes.'
+- To let tests count requests and switch responses per call, you may extend fixture_replay_transport
+  in tests/helpers/__init__.py so an override can be a callable (request, call_count)
+  -> httpx.Response. Use a real type alias (e.g. `FeedOverride = httpx.Response |
+  Callable[[httpx.Request, int], httpx.Response]`), not a string. Keep the existing
+  behaviour for existing callers, and keep test_collector_poll.py green.
+- 'Budget: the parked T-0024 attempts fitted in about 400 lines. Keep the change small,
+  with no refactor of poll_feed.'
+- 'attempt 1: reviewer said revise: The production code looks correct. Collector.run
+  takes the max of client.next_due and _retry_at, sets the retry floor to min(interval,120)
+  on any exception, clears it on success, sleeps only through clock.sleep, and never
+  special-cases next_due being None. __main__.py builds Settings only after argparse
+  runs, so both --help commands work without env vars. The FeedOverride type alias
+  is a real alias and existing callers still work. Scope and diff size are within
+  limits, and there are no new dependencies or secrets.
+
+
+  Blocking problem: the regression tests for this exact defect would still pass if
+  the fix were removed. I tested this in a throwaway copy in /tmp: I replaced the
+  line `self._retry_at[feed_name] = ...` with `pass` and ran with PYTHONPATH pointed
+  at the copy. A plain run in the copy imported /work/src, so I had to force the path.
+  Result: tests (e) and (f) still PASS, and only (g) fails, and only because it reads
+  the private `_retry_at` dict. A direct probe of scenario (f) with the floor removed
+  made 6 requests in 120 s of simulated time. clock.sleeps was [120.0] and the clock
+  ended at 00:02:00. That is the hot loop that parked T-0024 twice, and test (f) does
+  not catch it. The reasons:
+
+  (f) The test checks `all(s >= 120 for s in clock.sleeps)`, `1.0 not in sleeps` and
+  request count == iterations. All three hold when the loop skips the sleep (sleep_for
+  <= 0) and re-polls at once. The checks need to tie requests to simulated time. For
+  example: assert len(clock.sleeps) == iterations - 1, or record clock.now() at each
+  request in the handler and assert consecutive request times are >= 120 s apart,
+  or assert clock.now() - NOW >= 120*(requests-1).
+
+  (e) Here the other healthy feeds drive the 120 s sleeps, so vehicle_types gets polled
+  once per iteration whether or not the floor exists. Record request timestamps in
+  the handler and assert gaps of >= 120 s. Better still, also add a variant where
+  only the failing feed is in the source (a never-succeeded single feed), so the sleep
+  schedule depends on _retry_at alone.
+
+  (g) Keep the private-attribute assert if you like, but it should not be the only
+  test that detects a missing retry floor. After recovery, also assert writes resume,
+  for example that the part-file count increases.
+
+
+  Non-blocking: test (a) allows 28–30 snapshots, which is fine. The worker''s assumption
+  that run() creates its own threading.Event when stop is None is reasonable.'
+created: 2026-10-02T12:49:48+0200
+max_diff_lines: 450
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0026
+project: berlin-bike-data
+charter_goal: G1
+roadmap_ref: M1
+title: 'Collector part 2 (rework of parked T-0024): ttl-aware run loop, failure retry
+  floor that never drops below 120 s, and `python -m berlinbikes collect`'
+why: 'G1 is a long-running process. It polls station_status and free_bike_status every
+  2 minutes and station_information and vehicle_types once a day, respects the feed
+  ttl, and must never hammer the feed while it is failing. T-0024 was parked after
+  two attempts because a failing feed still turned into a request every second. That
+  happened in two cases: a feed that never succeeded (fixed in attempt 2) and a feed
+  that succeeded once and then kept failing (still broken). This rework adds the loop
+  and CLI on top of the T-0023 poll step and makes the retry floor hold in both cases.'
+acceptance:
+- uv run pytest -q tests/test_collector_loop.py
+- uv run python -m berlinbikes --help
+- uv run python -m berlinbikes collect --help
+- uv run pytest -q
+allowed_paths:
+- src/berlinbikes/collector.py
+- src/berlinbikes/__main__.py
+- tests/test_collector_loop.py
+- tests/helpers/__init__.py
+protected_paths:
+- docs/CHARTER.md
+- LICENSE
+- README.md
+- tests/fixtures/**
+- '*.sql'
+- '*.sh'
+- '*.rb'
+- analysis/**
+- nyct2010_15b/**
+- taxi_zones/**
+- data/**
+- pyproject.toml
+- uv.lock
+- src/berlinbikes/gbfs.py
+- src/berlinbikes/storage.py
+- src/berlinbikes/schemas.py
+- src/berlinbikes/backoff.py
+rank: 0
+merged_sha: 189ca2f
+merged_at: 2026-10-02T13:13:02+0200

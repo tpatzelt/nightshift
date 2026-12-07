@@ -1,0 +1,48 @@
+depends_on: []
+new_tests_required: true
+attempts: 0
+notes:
+- Add one rule scoped to '.commute-card .status-paused' that uses type-scale and space
+  tokens only, with no new colors, so the badge is smaller than the today-page badge.
+  Keep the ⏸ icon and the text visible, and keep the 'status-paused' class and the
+  '.commute-paused' dashed border (tests pin them).
+- Add a test in tests/test_design.py that the '.commute-card .status-paused' rule
+  exists and uses a var(--font-size-*) token (check the real token names in :root).
+  Leave the today-page .status-paused rule unchanged.
+- 'Visual check (lessons 1 and 2): seed one active and one paused commute plus one
+  linked and one unlinked channel. Screenshot /commutes and /notifications at 360px
+  and 1280px in light and dark mode. If the action buttons overflow or overlap at
+  360px, fix that in style.css with tokens only. List the exact images you opened
+  in the commit body.'
+- No template or Python changes.
+created: 2026-10-12T17:19:16+0200
+max_diff_lines: 120
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0026
+project: mein-pendel
+charter_goal: G4
+roadmap_ref: M4
+title: Compact paused badge on commute cards and a 360px check of card action rows
+  on /commutes and /notifications
+why: 'G4 idle work (small CSS refactor): on /commutes the paused badge picks up the
+  large shared status-badge styling and crowds the card, as reported by the T-0020
+  worker and reviewer. The card action rows on /commutes and /notifications have never
+  been looked at at 360px with seeded data (followup from T-0019).'
+acceptance:
+- uv run pytest -q tests/test_design.py tests/test_web_commutes.py tests/test_web_notifications.py
+- uv run pytest -q
+allowed_paths:
+- src/pendel/static/css/style.css
+- tests/test_design.py
+protected_paths:
+- src/pendel/templates/**
+- src/pendel/*.py
+- tests/test_web_a11y.py
+- tests/test_web_commutes.py
+- Dockerfile
+- deploy/**
+- docs/CHARTER.md
+merged_sha: 42d871e
+merged_at: 2026-10-12T17:24:10+0200

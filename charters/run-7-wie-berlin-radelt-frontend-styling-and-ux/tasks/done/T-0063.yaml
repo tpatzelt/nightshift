@@ -1,0 +1,42 @@
+depends_on: []
+new_tests_required: true
+attempts: 0
+notes:
+- Test-only change with no visual effect, so no screenshots are needed. Say so in
+  the commit body.
+- Reuse the map_site fixture. For map.html and map.en.html, parse the h3#profile-title
+  text with an HTMLParser-based collector (lesson 15). Assert it is non-empty and
+  equals the label of the station the template uses as map_default. Check builder.py
+  to see which station that is (likely payload['stations'][0]) rather than assuming.
+- Put 'profile_title' in the test name so the acceptance -k filter selects it.
+created: 2026-10-12T06:32:06+0200
+max_diff_lines: 80
+timeout_min: 45
+max_turns: 40
+status: done
+id: T-0063
+project: berlin-bike-data
+charter_goal: G4
+roadmap_ref: M4
+title: 'Map page test: the no-JS #profile-title shows the same precomputed label as
+  profiles.json for the default station'
+why: 'G4 requires the map page to work without JS for a default selection. T-0059
+  made #profile-title read map_default.label, but no test pins it. The datalist and
+  select are already covered, and this is the third template use of the label.'
+acceptance:
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_map.py -k 'label
+  or profile_title'
+allowed_paths:
+- tests/test_site_map.py
+protected_paths:
+- docs/CHARTER.md
+- src/**
+- deploy/**
+- Dockerfile
+- pyproject.toml
+- uv.lock
+- '**/__pycache__/**'
+- '**/*.pyc'
+rank: 5
+merged_sha: fcc2898
+merged_at: 2026-10-12T06:38:15+0200

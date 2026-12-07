@@ -1,0 +1,113 @@
+depends_on:
+- T-0007
+new_tests_required: true
+attempts: 1
+notes:
+- Reuse T-0007's axes macro, class names, CHART_FONT_SIZE and tests/helpers/svg.py.
+  Do not create a parallel mechanism.
+- Colors cycle after 7 series, so give each cycle its own stroke-dasharray. Then no
+  two Bezirke share both color and dash.
+- Put the legend inside the <figure>, next to or directly under the plot, with dash-aware
+  swatches. Direct end-of-line labels are fine where they do not overlap.
+- 'Flow: keep the zero baseline and label it 0, and use a y-axis title with unit (de
+  ''Räder pro Stunde (netto, Mo–Fr)'' / en ''Bikes per hour (net, Mon–Fri)'').'
+- 'Headlines come only from plotted values. Bezirk availability: the Bezirk with the
+  lowest value at 8:00. Flow: the largest net loss between 6:00 and 10:00. Label each
+  with its Bezirk name and value.'
+- Keep the table fallbacks and the existing assertions in test_site_bezirk/test_site_flow.
+- "attempt 1: reviewer said revise: This is a first review. The diff stays within\
+  \ allowed_paths and serves G2/M2. Both Bezirk charts reuse T-0007's axes_frame,\
+  \ headline and dash_legend macros, CHART_FONT_SIZE and tests/helpers/svg.py. They\
+  \ now have ticks, gridlines, y-axis titles with units, a labelled 0 tick plus a\
+  \ zero line on the flow chart, a dash-aware legend inside the <figure>, and headlines\
+  \ taken from plotted values (lowest Bezirk at 8:00; largest net loss between 6:00\
+  \ and 10:00). The table fallbacks and the existing assertions are kept. The new\
+  \ tests would fail if the change were reverted: they check axis conventions, exact\
+  \ headline text against independently computed expectations, and zero-line position,\
+  \ so they are meaningful. I built the site from the synthetic dataset and checked\
+  \ the rendered SVG text: the headlines read 'BZ-C / 90 bikes at 8:00' and 'BZ-A\
+  \ / -3.0 bikes/h at 7:00', both inside the plot area. The NIGHTSHIFT guard blocked\
+  \ reading the screenshots from /tmp/shots, so I could not judge layout or contrast\
+  \ from images. That is not a blocker on its own; it is listed as a followup. The\
+  \ single blocking item is a build-crash regression: flow_chart calls min() on an\
+  \ empty sequence when an ok analysis result has no weekday Bezirk rows. The fix\
+  \ is small.\nBlocking, fix all of these:\n  1. src/berlinbikes/site/charts.py, flow_chart:\
+  \ the new headline code runs `min((series.hours[h], h, series.name) for series in\
+  \ bezirke for h in range(lo_hour, hi_hour + 1))` with no guard for an empty `bezirke`.\
+  \ `net_flow_by_bezirk` can return `status=\"ok\"` with no weekday rows. That happens,\
+  \ for example, when `station_areas` has no rows for the stations that had deltas:\
+  \ the `bezirk_deltas` JOIN then yields nothing. In that case `bezirk_names` is empty,\
+  \ `min()` raises `ValueError: min() arg is an empty sequence`, and `build_site`\
+  \ aborts for every page. Before this change the same input rendered an empty chart.\
+  \ `bezirk_availability_chart` already guards the same case (`or [0.0, 1.0]` and\
+  \ `if at_8:`). Fix: build the candidate list first and set `headline = None` when\
+  \ it is empty or its minimum is >= 0. Add a unit test that calls the headline selection\
+  \ with zero series, or with an ok result that has no weekday rows, and asserts that\
+  \ no exception is raised and `headline is None`."
+- 'attempt 1 handoff from the worker:
+
+  T-0008: charts.py/index.html/i18n/css/tests done (axes, dash cycles, legends, 2-line
+  headline). Targeted tests pass. Remaining: full suite run. Screenshot unreadable
+  (guard blocks /tmp/shots).'
+created: 2026-10-10T14:14:50+0200
+max_diff_lines: 600
+timeout_min: 55
+max_turns: 75
+status: done
+id: T-0008
+project: berlin-bike-data
+charter_goal: G2
+roadmap_ref: M2
+title: 'Bezirk availability and net-flow charts: axes, gridlines, unit titles, legend
+  beside the lines, headline callouts'
+why: 'G2: the Bezirk availability and net-flow charts are bare polylines in up to
+  12 cycling colors, with the legend detached below. Readers need axes with ticks,
+  a labelled zero line for flow, a legend that names the lines next to them, and a
+  called-out headline value.'
+acceptance:
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_charts.py tests/test_site_bezirk.py
+  tests/test_site_flow.py
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q
+- test -z "$(git status --porcelain)"
+allowed_paths:
+- src/berlinbikes/site/charts.py
+- src/berlinbikes/site/templates/index.html
+- src/berlinbikes/site/templates/_chart.html
+- src/berlinbikes/site/i18n.py
+- src/berlinbikes/site/static/site.css
+- tests/test_site_charts.py
+- tests/test_site_bezirk.py
+- tests/test_site_flow.py
+- tests/helpers/svg.py
+protected_paths:
+- src/berlinbikes/analysis/**
+- src/berlinbikes/collector.py
+- src/berlinbikes/gbfs.py
+- src/berlinbikes/weather.py
+- src/berlinbikes/storage.py
+- src/berlinbikes/cells.py
+- Dockerfile
+- deploy/**
+- .github/**
+- docs/CHARTER.md
+- pyproject.toml
+- uv.lock
+- data/**
+- upstream-nyc/**
+rank: 7
+prior_blocking:
+- 'src/berlinbikes/site/charts.py, flow_chart: the new headline code runs `min((series.hours[h],
+  h, series.name) for series in bezirke for h in range(lo_hour, hi_hour + 1))` with
+  no guard for an empty `bezirke`. `net_flow_by_bezirk` can return `status="ok"` with
+  no weekday rows. That happens, for example, when `station_areas` has no rows for
+  the stations that had deltas: the `bezirk_deltas` JOIN then yields nothing. In that
+  case `bezirk_names` is empty, `min()` raises `ValueError: min() arg is an empty
+  sequence`, and `build_site` aborts for every page. Before this change the same input
+  rendered an empty chart. `bezirk_availability_chart` already guards the same case
+  (`or [0.0, 1.0]` and `if at_8:`). Fix: build the candidate list first and set `headline
+  = None` when it is empty or its minimum is >= 0. Add a unit test that calls the
+  headline selection with zero series, or with an ok result that has no weekday rows,
+  and asserts that no exception is raised and `headline is None`.'
+saved_attempt: fefcd11
+merged_sha: 2ec3052
+merged_at: 2026-10-10T23:57:46+0200

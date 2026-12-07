@@ -1,0 +1,53 @@
+depends_on: []
+new_tests_required: false
+attempts: 0
+notes:
+- Add exactly one line `/.shots/` to .gitignore, with a short comment above it saying
+  it holds visual-QA screenshots that are never committed. Change nothing else.
+created: 2026-11-09T08:57:06+0100
+max_diff_lines: 20
+timeout_min: 15
+max_turns: 20
+status: done
+id: T-0041
+project: mein-pendel
+charter_goal: G1
+roadmap_ref: M1
+title: Gitignore a .shots/ directory in the worktree for visual-QA screenshots
+why: G1 requires workers to look at every screenshot. T-0033 was blocked twice because
+  the guard only allows Read inside /work, and ns-screenshot writes to /tmp/shots
+  by default. ns-screenshot takes an explicit output path, so screenshots can go to
+  .shots/ inside the worktree. The charter forbids committing screenshots, so that
+  directory must be gitignored before any audit task writes there.
+acceptance:
+- grep -qx '/.shots/' .gitignore
+- git check-ignore -q .shots/probe.png
+- uv run pytest -q
+allowed_paths:
+- .gitignore
+protected_paths:
+- src/pendel/db.py
+- src/pendel/migrations/**
+- src/pendel/engine.py
+- src/pendel/scheduler.py
+- src/pendel/runner.py
+- src/pendel/tracker.py
+- src/pendel/alternatives.py
+- src/pendel/commute.py
+- src/pendel/ratelimit.py
+- src/pendel/telegram_link.py
+- src/pendel/telegram_poll.py
+- src/pendel/hafas/**
+- src/pendel/notify/**
+- src/pendel/templates/impressum.html
+- src/pendel/templates/datenschutz.html
+- tests/fixtures/**
+- Dockerfile
+- deploy/**
+- .github/**
+- docs/CHARTER.md
+- pyproject.toml
+- uv.lock
+rank: 0
+merged_sha: 2880d29
+merged_at: 2026-11-09T08:59:18+0100

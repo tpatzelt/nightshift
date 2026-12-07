@@ -1,0 +1,88 @@
+depends_on:
+- T-0141
+new_tests_required: true
+attempts: 2
+notes:
+- Add an h2 section 'Offene Daten' / 'Open data' with id open-data. For each table,
+  add a link to data/<name>.csv and a table with Spalte/Column, Typ/Type and Bedeutung/Meaning.
+  Every meaning lives in i18n.STRINGS as opendata.<table>.<column> with de and en
+  (lesson 4). State the licence-free aggregation note and that no bike ids are included.
+- Below the guard (open_data is None), show the shared not-enough-data macro instead
+  of the links, and keep the schema tables.
+- 'Tests (html.parser, lessons 5-7): every registry column appears in the page''s
+  own language with STRINGS[key][lang], each link''s href resolves to a file in the
+  synthetic build, and the empty build has no data/*.csv links. Add a test that every
+  registry column has a STRINGS entry.'
+- "attempt 1: gate failures:\n  - worker reported status='blocked', not 'done'"
+- 'attempt 1 handoff from the worker:
+
+  # T-0142 progress (attempt 1)
+
+  Done: i18n.STRINGS entries opendata.h2/p.intro/download/col.*/type.* and opendata.<table>.<column>
+  (61, de+en, definitions checked against analysis docstrings; reliability shares
+  are share EMPTY, p_bike is 0-1).
+
+  Left: methodology.html section id=open-data + tests.
+
+  Blockers:
+
+  1. Template cannot reach OPEN_TABLES: builder.py (forbidden) passes only `open_data`
+  (filename list or None) to templates. Needs builder.py to add `open_tables: OPEN_TABLES`
+  to context (and ideally a full_days value for the not_enough_data macro).
+
+  2. tests/test_site_i18n.py::test_column_headers_come_from_catalog[map.html-de /
+  map.en.html-en] fail on the clean branch (verified via git stash), so acceptance
+  cannot pass; unrelated to this task.'
+- "attempt 2: gate failures:\n  - worker reported status='blocked', not 'done'"
+- 'attempt 2 handoff from the worker:
+
+  # T-0142 progress (attempt 2)
+
+  Done (kept): i18n.STRINGS opendata.* entries (de+en).
+
+  Left: methodology.html open-data section + tests.
+
+  Blocked: (1) builder.py (forbidden) must put OPEN_TABLES (and a days-collected value
+  for not_enough_data) in the template context; (2) tests/test_site_i18n.py::test_column_headers_come_from_catalog[map*]
+  fail on the parent commit too (map.html headers vs catalog), outside allowed paths,
+  so the i18n acceptance cannot pass.
+
+  Rejected: hardcoding the schema in the template or reaching OPEN_TABLES via t.__globals__
+  (duplicates the registry / works around the restriction).'
+created: 2026-11-10T21:59:02+0100
+max_diff_lines: 400
+timeout_min: 50
+max_turns: 60
+status: parked
+id: T-0142
+project: berlin-bike-data
+charter_goal: G1
+roadmap_ref: M11
+title: 'Open data part 4: methodology page documents every CSV with a download link
+  and a column/type/meaning table in DE and EN'
+why: Need 5 asks for a documented schema. Researchers need to know what each column
+  means and which existing metric definition it follows.
+acceptance:
+- PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_methodology.py
+- PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_i18n.py
+allowed_paths:
+- src/berlinbikes/site/templates/methodology.html
+- src/berlinbikes/site/i18n.py
+- src/berlinbikes/site/opendata.py
+- tests/test_site_methodology.py
+protected_paths:
+- src/berlinbikes/collector.py
+- src/berlinbikes/analysis/**
+- src/berlinbikes/site/static/**
+- src/berlinbikes/site/builder.py
+- tests/synthetic.py
+- tests/__pycache__/**
+- tests/helpers/__pycache__/**
+- '**/*.pyc'
+- pyproject.toml
+- uv.lock
+- Dockerfile
+- deploy/**
+- .github/**
+saved_attempt: 6cf789b
+park_reason: "gate failures:\n  - worker reported status='blocked', not 'done'"

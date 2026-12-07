@@ -1,0 +1,50 @@
+depends_on:
+- T-0131
+new_tests_required: true
+attempts: 0
+notes:
+- 'When map_chart is none (below the guard), render the #map div with the hidden attribute.
+  Keep the element and its id. map.js never touches #map in that state, because init()
+  returns before initMap.'
+- 'Tests (html.parser, lesson 5): on built_empty_site, #map on map.html and map.en.html
+  carries hidden. On the synthetic site it does not. Messages name page and language
+  (lesson 7).'
+- 'Visual check (lesson 8): screenshot map.html and map.en.html at 360px and 1280px,
+  light and dark, on d7 and d28, into site-out/shots/. Report which PNGs you opened.'
+created: 2026-11-10T20:17:04+0100
+max_diff_lines: 80
+timeout_min: 40
+max_turns: 50
+status: done
+id: T-0135
+project: berlin-bike-data
+charter_goal: G3
+roadmap_ref: M3
+title: 'map.html and map.en.html, 360px, light and dark, below the 14-day guard: an
+  empty bordered map box about 440px tall pushes the not-enough-data card off screen'
+why: 'T-0126 saw this on the d7 site. Below the guard, map.js returns before initMap,
+  so #map stays an empty bordered box and the not-enough-data card sits below it.
+  This is a G3 spacing defect: the page does not look finished below the guard.'
+acceptance:
+- PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_map.py
+- PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_layout.py
+allowed_paths:
+- src/berlinbikes/site/templates/map.html
+- tests/test_site_map.py
+protected_paths:
+- src/berlinbikes/collector.py
+- src/berlinbikes/analysis/**
+- src/berlinbikes/site/static/**
+- src/berlinbikes/site/*.py
+- tests/synthetic.py
+- tests/__pycache__/**
+- tests/helpers/__pycache__/**
+- '**/*.pyc'
+- pyproject.toml
+- uv.lock
+- Dockerfile
+- deploy/**
+- .github/**
+rank: 10
+merged_sha: cf01abc
+merged_at: 2026-11-10T22:41:17+0100

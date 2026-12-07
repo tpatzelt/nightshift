@@ -1,0 +1,107 @@
+depends_on: []
+new_tests_required: true
+attempts: 1
+notes:
+- 'Prefer a `footer nav` flex rule with a `gap: var(--space-*)` token, and links that
+  are not padded asymmetrically. Do not drop min-height 44px from footer links.'
+- Add a test named test_footer_nav_uses_token_gap_and_keeps_44px to tests/test_design.py.
+- test_touch_target_covers_nav_buttons_and_form_controls_but_not_bare_a must keep
+  passing.
+- Screenshot index and today-empty into .shots/ at 360 and 1280px, light and dark,
+  de and en, before and after. Measure both gaps in English and report them.
+- "attempt 1: reviewer said revise: First review. I read the CSS, and the fix looks\
+  \ correct. `footer nav` becomes a flex row with `gap: var(--space-2) var(--space-3)`,\
+  \ so the horizontal gap between links is 1rem everywhere. `footer nav a` (specificity\
+  \ 0,0,3) beats `nav a` (0,0,2) to set `min-width:0` and `justify-content:flex-start`,\
+  \ which removes the extra padding around 'About'. The 44px min-height still comes\
+  \ from `nav a`, and test_touch_target_covers_nav_buttons_and_form_controls_but_not_bare_a\
+  \ still passes, because `footer nav a` sets no min-height and so is not in the covered\
+  \ set. The new test would fail with the change reverted, since there would be no\
+  \ `footer nav` rule. The diff is 37 lines, stays within allowed_paths, adds no dependencies\
+  \ and carries no risk. My one blocking item is the missing visual evidence, which\
+  \ the task and charter make mandatory. I tried to screenshot the pages myself to\
+  \ check the fix: the guard refused to Read PNGs under /tmp, and /work is a read-only\
+  \ file system for the reviewer, so .shots/ could not be written. So I could not\
+  \ confirm the layout by eye, and my verdict on the code rests on reading the CSS\
+  \ only.\nBlocking, fix all of these:\n  1. The visual check required by the task\
+  \ notes, the charter's Constraints section and lessons 2 and 10 was not done, so\
+  \ the fix has not been confirmed by eye. The task asks for shots of index and today-empty\
+  \ at 360 and 1280px, light and dark, in de and en, before and after the fix, with\
+  \ both English gaps measured before and after. The worker took no 'before' shots,\
+  \ so the defect was never confirmed or measured (lesson 10). They rendered no German\
+  \ pages and no today-empty page. They opened only 2 of the 4 English index shots:\
+  \ en-360 light and en-1280 dark. The charter requires every visual task to check\
+  \ 360 and 1280px in light and dark and to report what it saw, so 360 dark and 1280\
+  \ light are still unseen. Listing the gaps as followups does not satisfy an explicit\
+  \ task requirement. Re-run the check with `git stash` or the parent commit d4c4972\
+  \ for the 'before' state: `uv run python tests/visual_pages.py .shots/pages`, then\
+  \ `ns-screenshot [--width W] [--dark] .shots/pages/<page>.<lang>.html .shots/<name>.png`\
+  \ for index and today-empty × 360/1280 × light/dark × de/en. Open every rendered\
+  \ PNG and report one line per shot. In English, report the Impressum→Privacy Policy\
+  \ and Privacy Policy→About gaps before and after, saying how they were measured.\
+  \ No code change is needed unless the shots show a defect, for example bad wrapping\
+  \ of 'Datenschutzerklärung' at 360px."
+- 'attempt 1 handoff from the worker:
+
+  T-0045 done: footer nav flex + token gap; test added; full suite passes.'
+created: 2026-11-09T09:42:34+0100
+max_diff_lines: 150
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0045
+project: mein-pendel
+charter_goal: G1
+roadmap_ref: M1
+title: 'Fix: uneven footer link gaps in English on every page, 360px and 1280px, light
+  and dark'
+why: 'Every audit shows that in English, at 360 and 1280px in light and dark, the
+  gap from ''Privacy Policy'' to ''About'' is wider than the gap from ''Impressum''
+  to ''Privacy Policy''. The cause: `nav a` sets `min-width: 44px` and centres its
+  content, so the short ''About'' gets padding on both sides, and the links are separated
+  by inline whitespace instead of a token gap. The footer links must keep their 44px
+  height (G2).'
+acceptance:
+- uv run pytest -q tests/test_design.py -k footer_nav
+- uv run pytest -q
+allowed_paths:
+- src/pendel/static/css/style.css
+- tests/test_design.py
+protected_paths:
+- docs/CHARTER.md
+- Dockerfile
+- deploy/**
+- .github/**
+- pyproject.toml
+- uv.lock
+- src/pendel/migrations/**
+- src/pendel/hafas/**
+- src/pendel/notify/**
+- src/pendel/engine.py
+- src/pendel/scheduler.py
+- src/pendel/templates/impressum.html
+- src/pendel/templates/datenschutz.html
+- tests/fixtures/**
+- tests/test_web_a11y.py
+rank: 5
+prior_blocking:
+- 'The visual check required by the task notes, the charter''s Constraints section
+  and lessons 2 and 10 was not done, so the fix has not been confirmed by eye. The
+  task asks for shots of index and today-empty at 360 and 1280px, light and dark,
+  in de and en, before and after the fix, with both English gaps measured before and
+  after. The worker took no ''before'' shots, so the defect was never confirmed or
+  measured (lesson 10). They rendered no German pages and no today-empty page. They
+  opened only 2 of the 4 English index shots: en-360 light and en-1280 dark. The charter
+  requires every visual task to check 360 and 1280px in light and dark and to report
+  what it saw, so 360 dark and 1280 light are still unseen. Listing the gaps as followups
+  does not satisfy an explicit task requirement. Re-run the check with `git stash`
+  or the parent commit d4c4972 for the ''before'' state: `uv run python tests/visual_pages.py
+  .shots/pages`, then `ns-screenshot [--width W] [--dark] .shots/pages/<page>.<lang>.html
+  .shots/<name>.png` for index and today-empty × 360/1280 × light/dark × de/en. Open
+  every rendered PNG and report one line per shot. In English, report the Impressum→Privacy
+  Policy and Privacy Policy→About gaps before and after, saying how they were measured.
+  No code change is needed unless the shots show a defect, for example bad wrapping
+  of ''Datenschutzerklärung'' at 360px.'
+saved_attempt: 72650ed
+merged_sha: 00de3f8
+merged_at: 2026-11-10T00:26:27+0100

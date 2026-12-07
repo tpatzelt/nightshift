@@ -1,0 +1,83 @@
+depends_on:
+- T-0031
+new_tests_required: false
+attempts: 2
+notes:
+- Render the pages with `uv run python tests/visual_pages.py /tmp/pages`. Screenshot
+  each file with `ns-screenshot --full-page --width 360 /tmp/pages/<file> /tmp/shots/<name>.png`,
+  again with `--width 1280`, and each of those with and without `--dark`. The language
+  is the `.de`/`.en` in the file name.
+- Look at every screenshot (Read the PNG). Check for overflow or horizontal scroll,
+  overprinting, header/main/footer misalignment, broken wrapping of long German words
+  (e.g. 'Benachrichtigungen'), contrast, status shown by color alone, and spacing
+  that does not follow the --space-* tokens.
+- 'Record one table row per scenario and combination in the doc, in exactly this format:
+  `| <scenario> | <360|1280> | <light|dark> | <de|en> | ok |` or `| ... | defect:
+  <one line> |`.'
+- Do NOT fix defects in this task, because the charter requires each fix to be its
+  own task. Report each defect as a followup that names the page, viewport, mode,
+  language and defect.
+- Never commit screenshots or rendered HTML. Write them under /tmp only.
+- 'Scenarios to cover: today-empty, today-board. The turn budget is tight: take the
+  1280px shots without --full-page if a page is short, and batch the ns-screenshot
+  calls in one shell loop.'
+- "attempt 1: gate failures:\n  - worker reported status='blocked', not 'done'"
+- 'attempt 1 handoff from the worker:
+
+  T-0033: blocked. Rendered pages and 16 screenshots fine (/tmp/pages, /tmp/shots),
+  but the guard hook refuses Read of /tmp PNGs, so no visual inspection was possible.
+  docs/visual-qa/today.md not written (would be fabricated). Rerun once screenshots
+  can be read.'
+- "attempt 2: gate failures:\n  - worker reported status='blocked', not 'done'"
+- 'attempt 2 handoff from the worker:
+
+  T-0033 attempt 2: screenshots render fine (16 PNGs in /tmp/shots) but guard hook
+  blocks Read of /tmp PNGs ("path is outside /work"). No visual inspection possible;
+  doc not written to avoid fabricating. Needs the guard to allow reading /tmp/shots.'
+created: 2026-11-09T08:43:01+0100
+max_diff_lines: 200
+timeout_min: 45
+max_turns: 60
+status: parked
+id: T-0033
+project: mein-pendel
+charter_goal: G1
+roadmap_ref: M1
+title: 'Visual QA: screenshot the today pages in all eight combinations and record
+  defects'
+why: 'G1''s definition of done needs every page screenshotted at 360 and 1280px, light
+  and dark, de and en, with each defect recorded so it gets its own fix task. Scenarios:
+  today-empty, today-board.'
+acceptance:
+- test -f docs/visual-qa/today.md
+- sh -c 'for w in 360 1280; do for m in light dark; do for l in de en; do grep -q
+  "| $w | $m | $l |" docs/visual-qa/today.md || exit 1; done; done; done'
+- grep -q "| today-empty |" docs/visual-qa/today.md
+- grep -q "| today-board |" docs/visual-qa/today.md
+- uv run pytest -q
+allowed_paths:
+- docs/visual-qa/today.md
+protected_paths:
+- src/pendel/db.py
+- src/pendel/migrations/**
+- src/pendel/engine.py
+- src/pendel/scheduler.py
+- src/pendel/runner.py
+- src/pendel/tracker.py
+- src/pendel/alternatives.py
+- src/pendel/commute.py
+- src/pendel/ratelimit.py
+- src/pendel/telegram_link.py
+- src/pendel/telegram_poll.py
+- src/pendel/hafas/**
+- src/pendel/notify/**
+- src/pendel/templates/impressum.html
+- src/pendel/templates/datenschutz.html
+- tests/fixtures/**
+- Dockerfile
+- deploy/**
+- .github/**
+- docs/CHARTER.md
+- pyproject.toml
+- uv.lock
+park_reason: "gate failures:\n  - worker reported status='blocked', not 'done'"

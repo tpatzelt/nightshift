@@ -1,0 +1,54 @@
+depends_on:
+- T-0150
+new_tests_required: true
+attempts: 2
+notes:
+- Reuse the .sources-table small-screen pattern in site.css (display:block rows, visually
+  hidden thead, td::before with attr(data-label)). Give every schema cell a data-label
+  taken from the column header's i18n key. Use only existing tokens (--space-*, --step-*,
+  --muted, --border).
+- Add a CSS-rule test using _site_css(empty_site), as the neighbouring tests do. Add
+  an html.parser test that every schema td carries a data-label equal to STRINGS[key][lang]
+  for the page's language.
+- Screenshot methodology.html and methodology.en.html at 360px and 1280px, light and
+  dark, with data. Pass the output path as the second positional argument under site-out/shots/,
+  open all 8 PNGs and list them.
+- 'attempt 1: reviewer produced no usable JSON'
+- 'attempt 2: reviewer produced no usable JSON'
+created: 2026-11-11T00:35:42+0100
+max_diff_lines: 250
+timeout_min: 45
+max_turns: 50
+status: parked
+id: T-0151
+project: berlin-bike-data
+charter_goal: G3
+roadmap_ref: M3
+title: 'methodology.html and methodology.en.html, 360px, light and dark, with data:
+  the open-data schema tables scroll sideways and squeeze the Bedeutung/Meaning column
+  off screen'
+why: 'G3 defect reported by T-0149''s worker: at 360px the column/type/meaning tables
+  overflow horizontally, and the meaning text is cut off. The .sources-table on the
+  same page already stacks rows into labelled blocks below the breakpoint. The schema
+  tables should do the same, so the page looks finished at 360px.'
+acceptance:
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_layout.py tests/test_site_methodology.py
+allowed_paths:
+- src/berlinbikes/site/static/site.css
+- src/berlinbikes/site/templates/methodology.html
+- tests/test_site_layout.py
+- tests/test_site_methodology.py
+protected_paths:
+- src/berlinbikes/analysis/**
+- src/berlinbikes/collector.py
+- src/berlinbikes/site/opendata.py
+- src/berlinbikes/site/i18n.py
+- deploy/**
+- Dockerfile
+- .github/**
+- pyproject.toml
+- uv.lock
+- tests/fixtures/**
+rank: 2
+saved_attempt: 41fc1ec
+park_reason: reviewer produced no usable JSON

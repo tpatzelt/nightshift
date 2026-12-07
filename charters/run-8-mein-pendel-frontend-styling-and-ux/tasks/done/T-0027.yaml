@@ -1,0 +1,41 @@
+depends_on: []
+new_tests_required: false
+attempts: 0
+notes:
+- Change only the values of notifications_telegram_step_1 in both languages, for example
+  'Erzeuge unten einen Telegram-Link oder öffne den bereits erzeugten.' / 'Create
+  a Telegram link below, or open the one you already created.' Keep the key name.
+- Update the pinned strings near tests/test_web_notifications.py:597-602 in both DE
+  and EN (lesson 3).
+- Do not touch notifications_status_pending. It is still used in app.py.
+created: 2026-10-12T17:19:16+0200
+max_diff_lines: 60
+timeout_min: 20
+max_turns: 30
+status: done
+id: T-0027
+project: mein-pendel
+charter_goal: G4
+roadmap_ref: M4
+title: 'Copy: Telegram linking step 1 reads correctly whether or not a link was already
+  created (DE and EN)'
+why: 'G4 idle work (copy editing of existing strings): step 1 says ''Erzeuge unten
+  einen Telegram-Link.'' / ''Create a Telegram link below.'' After a link has been
+  created, the button below is ''open link'', so the step reads wrong in that state
+  (T-0022 reviewer).'
+acceptance:
+- uv run pytest -q tests/test_web_notifications.py
+- uv run pytest -q
+allowed_paths:
+- src/pendel/i18n.py
+- tests/test_web_notifications.py
+protected_paths:
+- src/pendel/templates/**
+- src/pendel/app.py
+- tests/test_design.py
+- tests/test_web_a11y.py
+- Dockerfile
+- deploy/**
+- docs/CHARTER.md
+merged_sha: acf24c8
+merged_at: 2026-10-12T17:25:09+0200

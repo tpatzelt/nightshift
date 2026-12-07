@@ -1,0 +1,57 @@
+depends_on:
+- T-0023
+new_tests_required: true
+attempts: 2
+notes:
+- Change de map.ortsteil_button to 'Ganzen Ortsteil zeigen'.
+- 'On the English side, use ''Ortsteil'' throughout, as the English map intro already
+  does: map.label.ortsteil en becomes ''Ortsteil'', and map.ortsteil_title en becomes
+  ''Ortsteil {name}''. Do not change any German string except the button.'
+- Update the assertions in tests/test_site_map.py that pin the old strings (around
+  lines 149 and 317). Add one assertion that the built map.en.html contains no 'District'.
+  Use the session site fixtures (lesson 12).
+- Leave the unused keys map.days_collected and map.not_enough_data in place. Removing
+  strings is out of scope for this task.
+- "attempt 1: gate failures:\n  - worker stopped before reporting: timed out"
+- "attempt 2: gate failures:\n  - worker stopped before reporting: timed out"
+- 'attempt 2 handoff from the worker:
+
+  attempt2: commit exists; running acceptance'
+created: 2026-10-11T20:23:00+0200
+max_diff_lines: 80
+timeout_min: 40
+max_turns: 40
+status: parked
+id: T-0032
+project: berlin-bike-data
+charter_goal: G1
+roadmap_ref: M1
+title: 'Map copy fixes: ''Ganzen Ortsteil zeigen'' in German, and ''Ortsteil'' used
+  consistently on the English map page'
+why: G1 asks for correct, complete translations. The German string map.ortsteil_button
+  reads 'Ganzes Ortsteil zeigen', which is wrong because Ortsteil is masculine. The
+  English map page mixes 'Ortsteil' (intro, button) with 'District' (select label,
+  chart title), so English readers see two names for the same thing.
+acceptance:
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_map.py tests/test_site_i18n.py
+- timeout 1800 env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q -x
+allowed_paths:
+- src/berlinbikes/site/i18n.py
+- tests/test_site_map.py
+- tests/test_site_i18n.py
+protected_paths:
+- src/berlinbikes/analysis/**
+- src/berlinbikes/collector.py
+- src/berlinbikes/gbfs.py
+- src/berlinbikes/weather.py
+- src/berlinbikes/storage.py
+- src/berlinbikes/cells.py
+- src/berlinbikes/site/templates/impressum.html
+- src/berlinbikes/site/templates/datenschutz.html
+- deploy/**
+- Dockerfile
+- '**/__pycache__/**'
+- '**/*.pyc'
+rank: 2
+saved_attempt: 71f0cdb
+park_reason: "gate failures:\n  - worker stopped before reporting: timed out"

@@ -1,0 +1,51 @@
+depends_on: []
+new_tests_required: true
+attempts: 0
+notes:
+- 'Add ''open_tables'': OPEN_TABLES to the shared context in build_site. Import OPEN_TABLES
+  in the same `from berlinbikes.site.opendata import ...` line as write_open_data,
+  and move that import line so the berlinbikes.site.* imports are alphabetical: opendata
+  before plan (lesson 13, from the T-0141 review).'
+- Do not add a separate full-days count. The methodology template can use map_payload.full_days
+  and min_full_days, which are already in the context.
+- Test the context without touching templates. For example, monkeypatch jinja2.Template.render
+  or the environment in builder to capture the kwargs, and assert open_data == [t.name
+  + '.csv' for t in OPEN_TABLES] (or whatever names write_open_data returns) on the
+  synthetic data, open_data is None on an empty data dir, and open_tables is OPEN_TABLES
+  in both states. Give every assertion a failure message (lesson 7).
+- 'While you are in the file: add a failure message to `len(paths) == len(OPEN_TABLES)`
+  in test_write_open_data_stays_in_site_dir (T-0141 reviewer).'
+created: 2026-11-10T23:38:41+0100
+max_diff_lines: 200
+timeout_min: 40
+max_turns: 50
+status: done
+id: T-0148
+project: berlin-bike-data
+charter_goal: G1
+roadmap_ref: M11
+title: 'Open data part 3b: builder passes the OPEN_TABLES registry into the template
+  context, and tests pin the ''open_data'' context in both data states'
+why: T-0142 (the methodology schema and download links) parked twice because builder.py
+  was closed to it. The template needs the registry (table names and (column, type)
+  pairs) and needs to know whether CSVs were written. The T-0141 reviewer also noted
+  that nothing pins the existing 'open_data' context, which should hold the names
+  on the synthetic build and None below the 14-day guard.
+acceptance:
+- PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_opendata.py
+allowed_paths:
+- src/berlinbikes/site/builder.py
+- tests/test_site_opendata.py
+protected_paths:
+- src/berlinbikes/analysis/**
+- src/berlinbikes/collector.py
+- src/berlinbikes/site/templates/**
+- src/berlinbikes/site/opendata.py
+- tests/conftest.py
+- tests/synthetic.py
+- deploy/**
+- Dockerfile
+- .github/**
+rank: 1
+merged_sha: 759ae83
+merged_at: 2026-11-10T23:52:30+0100

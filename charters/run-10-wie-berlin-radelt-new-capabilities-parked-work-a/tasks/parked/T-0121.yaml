@@ -1,0 +1,65 @@
+depends_on: []
+new_tests_required: true
+attempts: 2
+notes:
+- Start from the saved T-0118 commits and check them first. They may already hold
+  most of the work.
+- Add an appendEbike helper next to appendWait in renderPlan. It reads station.ebike_odds[weekday][hour]
+  as precomputed (lesson 11) and renders P.ebike with {pct}, or P.ebike_unknown when
+  the field or the cell is null. It renders into one <p id="plan-ebike">.
+- Add 'ebike' and 'ebike_unknown' to the I18N plan object in map.html from t('map.plan.ebike')
+  and t('map.plan.ebike_unknown'). Extend test_map_i18n_plan_strings_match_page_language
+  so it compares them with STRINGS[key][lang] (lesson 6).
+- 'Call appendEbike on all three return paths of renderPlan: likely, no alternatives,
+  and alternatives. The structural test must parse renderPlan''s body and check, for
+  each ''return'' statement and for the end of the function, that appendEbike() is
+  called just before it. Only counting occurrences of ''return;'' is not enough (lesson
+  14). Give each assertion a failure message.'
+- If uv cannot resolve packages, try 'uv run --offline pytest -q <file>' once. If
+  pytest still cannot run, report blocked and quote the exact error. Do not claim
+  tests passed.
+- Visual QA belongs to T-0123. Do not spend turns on screenshots here, and say in
+  the report that you skipped them.
+- "attempt 1: gate failures:\n  - worker reported status=None, not 'done'"
+- 'attempt 1 handoff from the worker:
+
+  T-0121: work from T-0118 commit verified; both acceptance files pass (87 passed,
+  ~6 min). Nothing left.'
+- 'attempt 2: reviewer produced no usable JSON'
+- 'attempt 2 handoff from the worker:
+
+  T-0121: verified; both acceptance files pass. Nothing left.'
+created: 2026-11-10T19:14:47+0100
+max_diff_lines: 250
+timeout_min: 45
+max_turns: 60
+status: parked
+id: T-0121
+project: berlin-bike-data
+charter_goal: G1
+roadmap_ref: M9
+title: 'E-bike chance part 4 (re-issue of T-0118): map.js updates #plan-ebike on station,
+  weekday, hour and hash changes'
+why: 'M9 requires the #plan-ebike sentence to follow the selection with JS. Today
+  renderPlan in map.js rebuilds the #plan section and drops #plan-ebike, so after
+  any interaction the e-bike chance disappears. T-0118 parked three times as ''blocked''
+  because the worker''s environment could not run pytest, not because the code was
+  wrong.'
+acceptance:
+- uv run pytest -q tests/test_site_plan.py
+- uv run pytest -q tests/test_site_map.py
+allowed_paths:
+- src/berlinbikes/site/static/map.js
+- src/berlinbikes/site/templates/map.html
+- tests/test_site_plan.py
+protected_paths:
+- src/berlinbikes/collector.py
+- src/berlinbikes/analysis/**
+- deploy/**
+- Dockerfile
+- tests/__pycache__/**
+- tests/helpers/__pycache__/**
+continue_from: T-0118
+rank: 0
+saved_attempt: e3e235f
+park_reason: reviewer produced no usable JSON

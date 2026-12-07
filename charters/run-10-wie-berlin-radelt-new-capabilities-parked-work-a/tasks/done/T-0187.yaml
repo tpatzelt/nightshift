@@ -1,0 +1,45 @@
+depends_on: []
+new_tests_required: false
+attempts: 0
+notes:
+- Build d28 and d7 sites, then shoot and open methodology.html and methodology.en.html
+  at 1280 dark and 360 light, d28, to see where the 'CSV herunterladen' / 'Download
+  CSV' link sits relative to each schema table. Correct every methodology row to match
+  what you saw.
+- German rows name the headers the German page shows (Spalte/Typ/Bedeutung). English
+  rows keep Column/Type/Meaning.
+- Add a short method paragraph to the methodology section, like the index one, that
+  states which shots were opened and which rows were judged from shared markup.
+- In the map section, write that the tile URL was replaced, so no tile request should
+  be made, rather than claiming that none was made.
+- Record only what you opened (lesson 9). Never commit screenshots.
+created: 2026-11-11T06:11:38+0100
+max_diff_lines: 80
+timeout_min: 30
+max_turns: 40
+status: done
+id: T-0187
+project: berlin-bike-data
+charter_goal: G3
+roadmap_ref: M3
+title: 'docs/visual-qa.md: correct the methodology rows (German headers, CSV link
+  position, unopened-shot disclosure) and the map section''s tile-request wording'
+why: G3's definition of done rests on the visual QA record, so its rows must describe
+  what the pages show. T-0161's reviewer found that the German rows name English headers,
+  that the rows place the CSV link above the schema when the shot shows it below,
+  and that the shots the worker did not open go undisclosed. T-0162's reviewer found
+  that 'no tile request was made' claims a network capture nobody ran.
+acceptance:
+- grep -q 'Spalte/Typ/Bedeutung' docs/visual-qa.md
+- '! grep -q ''no request to tile.openstreetmap.org was made'' docs/visual-qa.md'
+allowed_paths:
+- docs/visual-qa.md
+protected_paths:
+- src/**
+- tests/**
+- deploy/**
+- Dockerfile
+- .github/**
+rank: 10
+merged_sha: b28e712
+merged_at: 2026-11-11T06:57:02+0100

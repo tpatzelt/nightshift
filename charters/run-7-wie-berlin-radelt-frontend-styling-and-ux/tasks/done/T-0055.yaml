@@ -1,0 +1,61 @@
+depends_on: []
+new_tests_required: false
+attempts: 0
+notes:
+- This continues from T-0053's saved commits. Start with `git diff $(git merge-base
+  HEAD main) HEAD`, then check each of the three points against it, and change only
+  what is missing.
+- Record the h1 event index in _OutlineParser, the same way h2_index is recorded,
+  and assert h1_index < first_p_index < h2_index.
+- 'Find the media block as the ''@media'' block whose text contains ''.sources-table
+  td::before''. Assert that the block exists before you check its contents (lesson
+  13). Match the rule `.sources-table tbody, .sources-table tr, .sources-table td
+  { display: block; }` with a regex on the selector and its declaration, not two separate
+  substrings.'
+- Split the name/license check into separate asserts, each with source.name as the
+  message. Do the same for the url_note_de/url_note_en assertions.
+- This change touches tests only, so no screenshots are needed. Say so in the commit
+  body.
+- Run only tests/test_site_methodology.py, then commit, then run the full suite once
+  as lesson 4 describes.
+created: 2026-10-12T05:15:40+0200
+max_diff_lines: 150
+timeout_min: 50
+max_turns: 40
+status: done
+id: T-0055
+project: berlin-bike-data
+charter_goal: G5
+roadmap_ref: M5
+title: 'Re-issue T-0053: the methodology outline test asserts h1 < first p, the narrow-screen
+  test finds its media block by .sources-table td::before, and the source assertions
+  carry failure messages'
+why: 'G5 asks that the methodology page get the same typographic care as the article,
+  and its tests must pin that care. In the current tests/test_site_methodology.py
+  the outline test no longer checks that the h1 comes before the first <p>. test_sources_table_stacks_with_data_labels_on_narrow_screens
+  takes the first ''@media (max-width'' block in the file, so an earlier media query
+  would make it check the wrong block, and it checks ''display: block'' as a loose
+  substring. test_every_data_source_name_and_license_is_named joins two checks with
+  ''and'' and gives no failure message. T-0051 and T-0053 did this work, but neither
+  was landed: T-0051 returned no status, and T-0053''s reviewer returned no usable
+  JSON. This task only needs the saved T-0053 work checked, fixed if anything is missing,
+  and landed.'
+acceptance:
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_methodology.py
+- grep -q 'td::before' tests/test_site_methodology.py
+- test -z "$(git status --porcelain)"
+allowed_paths:
+- tests/test_site_methodology.py
+protected_paths:
+- src/**
+- tests/helpers/**
+- tests/conftest.py
+- tests/__pycache__/**
+- pyproject.toml
+- uv.lock
+- deploy/**
+- Dockerfile
+continue_from: T-0053
+rank: 1
+merged_sha: fd1d016
+merged_at: 2026-10-12T05:16:31+0200

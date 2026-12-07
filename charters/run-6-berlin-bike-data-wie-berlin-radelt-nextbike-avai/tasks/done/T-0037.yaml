@@ -1,0 +1,53 @@
+depends_on:
+- T-0033
+new_tests_required: false
+attempts: 0
+notes:
+- Use the source_name fixture (tests/conftest.py) and the make_source/StubSource/make_collector
+  helpers (tests/helpers). Do not redefine them.
+- Delete SOURCE_NAME and the module-level BASE_LAST_UPDATED. Pass source_name into
+  _envelope, _source and _gap_rows.
+- Keep every existing test name and assertion, including the collector_down and no-collision
+  caplog checks (_assert_no_collision_warning).
+- While iterating, run only this test file. Run the full suite once at the end.
+- If a dott_berlin case exposes a real collector bug, do not edit src/. Mark only
+  that case xfail(strict=True) with the reason and report a followup.
+created: 2026-10-02T22:57:00+0200
+max_diff_lines: 200
+timeout_min: 40
+max_turns: 50
+status: done
+id: T-0037
+project: berlin-bike-data
+charter_goal: G1
+roadmap_ref: M1
+title: 'Dott source part 3b (rework of T-0031): run test_restart_gaps.py for both
+  sources via the shared source_name fixture'
+why: G1 requires the restart-after-downtime tests (collector_down gaps that never
+  collide and never leave a silent hole) to pass for the Dott source as well. test_restart_gaps.py
+  is hard-wired to nextbike_bn.
+acceptance:
+- uv run pytest -q tests/test_restart_gaps.py
+- uv run pytest -q tests/test_restart_gaps.py -k dott_berlin
+- uv run pytest -q tests/test_restart_gaps.py -k nextbike_bn
+- uv run pytest -q
+allowed_paths:
+- tests/test_restart_gaps.py
+- tests/helpers/__init__.py
+protected_paths:
+- docs/CHARTER.md
+- LICENSE
+- README.md
+- tests/fixtures/**
+- tests/conftest.py
+- src/**
+- '*.sql'
+- '*.sh'
+- '*.rb'
+- analysis/**
+- nyct2010_15b/**
+- taxi_zones/**
+- data/**
+rank: 5
+merged_sha: ebca633
+merged_at: 2026-10-02T23:48:20+0200

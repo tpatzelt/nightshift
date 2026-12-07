@@ -1,0 +1,95 @@
+depends_on:
+- T-0151
+new_tests_required: true
+attempts: 1
+notes:
+- 'Likely root cause: label, date input and button share one flex row in .skip-until-form,
+  and ''Aussetzen bis'' + field + ''Aussetzen'' exceeds 360px. Suggested fix: `.skip-until-form
+  > label { flex-basis: 100%; }` and `.skip-until-form > input[type="date"] { flex:
+  1 1 8rem; }`, so the field and button share the second row in both languages. Confirm
+  the cause in the before-shots.'
+- 'Test: locate the .skip-until-form > label rule and assert flex-basis: 100%.'
+- 'Shots before and after: commutes-skip-until and commutes-skip-error at 360 and
+  1280, light and dark, de and en. Make sure the error line still sits on its own
+  row.'
+- "attempt 1: reviewer said revise: The CSS fix fits the T-0140 root cause and is\
+  \ minimal. The test pins the label flex-basis, the input flex shorthand, the wrapping\
+  \ form and the full-row error, and it would fail if the change were reverted. All\
+  \ gates pass. Two things block the merge. First, the defects.md row sits outside\
+  \ the ledger table, so the record is broken. Second, only 5 of the required shots\
+  \ were opened, none at 1280px, even though the unscoped rules change the desktop\
+  \ layout too. I tried to render a 1280px shot myself, but the worktree is read-only\
+  \ for me, so I could not check the desktop layout independently.\nBlocking, fix\
+  \ all of these:\n  1. docs/visual-qa/defects.md: the new T-0152 row is appended\
+  \ at the end of the file, below the '## Open' and '## Caveats' sections. There it\
+  \ is a stray pipe line after a bullet list, not a row of the ledger table, so in\
+  \ rendered Markdown the ledger has no T-0152 entry and a line of raw pipes appears\
+  \ under Caveats. Move the row into the ledger table directly after the T-0151 row\
+  \ ('Field errors have no icon ...'), above '## Open'.\n  2. Visual coverage is incomplete,\
+  \ which breaks the charter constraint 'Every visual task checks its pages at 360px\
+  \ and 1280px, in light and dark mode' and the task note asking for before and after\
+  \ shots of commutes-skip-until and commutes-skip-error at 360 and 1280, light and\
+  \ dark, de and en. The worker opened only 5 shots, all at 360px. The skipped 1280px\
+  \ shots matter most: the new rules are not scoped to a media query, so on desktop\
+  \ the label now always takes its own row, and with `flex: 1 1 8rem` the date field\
+  \ grows across the content column. Nobody has looked at that layout change. Render\
+  \ and open the before and after shots of commutes-skip-until and commutes-skip-error\
+  \ at 1280px in light and dark, de and en, plus the missing 360px dark/light combinations.\
+  \ Add one row per opened shot to docs/visual-qa/commutes.md, and if the 1280px layout\
+  \ regressed, fix it (for example cap the date input's width) or record a decision."
+- 'attempt 1 handoff from the worker:
+
+  T-0152 done: CSS fix, test, docs committed.'
+created: 2026-11-10T01:29:14+0100
+max_diff_lines: 200
+timeout_min: 40
+max_turns: 70
+status: done
+id: T-0152
+project: mein-pendel
+charter_goal: G1
+roadmap_ref: M1
+title: 'Fix: the ''Aussetzen'' button of the skip-until form wraps below the date
+  field on commutes-list, 360px, light and dark, de'
+why: 'T-0140: in German at 360px the skip-until submit button drops onto its own row,
+  while the English ''Skip'' stays beside the field. The row should look the same
+  in both languages.'
+acceptance:
+- uv run pytest -q tests/test_design.py
+- test -z "$(git ls-files | grep -E '\.png$' | grep -v '^src/pendel/static/icons/')"
+- uv run pytest -q
+allowed_paths:
+- src/pendel/static/css/style.css
+- tests/test_design.py
+- docs/visual-qa/commutes.md
+- docs/visual-qa/defects.md
+protected_paths:
+- docs/CHARTER.md
+- src/pendel/templates/**
+- src/pendel/migrations/**
+- Dockerfile
+- deploy/**
+- pyproject.toml
+- uv.lock
+prior_blocking:
+- 'docs/visual-qa/defects.md: the new T-0152 row is appended at the end of the file,
+  below the ''## Open'' and ''## Caveats'' sections. There it is a stray pipe line
+  after a bullet list, not a row of the ledger table, so in rendered Markdown the
+  ledger has no T-0152 entry and a line of raw pipes appears under Caveats. Move the
+  row into the ledger table directly after the T-0151 row (''Field errors have no
+  icon ...''), above ''## Open''.'
+- 'Visual coverage is incomplete, which breaks the charter constraint ''Every visual
+  task checks its pages at 360px and 1280px, in light and dark mode'' and the task
+  note asking for before and after shots of commutes-skip-until and commutes-skip-error
+  at 360 and 1280, light and dark, de and en. The worker opened only 5 shots, all
+  at 360px. The skipped 1280px shots matter most: the new rules are not scoped to
+  a media query, so on desktop the label now always takes its own row, and with `flex:
+  1 1 8rem` the date field grows across the content column. Nobody has looked at that
+  layout change. Render and open the before and after shots of commutes-skip-until
+  and commutes-skip-error at 1280px in light and dark, de and en, plus the missing
+  360px dark/light combinations. Add one row per opened shot to docs/visual-qa/commutes.md,
+  and if the 1280px layout regressed, fix it (for example cap the date input''s width)
+  or record a decision.'
+saved_attempt: 2f3b4e3
+merged_sha: 28e3f28
+merged_at: 2026-11-10T04:42:20+0100

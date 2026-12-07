@@ -1,0 +1,117 @@
+depends_on: []
+new_tests_required: true
+attempts: 1
+notes:
+- 'Start from T-0046''s saved commits. First run `git log --oneline | grep T-0046`
+  and check that a1faace and c9b0565 (or their equivalents) are in your base. If they
+  are missing, re-implement the same fix: add class commute-form to the <form>, add
+  stacking rules for its labels and inputs, and put the gap rule on `.commute-form
+  > fieldset` so the nested .line-group fieldsets keep their --space-2 margins. Keep
+  the tests in tests/test_design.py.'
+- 'The code was already reviewed as correct. The remaining work is the by-eye check.
+  Render and open all 32 after-fix combinations: commute-new, commute-new-errors,
+  commute-edit and commute-edit-errors × 360/1280 × light/dark × de/en. Use .shots/
+  paths only (lesson 1), and give one line per opened file (lessons 2 and 3).'
+- 'In each line check: labels and inputs stacked; a gap between each fieldset and
+  the next label; error text under its field; no overflow; readable contrast in dark
+  mode; at 360px en, the ''Delay threshold'' label sits on its own line, not on the
+  time-input line; the weekday chip check mark renders (served page, not a static
+  file render, if the static render garbles glyphs).'
+- Append a short 'Re-check after T-0073' section to docs/visual-qa/setup-flow.md (commute-new
+  rows) and docs/visual-qa/commutes.md (commute-edit rows). Do not rewrite the existing
+  audit rows.
+- 'Root cause to name in the report: no stacking rules for labels, inputs and fieldsets
+  inside the commute form (lesson 9).'
+- If the button font from T-0048 looks wrong on commute-new de, file a followup. Do
+  not fix it here.
+- If a needed file is outside allowed_paths, report blocked and name the file.
+- "attempt 1: reviewer said revise: Code review: the template class and the direct-child\
+  \ `.commute-form > ...` CSS correctly fix the root cause (labels, time/number inputs\
+  \ and fieldsets in the commute form had no stacking rules). Nested .line-group fieldsets\
+  \ keep their margins. I checked the tests against a copy of the repo with the CSS\
+  \ and template reverted to 2458a14, with PYTHONPATH pointing at the copy. All 5\
+  \ new tests fail there. So the tests are meaningful. Without that PYTHONPATH the\
+  \ venv's editable install loaded the unreverted code, which is why the first run\
+  \ looked like a pass. The only blocking item is the by-eye report format, which\
+  \ the task and lessons 2 and 3 require explicitly. Reviewer limitation: I could\
+  \ not inspect any screenshots. /work is read-only for me, so ns-screenshot could\
+  \ not write to .shots/, and the guard blocked reading the PNGs it wrote to /tmp/shots\
+  \ ('path is outside /work'). I did not try another path. My judgement of the visuals\
+  \ therefore rests on the CSS and not on images.\nBlocking, fix all of these:\n \
+  \ 1. docs/visual-qa/setup-flow.md and docs/visual-qa/commutes.md (the 'Re-check\
+  \ after T-0073' sections), plus the worker report: the by-eye check is written as\
+  \ 8 combined rows such as 'commute-new | 360 | light/dark | de/en | ... (4 of 4\
+  \ opened)'. It is not one line per opened file. Task note 2 and lessons 2 and 3\
+  \ explicitly require one line per opened file, and an incomplete by-eye report is\
+  \ the exact reason T-0046 was parked. With combined rows, nobody can tell what was\
+  \ seen in, for example, commute-edit-errors 1280 dark en as opposed to its light/de\
+  \ siblings. Fix: replace each combined row with 32 rows in total, 16 per file, each\
+  \ with a concrete scenario, width, mode and lang. Each row covers the task-note\
+  \ checks for that screenshot: stacking, the gap after each fieldset, error placement\
+  \ for the -errors scenarios, overflow, dark-mode contrast, the 'Delay threshold'\
+  \ line at 360 en, and weekday check marks. Also state the count opened vs rendered.\
+  \ Do not change the existing audit rows."
+- 'attempt 1 handoff from the worker:
+
+  T-0073: fix committed (class + CSS + tests), 32 shots opened, docs appended. Remaining:
+  final acceptance run.'
+created: 2026-11-09T13:14:14+0100
+max_diff_lines: 300
+timeout_min: 60
+max_turns: 80
+status: done
+id: T-0073
+project: mein-pendel
+charter_goal: G1
+roadmap_ref: M1
+title: 'Fix (continues T-0046): commute-new and commute-edit form fields flow inline
+  instead of stacking, 360px and 1280px, light and dark, de and en'
+why: 'G1 defect recorded in docs/visual-qa/setup-flow.md and docs/visual-qa/commutes.md:
+  labels, time inputs and fieldsets in the commute form have no stacking rules, so
+  they run together on commute-new and commute-edit (and their error re-renders) at
+  every width. T-0046 produced a correct fix (commits a1faace, c9b0565: commute-form
+  class on the form, `.commute-form > fieldset` stacking CSS, tests in tests/test_design.py),
+  but it was parked because the by-eye report was incomplete. T-0059 then blocked
+  because commute_new.html was not in its allowed_paths and the fix was not in its
+  base.'
+acceptance:
+- uv run pytest -q
+- uv run pytest -q tests/test_design.py
+- grep -q 'commute-form' src/pendel/templates/commute_new.html
+- grep -q 'commute-form' src/pendel/static/css/style.css
+- grep -q 'T-0073' docs/visual-qa/setup-flow.md
+- grep -q 'T-0073' docs/visual-qa/commutes.md
+allowed_paths:
+- src/pendel/templates/commute_new.html
+- src/pendel/static/css/style.css
+- tests/test_design.py
+- docs/visual-qa/setup-flow.md
+- docs/visual-qa/commutes.md
+protected_paths:
+- src/pendel/**/*.py
+- tests/test_web_a11y.py
+- tests/fixtures/**
+- docs/CHARTER.md
+- deploy/**
+- Dockerfile
+- .github/**
+- pyproject.toml
+- uv.lock
+continue_from: T-0046
+rank: 0
+prior_blocking:
+- 'docs/visual-qa/setup-flow.md and docs/visual-qa/commutes.md (the ''Re-check after
+  T-0073'' sections), plus the worker report: the by-eye check is written as 8 combined
+  rows such as ''commute-new | 360 | light/dark | de/en | ... (4 of 4 opened)''. It
+  is not one line per opened file. Task note 2 and lessons 2 and 3 explicitly require
+  one line per opened file, and an incomplete by-eye report is the exact reason T-0046
+  was parked. With combined rows, nobody can tell what was seen in, for example, commute-edit-errors
+  1280 dark en as opposed to its light/de siblings. Fix: replace each combined row
+  with 32 rows in total, 16 per file, each with a concrete scenario, width, mode and
+  lang. Each row covers the task-note checks for that screenshot: stacking, the gap
+  after each fieldset, error placement for the -errors scenarios, overflow, dark-mode
+  contrast, the ''Delay threshold'' line at 360 en, and weekday check marks. Also
+  state the count opened vs rendered. Do not change the existing audit rows.'
+saved_attempt: 048f12d
+merged_sha: 7e18abf
+merged_at: 2026-11-09T13:30:28+0100

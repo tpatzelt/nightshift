@@ -1,0 +1,76 @@
+depends_on: []
+new_tests_required: true
+attempts: 0
+notes:
+- 'Create tests/visual_pages.py. It exposes `render_all(out_dir: Path) -> list[Path]`
+  and a `__main__` that takes OUT_DIR. It writes `<scenario>.<lang>.html` for lang
+  in de and en.'
+- Use fastapi TestClient(app) with app.dependency_overrides for get_now, get_hafas_client
+  (httpx.MockTransport with payloads from tests/fixtures/hafas/** or built inline)
+  and get_channels (fakes). Set PENDEL_DATA_DIR to a temp dir and seed through pendel.db,
+  as tests/test_web_today.py does. No network and no real channels. Never contact
+  Telegram or ntfy.
+- Rewrite the stylesheet href to the absolute file:// URI of src/pendel/static/css/style.css,
+  so `ns-screenshot file.html` shows styled pages.
+- 'Scenarios in this task: today-empty; today-board with one card each for ok, disrupted
+  (reason + alternative), failed, paused and inactive, plus departures that include
+  a cancelled and a platform-changed departure; commutes-list with an active and a
+  paused commute; commute-edit; commute-delete (the confirm page). Use realistic long
+  German stop names, e.g. ''S+U Berlin Hauptbahnhof (Tief)'' and ''Bahnhof Berlin-Charlottenburg-Wilmersdorf''.'
+- tests/test_visual_pages.py renders into tmp_path and asserts that every expected
+  scenario exists in both languages, that each file has <html lang="de"|"en">, that
+  each today-board file contains all five data-status values, and that no /static/css
+  href remains.
+- Do not import Playwright anywhere; the harness only produces HTML. Keep the module
+  importable without side effects so a later task can add scenarios.
+- Make the harness restore app.dependency_overrides and env when it is done, so other
+  tests are unaffected.
+created: 2026-11-09T08:43:01+0100
+max_diff_lines: 450
+timeout_min: 60
+max_turns: 80
+status: done
+id: T-0031
+project: mein-pendel
+charter_goal: G1
+roadmap_ref: M1
+title: 'Add an offline page-render harness for visual QA: today, commutes list, edit,
+  delete confirm'
+why: G1 needs every page screenshotted with realistic content. The pages need seeded
+  DB rows and HAFAS data, so a test-side harness renders them offline to static HTML
+  that ns-screenshot can open.
+acceptance:
+- uv run pytest -q tests/test_visual_pages.py
+- sh -c 'rm -rf /tmp/vp && uv run python tests/visual_pages.py /tmp/vp && ls /tmp/vp/today-board.de.html
+  /tmp/vp/today-board.en.html /tmp/vp/today-empty.de.html /tmp/vp/commutes-list.en.html
+  /tmp/vp/commute-edit.de.html /tmp/vp/commute-delete.en.html'
+- sh -c '! grep -l "href=\"/static/css" /tmp/vp/*.html'
+- uv run pytest -q
+allowed_paths:
+- tests/visual_pages.py
+- tests/test_visual_pages.py
+protected_paths:
+- src/pendel/db.py
+- src/pendel/migrations/**
+- src/pendel/engine.py
+- src/pendel/scheduler.py
+- src/pendel/runner.py
+- src/pendel/tracker.py
+- src/pendel/alternatives.py
+- src/pendel/commute.py
+- src/pendel/ratelimit.py
+- src/pendel/telegram_link.py
+- src/pendel/telegram_poll.py
+- src/pendel/hafas/**
+- src/pendel/notify/**
+- src/pendel/templates/impressum.html
+- src/pendel/templates/datenschutz.html
+- tests/fixtures/**
+- Dockerfile
+- deploy/**
+- .github/**
+- docs/CHARTER.md
+- pyproject.toml
+- uv.lock
+merged_sha: 013240b
+merged_at: 2026-11-09T08:46:53+0100

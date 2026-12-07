@@ -1,0 +1,89 @@
+depends_on: []
+new_tests_required: true
+attempts: 1
+notes:
+- 'Add one rule for ''details > table caption'' that aligns the caption to the start
+  and keeps it from shrinking below its text, for example text-align: start plus min-width:
+  max-content or white-space: nowrap. Use only spacing tokens, no px widths (test_css_has_no_fixed_px_widths_outside_media_queries).
+  Keep numbers right-aligned: th, td stay as they are.'
+- The rule also affects every chart-fallback table inside <details> on other pages.
+  Check index.html at 360px too, and make sure no caption overflows the viewport there.
+- 'Add a test in test_site_layout.py modelled on test_css_scrolls_and_focus_outlines_tables_inside_details.
+  It finds the ''details > table caption'' rule and asserts text-align: start (or
+  left).'
+- 'Visual check (lesson 8): build d28 from tests.synthetic.build_dataset (28 days
+  from 2026-10-12), serve it with python -m http.server, and screenshot map.html,
+  map.en.html and index.html at 360px and 1280px, light and dark, into site-out/shots/.
+  Report which PNGs you opened and what the caption looks like now.'
+- "attempt 1: reviewer said revise: ['The caption fix is sound: making the caption\
+  \ display:block with text-align:start inside a block-display table stops it from\
+  \ shrinking to the width of the columns.', 'The new test checks both declarations\
+  \ and would fail if the rule were reverted, and the gates are green.', 'The one\
+  \ problem is an unrelated deletion of `white-space: nowrap` from the sources-table\
+  \ visually-hidden thead rule. It is out of scope and weakens an accessibility pattern,\
+  \ so restore that line.']\nBlocking, fix all of these:\n  1. src/berlinbikes/site/static/site.css,\
+  \ inside @media (max-width: 47.99em): this diff deletes `white-space: nowrap` from\
+  \ the `.sources-table thead` visually-hidden rule. That rule has nothing to do with\
+  \ this task. The worker most likely removed it by accident while dropping the `nowrap`\
+  \ they had first added to their own caption rule. The standard visually-hidden pattern\
+  \ needs `nowrap` so that the header text inside the 1px clipped box does not wrap\
+  \ word by word. Without it, screen readers can read words run together, and the\
+  \ sources page below 48em changes behaviour for no recorded reason. The charter\
+  \ forbids changes a task does not require. Put `white-space: nowrap;` back on that\
+  \ line exactly as it was, so the only CSS change is the new `details > table caption`\
+  \ rule."
+- 'attempt 1 handoff from the worker:
+
+  T-0133: css rule + test done, screenshots checked.'
+created: 2026-11-10T20:17:04+0100
+max_diff_lines: 80
+timeout_min: 40
+max_turns: 50
+status: done
+id: T-0133
+project: berlin-bike-data
+charter_goal: G3
+roadmap_ref: M3
+title: 'map.html and map.en.html, 360px and 1280px, light and dark: the ''Werte als
+  Tabelle'' caption wraps into a narrow centred block above the values table'
+why: T-0126's screenshots showed the caption 'Verfügbare Räder je Stunde' / 'Bikes
+  available by hour' centred and wrapped to the width of the two narrow columns, at
+  both widths and in both modes. The cause is that details > table is display:block
+  with width:fit-content, so the caption shrinks to the column width. This is a G3
+  wrapping and misalignment defect.
+acceptance:
+- PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_layout.py
+- PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_map.py
+allowed_paths:
+- src/berlinbikes/site/static/site.css
+- tests/test_site_layout.py
+protected_paths:
+- src/berlinbikes/collector.py
+- src/berlinbikes/analysis/**
+- src/berlinbikes/site/templates/**
+- src/berlinbikes/site/static/map.js
+- src/berlinbikes/site/*.py
+- tests/synthetic.py
+- tests/__pycache__/**
+- tests/helpers/__pycache__/**
+- '**/*.pyc'
+- pyproject.toml
+- uv.lock
+- Dockerfile
+- deploy/**
+- .github/**
+rank: 8
+prior_blocking:
+- 'src/berlinbikes/site/static/site.css, inside @media (max-width: 47.99em): this
+  diff deletes `white-space: nowrap` from the `.sources-table thead` visually-hidden
+  rule. That rule has nothing to do with this task. The worker most likely removed
+  it by accident while dropping the `nowrap` they had first added to their own caption
+  rule. The standard visually-hidden pattern needs `nowrap` so that the header text
+  inside the 1px clipped box does not wrap word by word. Without it, screen readers
+  can read words run together, and the sources page below 48em changes behaviour for
+  no recorded reason. The charter forbids changes a task does not require. Put `white-space:
+  nowrap;` back on that line exactly as it was, so the only CSS change is the new
+  `details > table caption` rule.'
+saved_attempt: 05aa7df
+merged_sha: 3552da9
+merged_at: 2026-11-10T21:50:45+0100

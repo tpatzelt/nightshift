@@ -1,0 +1,74 @@
+depends_on:
+- T-0027
+new_tests_required: true
+attempts: 0
+notes:
+- Read /plan/parked/T-0007.yaml first, especially the 'attempt 2' review point (2).
+- 'Add Storage.latest_gap_end(source, feed) -> datetime | None: the max gap_end of
+  stored gaps rows for that feed. Reading the newest one or two date= partitions is
+  enough, because a gap may start the day before. Test it in tests/test_storage.py.'
+- 'On resume (the T-0027 code path in run()), for each 2-minute feed with a restored
+  snapshot: if clock.now() - last_snapshot > 2 x FEED_INTERVALS_S[feed], open a collector_down
+  outage starting at max(last_snapshot, storage.latest_gap_end(...) or last_snapshot).
+  A downtime under 2x the interval writes no row. That is the charter''s ''without
+  gaps'' for a quick restart (assumption carried over from T-0007).'
+- Close an open outage (collector_down or fetch_error) only at the first genuinely
+  new snapshot, i.e. when _last_written[feed] > outage_start. Its gap_end is that
+  snapshot_ts. While polls return UNCHANGED, keep it open. If it is still open at
+  shutdown, _flush_open_outages writes it with gap_end = now. Fetch failures during
+  an open collector_down outage add to its attempts instead of opening a second row
+  (record this as an assumption).
+- '_check_stale must never pick a gap_start that is already taken or that falls inside
+  an open or already-written gap: start it at max(last_ts, latest stored gap_end for
+  the feed) and skip it while an outage is open. Treat any ''collided ... skipping''
+  warning from _write_gap as a bug. Tests assert caplog contains none.'
+- 'Test A: shut down at T, restart at T+30 min, and make the first new snapshot T+34
+  min, which differs from the resume time. Assert exactly one collector_down row:
+  [last stored snapshot, T+34 min].'
+- 'Test B: a fetch_error outage is open at shutdown and gets flushed. Restart 30 min
+  later. The feed returns the old last_updated for several polls, then advances. Assert
+  the gap rows for that feed don''t overlap, together cover last snapshot through
+  first new snapshot with no hole, and that no write was skipped.'
+- 'Test C: a stale_feed row was already written at last_ts before shutdown. Restart
+  after 30 min. Assert no collision and the downtime is covered.'
+created: 2026-10-02T17:15:24+0200
+max_diff_lines: 400
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0028
+project: berlin-bike-data
+charter_goal: G1
+roadmap_ref: M1
+title: 'Restart resume part 2 (rework of parked T-0007): collector_down gap rows for
+  downtime, never silently skipped'
+why: G1 requires that the collector survive restarts without gaps and record outages
+  as explicit gap rows instead of silently skipping them. If the process is down longer
+  than its poll interval, nothing currently records that downtime. Both T-0007 reviews
+  found gap-key collisions (with an earlier fetch_error or stale_feed row at the same
+  gap_start) that made the downtime row get dropped with only a warning.
+acceptance:
+- uv run pytest -q tests/test_restart_gaps.py tests/test_restart.py tests/test_collector_gaps.py
+- uv run pytest -q
+allowed_paths:
+- src/berlinbikes/collector.py
+- src/berlinbikes/storage.py
+- tests/test_restart_gaps.py
+- tests/test_storage.py
+- tests/helpers/__init__.py
+protected_paths:
+- docs/CHARTER.md
+- LICENSE
+- README.md
+- tests/fixtures/**
+- src/berlinbikes/schemas.py
+- '*.sql'
+- '*.sh'
+- '*.rb'
+- analysis/**
+- nyct2010_15b/**
+- taxi_zones/**
+- data/**
+rank: 1
+merged_sha: 3c45e30
+merged_at: 2026-10-02T17:32:04+0200

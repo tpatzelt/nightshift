@@ -1,0 +1,41 @@
+depends_on: []
+new_tests_required: false
+attempts: 0
+notes:
+- HTMLParser gives crossorigin="" as ''. Replace both `assert "crossorigin" in ...`
+  lines with `assert css[0].get("crossorigin") in ("", "anonymous")` and the matching
+  js line.
+- Break it once locally by editing the parsed dict in a scratch run (not the template),
+  confirm it fails, and say so in the commit body.
+created: 2026-10-12T13:09:26+0200
+max_diff_lines: 30
+timeout_min: 20
+max_turns: 30
+status: done
+id: T-0088
+project: berlin-bike-data
+charter_goal: G4
+roadmap_ref: M4
+title: 'Map structure test: assert the Leaflet link and script crossorigin values
+  are '''' or ''anonymous'', not just present'
+why: The charter keeps Leaflet as the only third-party script, pinned with SRI. SRI
+  on a cross-origin resource only works in anonymous CORS mode, and test_map_page_structure
+  checks only that the crossorigin attribute exists. This is the T-0083 reviewer's
+  followup.
+acceptance:
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_map.py -k map_page_structure
+allowed_paths:
+- tests/test_site_map.py
+protected_paths:
+- src/**
+- tests/conftest.py
+- tests/helpers/**
+- '**/__pycache__/**'
+- '**/*.pyc'
+- pyproject.toml
+- uv.lock
+- Dockerfile
+- deploy/**
+rank: 3
+merged_sha: '7770117'
+merged_at: 2026-10-12T13:38:33+0200

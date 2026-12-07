@@ -1,0 +1,88 @@
+depends_on:
+- T-0016
+new_tests_required: true
+attempts: 2
+notes:
+- The skip link is the first focusable element in <body>, targets <main id="main">,
+  and is visually hidden until focused. Its text goes into i18n.STRINGS in de and
+  en.
+- Add og:title, og:description, og:type, og:locale (de_DE / en_GB per page), og:image
+  with og:image:width=1200 and og:image:height=630 and og:image:alt, plus twitter:card=summary_large_image.
+  Every string comes from the catalog in both languages.
+- No real domain in the repo. Read an optional site base URL from config (empty by
+  default). When it is set, og:image and og:url are absolute. When it is empty, they
+  are relative. Tests use https://example.org. See the ADR.
+- 'Create og-image.png at exactly 1200x630: render a small local HTML card with ns-screenshot
+  into site-out/shots/ and copy only that PNG to static/. Keep it under 200 KB. It
+  is the only screenshot that may be committed. The test checks its size by reading
+  the PNG IHDR bytes, with no new dependency.'
+- favicon.svg is a simple hand-written SVG. Link it with <link rel="icon" type="image/svg+xml">.
+  Make sure builder copies both files.
+- The test covers every page, both languages, and both data states.
+- "attempt 1: gate failures:\n  - worker reported status='blocked', not 'done'"
+- 'attempt 1 handoff from the worker:
+
+  T-0022: implemented and committed (74fa358). Targeted acceptance passes (270 tests).
+
+  Full suite: 1 failure, tests/test_site_methodology.py::test_footer_links_resolve_to_other_generated_pages
+  (line ~104):
+
+  it treats every non-http href as a file, so the skip link href="#main" fails. That
+  file is outside allowed_paths.
+
+  Fix needed: in that test, ignore hrefs starting with "#" (e.g. `not href.startswith(("http",
+  "#"))`). Rest of suite (581 tests) passed with -x; the run stops at that failure,
+  so later tests are unverified. Full suite takes ~14 min.'
+- "attempt 2: gate failures:\n  - worker reported status='blocked', not 'done'"
+- 'attempt 2 handoff from the worker:
+
+  T-0022 implemented in 74fa358; targeted tests pass. Full suite fails only at
+
+  tests/test_site_methodology.py:103 (skip link href="#main" treated as a file). That
+  file is outside allowed_paths.
+
+  Fix: filter hrefs starting with "#" there.'
+created: 2026-10-11T07:02:34+0200
+max_diff_lines: 400
+timeout_min: 75
+max_turns: 60
+status: parked
+id: T-0022
+project: berlin-bike-data
+charter_goal: G5
+roadmap_ref: M5
+title: Skip link, favicon, Open Graph and Twitter-card meta, and a committed 1200x630
+  preview image on every page
+why: G5's definition of done needs a skip link, OG meta and a favicon link on every
+  page, and a preview image at its declared size, so the r/berlin link shows a card.
+  base.html has none of these today.
+acceptance:
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_meta.py tests/test_site_layout.py
+  tests/test_site_i18n.py
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q
+allowed_paths:
+- src/berlinbikes/site/templates/base.html
+- src/berlinbikes/site/i18n.py
+- src/berlinbikes/site/builder.py
+- src/berlinbikes/config.py
+- src/berlinbikes/site/static/site.css
+- src/berlinbikes/site/static/og-image.png
+- src/berlinbikes/site/static/favicon.svg
+- tests/test_site_meta.py
+- tests/test_config.py
+protected_paths:
+- src/berlinbikes/analysis/**
+- src/berlinbikes/collector.py
+- src/berlinbikes/gbfs.py
+- src/berlinbikes/weather.py
+- src/berlinbikes/storage.py
+- src/berlinbikes/cells.py
+- src/berlinbikes/site/templates/impressum.html
+- src/berlinbikes/site/templates/datenschutz.html
+- deploy/**
+- Dockerfile
+- '**/__pycache__/**'
+- '**/*.pyc'
+rank: 2
+saved_attempt: 74fa358
+park_reason: "gate failures:\n  - worker reported status='blocked', not 'done'"

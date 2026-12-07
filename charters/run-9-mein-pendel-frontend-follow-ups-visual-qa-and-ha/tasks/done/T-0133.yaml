@@ -1,0 +1,54 @@
+depends_on: []
+new_tests_required: false
+attempts: 0
+notes:
+- The saved commits already have the skipped-today seeds in the commutes-list and
+  today-board scenarios, the exactly-one-marker test, and 16 QA rows. The worker in
+  attempt 2 opened all 16 shots. Check that the rows exist and that each has a shot-specific
+  detail (lesson 3). Re-render and re-open a shot only if its row is missing or copied.
+- The PNG check now excludes the tracked icons in src/pendel/static/icons/. Those
+  icons are not a reason to report blocked.
+- The QA rows may record the oversized 'Heute ausgesetzt' / 'Skipped today' box on
+  commutes-list as a defect. Keep that as written. T-0132 fixes it. Do not fix anything
+  here (lesson 8).
+created: 2026-11-10T00:05:07+0100
+max_diff_lines: 250
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0133
+project: mein-pendel
+charter_goal: G6
+roadmap_ref: M8
+title: 'Finish T-0115: land the skip-today visual-check seeds, tests and 16 QA rows,
+  using the PNG check that ignores the tracked app icons'
+why: 'G6/M8 exit criteria: /commutes and /today with a skipped commute must be screenshotted
+  in all eight combinations. T-0115''s second attempt finished this work (seeds, tests,
+  16 opened shots with QA rows). It was parked only because its PNG acceptance command
+  also matched the two tracked app icons in src/pendel/static/icons/, which can never
+  pass.'
+continue_from: T-0115
+acceptance:
+- uv run pytest -q tests/test_visual_pages.py
+- uv run pytest -q
+- test -z "$(git ls-files | grep -E '\.png$' | grep -v '^src/pendel/static/icons/')"
+- grep -q 'commutes-list' docs/visual-qa/commutes.md
+- grep -q 'today-board' docs/visual-qa/today.md
+allowed_paths:
+- tests/visual_pages.py
+- tests/test_visual_pages.py
+- docs/visual-qa/commutes.md
+- docs/visual-qa/today.md
+protected_paths:
+- src/**
+- tests/fixtures/**
+- tests/test_web_a11y.py
+- tests/test_design.py
+- Dockerfile
+- deploy/**
+- docs/CHARTER.md
+- pyproject.toml
+- uv.lock
+rank: 1
+merged_sha: e88f4fd
+merged_at: 2026-11-10T00:11:58+0100

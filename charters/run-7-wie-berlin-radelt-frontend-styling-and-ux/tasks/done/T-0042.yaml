@@ -1,0 +1,51 @@
+depends_on: []
+new_tests_required: true
+attempts: 0
+notes:
+- In charts.py, add a module constant SERIES_COLOR_COUNT = 7 and replace both `(index
+  % 7) + 1` uses with it. Output must be byte-identical; this is a display-only refactor.
+- In test_site_contrast.py, build GRAPHIC_ON_BG from SERIES_COLOR_COUNT. Add an assertion
+  that the number of --series-N tokens in each of the light and dark blocks equals
+  SERIES_COLOR_COUNT. Replace TEXT_ON_BG and TEXT_ON_SURFACE with one constant.
+- 'In tests/helpers/svg.py css_token_blocks, or in a test that uses it, assert that
+  every `--*` declaration in each block whose value looks like a color (#..., rgb(,
+  hsl() was parsed into the map, so a #fff or rgb() token cannot silently drop out.'
+- Do not change any color token values.
+created: 2026-10-12T02:09:39+0200
+max_diff_lines: 150
+timeout_min: 45
+max_turns: 40
+status: done
+id: T-0042
+project: berlin-bike-data
+charter_goal: G5
+roadmap_ref: M5
+title: 'Contrast test tidy-up: derive the series count from a charts.py constant,
+  merge the identical text-token lists, and fail when a color token is not parsed'
+why: G5's contrast test must cover every series color in both modes. Today it hard-codes
+  range(1, 8), and charts.py repeats a literal `% 7` twice. Its _used_tokens regex
+  misses dynamically built var(--series-{{...}}) names, and css_token_blocks silently
+  drops any color token not written as 6-digit hex. Several T-0023 reviewer followups
+  say this coverage holds only by accident.
+acceptance:
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_contrast.py tests/test_site_charts.py
+  tests/test_site_bezirk.py
+- test -z "$(git status --porcelain)"
+allowed_paths:
+- src/berlinbikes/site/charts.py
+- tests/test_site_contrast.py
+- tests/helpers/svg.py
+protected_paths:
+- src/berlinbikes/site/static/site.css
+- src/berlinbikes/analysis/**
+- src/berlinbikes/collector.py
+- deploy/**
+- Dockerfile
+- .github/**
+- pyproject.toml
+- uv.lock
+- '**/__pycache__/**'
+- '**/*.pyc'
+rank: 2
+merged_sha: e2fdc2d
+merged_at: 2026-10-12T03:53:25+0200

@@ -1,0 +1,70 @@
+depends_on: []
+new_tests_required: true
+attempts: 0
+notes:
+- This continues T-0057's saved commits. The index.html tabindex, the CSS and the
+  layout tests are done. Check them with `git diff --stat $(git merge-base HEAD main)
+  HEAD` (lesson 10) and do not redo them.
+- Change the template line to `<table id="profile-table" tabindex="0">` in map.html.
+  map.js selects '#profile-table tbody', so it needs no change.
+- In tests/test_site_map.py, replace the substring assertion `'<table id="profile-table">'
+  in html` on line 46 with an HTMLParser-based check. It must assert that a <table>
+  with id=profile-table exists and has tabindex="0". Keep every other assertion in
+  that test unchanged. This extends the check and does not weaken it.
+- Add 'map' back to the page parametrization of test_tables_inside_details_are_focusable_named_scroll_regions
+  in tests/test_site_layout.py so map.html and map.en.html are covered. The test must
+  still assert that at least one table was found (lesson 13).
+- 'Visual task (lessons 5 and 14): build an empty-data site and a synthetic-data site
+  into site-out/. Shoot index.html and map.html (Leaflet lines stripped from a copy)
+  with the <details> opened, at --width 360 and --width 1280, light and --dark, into
+  site-out/shots/. Open every PNG with Read, confirm the page itself does not scroll
+  horizontally at 360px, and list the PNGs in the commit body.'
+- Run the targeted tests first. Run the full suite once at the end (lesson 4).
+created: 2026-10-12T06:44:10+0200
+max_diff_lines: 220
+timeout_min: 90
+max_turns: 60
+status: done
+id: T-0064
+project: berlin-bike-data
+charter_goal: G5
+roadmap_ref: M5
+title: 'Finish T-0057: #profile-table on the map page also becomes a focusable scroll
+  region, with the map structure test switched to an HTMLParser check'
+why: 'G5 accessibility on a phone first, plus the 360px layout constraint. T-0057''s
+  saved work already makes the fallback tables inside <details> on index.html scroll
+  sideways and take keyboard focus (CSS `main > table, details > table`, `table:focus-visible`,
+  tabindex="0" and the layout tests). It was blocked for one reason only: tests/test_site_map.py:46
+  asserts the exact substring ''<table id="profile-table">'', so adding tabindex="0"
+  to the map page''s table broke a test outside allowed_paths. This task allows that
+  file, so the map table gets the same treatment and the old rule''s test is updated.'
+acceptance:
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_layout.py
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_map.py
+- grep -q 'id="profile-table" tabindex="0"' src/berlinbikes/site/templates/map.html
+- test -z "$(git status --porcelain)"
+allowed_paths:
+- src/berlinbikes/site/static/site.css
+- src/berlinbikes/site/templates/index.html
+- src/berlinbikes/site/templates/map.html
+- tests/test_site_layout.py
+- tests/test_site_map.py
+protected_paths:
+- src/berlinbikes/analysis/**
+- src/berlinbikes/collector.py
+- src/berlinbikes/gbfs.py
+- src/berlinbikes/weather.py
+- src/berlinbikes/storage.py
+- src/berlinbikes/cells.py
+- src/berlinbikes/site/templates/impressum.html
+- src/berlinbikes/site/templates/datenschutz.html
+- deploy/**
+- Dockerfile
+- pyproject.toml
+- uv.lock
+- '**/__pycache__/**'
+- '**/*.pyc'
+continue_from: T-0057
+rank: 0
+merged_sha: 65eb8d9
+merged_at: 2026-10-12T07:38:02+0200

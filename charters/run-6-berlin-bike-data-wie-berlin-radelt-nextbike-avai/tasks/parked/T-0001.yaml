@@ -1,0 +1,117 @@
+depends_on: []
+new_tests_required: true
+attempts: 2
+notes:
+- 'Use a src layout: src/berlinbikes/. Set requires-python = ">=3.12". Runtime deps
+  for now: httpx, pyarrow, duckdb. Dev dep: pytest. Justify each dependency in the
+  commit message.'
+- 'config.py: a frozen dataclass Settings with a from_env(environ=os.environ) classmethod.
+  Variables: BIKES_DATA_DIR (required), BIKES_SITE_DIR (default ./site-out), BIKES_USER_AGENT
+  (required and non-empty; the example value is descriptive, e.g. ''berlin-bike-data/0.1
+  (+https://github.com/tpatzelt/berlin-bike-data)''), BIKES_NEXTBIKE_GBFS_URL (default
+  https://gbfs.nextbike.net/maps/gbfs/v2/nextbike_bn/gbfs.json), BIKES_DOTT_ENABLED
+  (default false), BIKES_DOTT_GBFS_URL (default https://gbfs.api.ridedott.com/public/v2/berlin/gbfs.json).
+  If a required variable is missing, raise a clear error.'
+- 'tests/conftest.py: an autouse fixture that makes any real socket connect (socket.socket.connect
+  / create_connection) raise, so a test that touches the network fails. tests/test_network_guard.py
+  proves the guard trips.'
+- 'deploy/.bikes.env.example must hold placeholders only: no real domains, LAN IPs,
+  tokens or personal data.'
+- Add BIKES_SITE_DIR output, .venv and local data dirs to .gitignore. Do not move
+  or edit upstream NYC files; another task does that.
+- "attempt 1: gate failures:\n  - diff is 506 lines, limit is 400"
+- 'attempt 2: reviewer said revise: The code is sound and inside the task''s allowed
+  paths. All gates and acceptance commands pass. The tests are meaningful: the guard
+  tests expect NetworkBlockedError, which a real connect would never raise, and the
+  config tests cover defaults, overrides, missing and blank required vars, and the
+  frozen dataclass. Changes required before approval: (1) The charter says dependencies
+  ''must be justified in the commit message'', and the task says to justify each dependency.
+  None of the three commits has a message body. Commit 3ce51f6 adds pytest (dev group)
+  and hatchling (build backend) without saying why. Reword the commits, or squash
+  them into one, so the message justifies pytest (it runs the charter''s test command
+  `uv run pytest -q`) and hatchling (the build backend for the src/ layout editable
+  install). It should also state that httpx, pyarrow and duckdb are deliberately deferred.
+  (2) The task notes list httpx, pyarrow and duckdb as runtime deps ''for now'', but
+  the worker left them out. Deferring them is a defensible, conservative choice: nothing
+  in this task uses them, and their lock entries are the likely cause of the 506-line
+  diff in attempt 1. Record the deferral explicitly in the commit message, as in (1),
+  so the collector task picks it up. Do not add unused deps just to satisfy the note.
+  (3) The task asks for local data dirs in .gitignore, but the diff adds only .venv/,
+  site-out/ and .bikes.env. Add an ignore pattern for a local BIKES_DATA_DIR, for
+  example a repo-local dir like `bikes-data/`. Do not ignore `data/`: it is protected
+  and will hold the committed GeoJSON. Non-blocking, and fine to leave as-is with
+  a recorded assumption: (a) .python-version is pinned to 3.14 because that is the
+  sandbox''s interpreter. The charter floor is 3.12, and the Docker image for G5 should
+  pin the same version or the file should be revisited then. (b) The network guard
+  does not patch socket.socket.connect_ex. Patching it too would be a one-line hardening.
+  (c) An optional variable set to an empty string (for example BIKES_SITE_DIR=) yields
+  an empty string instead of the default. This is acceptable for now. No secrets,
+  LAN IPs or personal data. The example values are homelab-convention paths and the
+  project''s public GitHub URL, which the charter itself uses. No protected or upstream
+  files are touched.'
+created: 2026-10-01T21:22:57+0200
+max_diff_lines: 400
+timeout_min: 45
+max_turns: 60
+status: parked
+id: T-0001
+project: berlin-bike-data
+charter_goal: G1
+roadmap_ref: M1
+title: 'Python package scaffold: pyproject (uv), berlinbikes.config from env, offline-only
+  test guard'
+why: G1 needs a Python >= 3.12 uv project under src/berlinbikes/ before any collector
+  code can exist. The charter requires the User-Agent and data dir to come from environment
+  config documented in .bikes.env.example, and requires `uv run pytest -q` to stay
+  fully offline, with any network-touching test counting as a failure. Today the repo
+  has no Python code at all, only the upstream NYC SQL/R/Ruby files.
+acceptance:
+- uv sync
+- uv run pytest -q
+- uv run python -c "import berlinbikes, berlinbikes.config"
+- test -f deploy/.bikes.env.example
+- grep -q BIKES_DATA_DIR deploy/.bikes.env.example
+- grep -q BIKES_USER_AGENT deploy/.bikes.env.example
+- uv run pytest -q tests/test_network_guard.py tests/test_config.py
+allowed_paths:
+- pyproject.toml
+- uv.lock
+- .python-version
+- .gitignore
+- src/berlinbikes/__init__.py
+- src/berlinbikes/config.py
+- tests/__init__.py
+- tests/conftest.py
+- tests/test_config.py
+- tests/test_network_guard.py
+- deploy/.bikes.env.example
+protected_paths:
+- docs/CHARTER.md
+- LICENSE
+- README.md
+- '*.sql'
+- '*.sh'
+- '*.rb'
+- analysis/**
+- nyct2010_15b/**
+- taxi_zones/**
+- data/**
+park_reason: "reviewer said revise: The code is sound and inside the task's allowed\
+  \ paths. All gates and acceptance commands pass. The tests are meaningful: the guard\
+  \ tests expect NetworkBlockedError, which a real connect would never raise, and\
+  \ the config tests cover defaults, overrides, missing and blank required vars, and\
+  \ the frozen dataclass. Changes required before approval: (1) The charter says dependencies\
+  \ 'must be justified in the commit message', and the task says to justify each dependency.\
+  \ None of the three commits has a message body. Commit 3ce51f6 adds pytest (dev\
+  \ group) and hatchling (build bac\n  […clipped…]\nern for a local BIKES_DATA_DIR,\
+  \ for example a repo-local dir like `bikes-data/`. Do not ignore `data/`: it is\
+  \ protected and will hold the committed GeoJSON. Non-blocking, and fine to leave\
+  \ as-is with a recorded assumption: (a) .python-version is pinned to 3.14 because\
+  \ that is the sandbox's interpreter. The charter floor is 3.12, and the Docker image\
+  \ for G5 should pin the same version or the file should be revisited then. (b) The\
+  \ network guard does not patch socket.socket.connect_ex. Patching it too would be\
+  \ a one-line hardening. (c) An optional variable set to an empty string (for example\
+  \ BIKES_SITE_DIR=) yields an empty string instead of the default. This is acceptable\
+  \ for now. No secrets, LAN IPs or personal data. The example values are homelab-convention\
+  \ paths and the project's public GitHub URL, which the charter itself uses. No protected\
+  \ or upstream files are touched."

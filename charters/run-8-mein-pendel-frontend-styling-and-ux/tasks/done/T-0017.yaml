@@ -1,0 +1,56 @@
+depends_on:
+- T-0015
+new_tests_required: true
+attempts: 0
+notes:
+- 'Replace the single theme-color meta with two: media="(prefers-color-scheme: light)"
+  with the light --color-accent value, and media="(prefers-color-scheme: dark)" with
+  the dark --color-accent value.'
+- manifest.json theme_color takes the light accent.
+- Add theme_color tests that read the light and dark --color-accent from style.css
+  (reuse the _tokens helpers). They render several pages and assert one media-qualified
+  theme-color per scheme whose content equals the matching token, and that the manifest's
+  theme_color equals the light accent.
+- The app icons are out of scope for this task. Do not touch src/pendel/static/icons/**.
+created: 2026-10-12T14:42:25+0200
+max_diff_lines: 150
+timeout_min: 30
+max_turns: 45
+status: done
+id: T-0017
+project: mein-pendel
+charter_goal: G5
+roadmap_ref: M5
+title: theme-color meta per color scheme matching the accent
+why: 'G5: theme-color must match the new accent in both modes, with a media query
+  per scheme. base.html has one unqualified <meta name="theme-color" content="#0b4fbf">.'
+acceptance:
+- uv run pytest -q tests/test_design.py -k theme_color
+- uv run pytest -q
+allowed_paths:
+- src/pendel/templates/base.html
+- src/pendel/static/manifest.json
+- tests/test_design.py
+protected_paths:
+- src/pendel/engine.py
+- src/pendel/scheduler.py
+- src/pendel/runner.py
+- src/pendel/tracker.py
+- src/pendel/alternatives.py
+- src/pendel/db.py
+- src/pendel/commute.py
+- src/pendel/hafas/**
+- src/pendel/notify/**
+- src/pendel/telegram_link.py
+- src/pendel/telegram_poll.py
+- src/pendel/migrations/**
+- src/pendel/static/icons/**
+- tests/fixtures/**
+- Dockerfile
+- deploy/**
+- docs/**
+- pyproject.toml
+- uv.lock
+rank: 1
+merged_sha: 83018f3
+merged_at: 2026-10-12T16:58:32+0200

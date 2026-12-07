@@ -1,0 +1,56 @@
+depends_on: []
+new_tests_required: true
+attempts: 2
+notes:
+- Tests only. Do not edit site.css, the templates or sources.py. No screenshots are
+  needed; say so in the commit body.
+- '_OutlineParser (around line 164): record the event index with each heading instead
+  of keeping a separate h2_index, and assert h1 index < first_p_index < h2 index <
+  table_index in test_page_outline_is_h1_then_one_sources_h2_before_the_table.'
+- 'test_sources_table_stacks_with_data_labels_on_narrow_screens: find the @media block
+  whose body contains ''.sources-table td::before'', assert that the block exists
+  (lesson 13), then match the rule ''.sources-table tbody, .sources-table tr, .sources-table
+  td { display: block; }'' as one selector+declaration with a whitespace-tolerant
+  regex.'
+- 'test_every_data_source_name_and_license_is_named (line 66): split the ''and'' into
+  two asserts with source.name as the message. In test_license_and_url_note_are_in_the_page_language,
+  give every assert source.name as its message.'
+- Run only tests/test_site_methodology.py (lesson 4). Finish by reporting status 'done'
+  with a summary. A run that sends no status gets parked.
+- 'attempt 1: reviewer produced no usable JSON'
+- 'attempt 2: reviewer produced no usable JSON'
+created: 2026-10-12T05:06:53+0200
+max_diff_lines: 100
+timeout_min: 60
+max_turns: 40
+status: parked
+id: T-0053
+project: berlin-bike-data
+charter_goal: G5
+roadmap_ref: M5
+title: 'Re-issue T-0051: methodology outline test asserts h1 < first p, the narrow-screen
+  test finds its media block by .sources-table td::before, and the source assertions
+  carry failure messages'
+why: 'G5 asks for the same typographic care on the methodology page as on the article,
+  and its tests pin that. T-0045''s rewrite dropped the check that the h1 comes before
+  the first <p>. test_sources_table_stacks_with_data_labels_on_narrow_screens takes
+  the first ''@media (max-width'' in site.css and checks ''display: block'' as a loose
+  substring, so an earlier media query would make it check the wrong block. The T-0049
+  reviewer also found that the name, license and url_note assertions do not say which
+  source or page failed. T-0051 was parked twice: once because the reviewer gave no
+  usable output, once because the worker sent no status. Its saved commit is not visible
+  on the mounted repo, so this task starts fresh.'
+acceptance:
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_methodology.py
+- test -z "$(git status --porcelain)"
+allowed_paths:
+- tests/test_site_methodology.py
+protected_paths:
+- src/**
+- deploy/**
+- Dockerfile
+- '**/__pycache__/**'
+- '**/*.pyc'
+rank: 1
+saved_attempt: c4ee9c5
+park_reason: reviewer produced no usable JSON

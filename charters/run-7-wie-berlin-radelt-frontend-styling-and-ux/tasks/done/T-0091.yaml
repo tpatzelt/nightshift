@@ -1,0 +1,54 @@
+depends_on: []
+new_tests_required: false
+attempts: 0
+notes:
+- Replace the list-membership check with a substring check on the joined heading text,
+  for example `assert STRINGS[f'{article}.heading'][other] not in ' '.join(p.h2[article])`.
+  Skip the check only when the de and en headings are identical, and say why in a
+  short comment.
+- Update the _ArticleLangs docstring so it says the parser also records each article's
+  h2 text and skips anchor text. Keep it under 100 characters.
+- In test_column_headers_come_from_catalog, build the catalog for index pages from
+  keys that do not start with 'map.'. Add a one-line comment saying that the exact-list
+  check makes the generic loop redundant on map pages.
+- 'Lesson 13: locally put a literal ''Ortsteil'' header back into a copy of the parsed
+  HTML or monkeypatch the input, confirm that the index case fails, and record this
+  in the commit body. Do not edit src/.'
+- If any index <th> legitimately comes only from a map.* key, report blocked rather
+  than editing src/.
+- The base branch is agent/integration. Never name `main` in any command.
+created: 2026-10-12T14:04:24+0200
+max_diff_lines: 60
+timeout_min: 30
+max_turns: 40
+status: done
+id: T-0091
+project: berlin-bike-data
+charter_goal: G1
+roadmap_ref: M1
+title: 'i18n article and column-header tests: catch a mixed-language h2 by substring,
+  keep index headers out of map.* keys, and update the parser docstrings'
+why: G1 says no string may fall back silently to the other language. In test_all_six_articles_are_single_language,
+  the check `STRINGS[...][other] not in p.h2[article]` tests list membership. That
+  is an exact match, so it adds nothing to the equality check above it. A heading
+  that mixes in the other language's text would pass. In test_column_headers_come_from_catalog,
+  index headers match any catalog value. 'Ortsteil' already exists as map.label.ortsteil,
+  so a hard-coded literal Ortsteil <th> on index.html would still pass (T-0082 reviewer
+  followup). Both gaps were left by T-0089 and T-0090.
+acceptance:
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_i18n.py -k "six_articles
+  or column_headers"
+allowed_paths:
+- tests/test_site_i18n.py
+protected_paths:
+- src/**
+- tests/conftest.py
+- tests/helpers/**
+- '**/__pycache__/**'
+- '**/*.pyc'
+- pyproject.toml
+- uv.lock
+- Dockerfile
+- deploy/**
+merged_sha: 5df441e
+merged_at: 2026-10-12T14:06:44+0200

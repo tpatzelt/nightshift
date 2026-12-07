@@ -1,0 +1,69 @@
+depends_on:
+- T-0015
+new_tests_required: true
+attempts: 1
+notes:
+- 'Use only the tokens from T-0015 and add no color literals. Do not add fixed px
+  widths outside media queries: the existing test forbids them.'
+- 'A suggested approach: a centered column grid on main where prose (p, h2, h3, ul,
+  details) sits at max-width about 65ch and figure / .map use a wider track on screens
+  of 1024px and up. Any equivalent plain-CSS approach is fine.'
+- 'Header: the site title, the nav and the language switch on one row on wide screens,
+  wrapping cleanly at 360px. Footer: small muted text. The Impressum and Datenschutz
+  template content must stay as it is.'
+- Extend tests/test_site_layout.py. On every page, in both languages, assert that
+  a <header> contains a <nav> with links to index, map and methodology in the page's
+  language and the language switch. Assert that the stylesheet sets a ch-based max-width
+  for prose.
+- Take ns-screenshot shots of index, map and methodology in de and en at 360px and
+  1280px, light and dark, with the synthetic data and with empty data. Look at every
+  shot.
+- "attempt 1: gate failures:\n  - worker reported status=None, not 'done'"
+- 'attempt 1 handoff from the worker:
+
+  T-0016: CSS layout + header/footer styling + tests done; run full suite then report.'
+created: 2026-10-10T23:59:28+0200
+max_diff_lines: 400
+timeout_min: 60
+max_turns: 70
+status: done
+id: T-0016
+project: berlin-bike-data
+charter_goal: G3
+roadmap_ref: M3
+title: 'Editorial layout: styled site header with title, nav and language switch,
+  60–75ch prose measure, wide breakout for charts and map, type hierarchy, quiet footer'
+why: G3 asks for a readable measure for prose, with charts and the map allowed to
+  break out wider on large screens, a real type hierarchy, a site header with the
+  title and navigation, and a footer that stays quiet. The header markup exists in
+  base.html but is unstyled, and main is capped at 600px for everything.
+acceptance:
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_layout.py
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q
+allowed_paths:
+- src/berlinbikes/site/static/site.css
+- src/berlinbikes/site/templates/base.html
+- src/berlinbikes/site/templates/index.html
+- src/berlinbikes/site/templates/map.html
+- src/berlinbikes/site/templates/methodology.html
+- tests/test_site_layout.py
+protected_paths:
+- src/berlinbikes/analysis/**
+- src/berlinbikes/collector.py
+- src/berlinbikes/gbfs.py
+- src/berlinbikes/weather.py
+- src/berlinbikes/storage.py
+- src/berlinbikes/cells.py
+- src/berlinbikes/site/templates/impressum.html
+- src/berlinbikes/site/templates/datenschutz.html
+- Dockerfile
+- deploy/**
+- .github/**
+- '**/__pycache__/**'
+- pyproject.toml
+- uv.lock
+- data/**
+rank: 3
+saved_attempt: fe82c8b
+merged_sha: '8391395'
+merged_at: 2026-10-11T12:05:56+0200

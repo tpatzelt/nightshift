@@ -1,0 +1,54 @@
+depends_on:
+- T-0055
+new_tests_required: true
+attempts: 2
+notes:
+- 'Point the switch at the GET path of the form being re-rendered: /commutes/new for
+  new and /commutes/<id>/edit for edit. Let the template pass a switch path override;
+  leave app.py alone.'
+- Add test_language_switch_on_form_error_page_stays_on_form for de and en and for
+  the new and edit forms. Assert the exact href.
+- "attempt 1: gate failures:\n  - worker reported status='blocked', not 'done'"
+- 'attempt 1 handoff from the worker:
+
+  Blocked: tests/test_web_language.py::test_invalid_post_commutes_switch_link_falls_back_to_home
+  asserts old ''/?lang=en'' behaviour; outside allowed_paths. Fix design: switch_path_override
+  set in commute_new.html, read in base.html; plus new test in test_web_shell.py.
+  Changes reverted.'
+- "attempt 2: gate failures:\n  - worker reported status='blocked', not 'done'"
+- 'attempt 2 handoff from the worker:
+
+  T-0056 attempt 2: blocked. tests/test_web_language.py::test_invalid_post_commutes_switch_link_falls_back_to_home
+  asserts ''/?lang=en'' on POST /commutes 400; any correct fix breaks it; file is
+  outside allowed_paths. No code changed.'
+created: 2026-11-09T09:50:16+0100
+max_diff_lines: 150
+timeout_min: 45
+max_turns: 60
+status: parked
+id: T-0056
+project: mein-pendel
+charter_goal: G5
+roadmap_ref: M5
+title: Language switch on POST-rendered form error pages links back to the form, not
+  to '/'
+why: T-0035 reviewer follow-up, triaged into G2's navigation edge cases. base.html
+  falls back to switch_path='/' for non-GET requests, so on commute-new-errors the
+  English link points to '/?lang=en' and switching language takes the user out of
+  the form.
+acceptance:
+- uv run pytest -q tests/test_web_shell.py -k language_switch_on_form_error_page
+- uv run pytest -q
+allowed_paths:
+- src/pendel/templates/base.html
+- src/pendel/templates/commute_new.html
+- tests/test_web_shell.py
+protected_paths:
+- tests/test_web_a11y.py
+- tests/test_design.py
+- src/pendel/app.py
+- docs/CHARTER.md
+- Dockerfile
+- deploy/**
+rank: 22
+park_reason: "gate failures:\n  - worker reported status='blocked', not 'done'"

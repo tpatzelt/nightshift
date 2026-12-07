@@ -1,0 +1,63 @@
+depends_on:
+- T-0059
+new_tests_required: true
+attempts: 0
+notes:
+- Add subparsers 'build-site' and 'nightly' to build_parser(). Add run_build_site(settings)
+  -> int, which calls berlinbikes.site.build_site(settings.data_dir, settings.site_dir),
+  logs how many files it wrote and returns 0.
+- 'Add run_nightly(settings, clock, transport=None) -> int: it calls run_weather(settings,
+  clock, days_back=7, transport=transport), then always calls run_build_site, even
+  when weather fails. It returns 1 if weather returned 1 and 0 otherwise. A site build
+  exception must propagate (non-zero exit), so main() returns non-zero.'
+- 'Tests: use tests.helpers.make_settings (see tests/test_main_weather.py) with data_dir
+  pointing to a copytree of synthetic_data_dir in tmp_path and site_dir in tmp_path.
+  Assert that main([''build-site'']) with the env set via monkeypatch writes index.html
+  and methodology.html. Assert that run_nightly with an httpx.MockTransport that always
+  returns 503 and a FakeClock still writes index.html and returns 1. Assert that a
+  200 transport returns 0. No network.'
+created: 2026-10-03T18:19:18+0200
+max_diff_lines: 250
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0060
+project: berlin-bike-data
+charter_goal: G4
+roadmap_ref: M4
+title: '`python -m berlinbikes build-site` and `nightly` subcommands: render the site
+  into BIKES_SITE_DIR, nightly = weather fill then site build'
+why: G4 requires the static site to be regenerated nightly from G3. build_site() exists,
+  but nothing invokes it, and the nightly job has to fetch missing weather first (run_weather)
+  and then rebuild.
+acceptance:
+- uv run pytest -q tests/test_main_build_site.py
+- uv run pytest -q
+allowed_paths:
+- src/berlinbikes/__main__.py
+- tests/test_main_build_site.py
+protected_paths:
+- docs/CHARTER.md
+- LICENSE
+- README.md
+- tests/fixtures/**
+- tests/synthetic.py
+- tests/conftest.py
+- pyproject.toml
+- uv.lock
+- '*.sql'
+- '*.sh'
+- '*.rb'
+- analysis/**
+- nyct2010_15b/**
+- taxi_zones/**
+- data/**
+- src/berlinbikes/analysis/**
+- src/berlinbikes/collector.py
+- src/berlinbikes/storage.py
+- src/berlinbikes/schemas.py
+- src/berlinbikes/site/**
+- src/berlinbikes/config.py
+- src/berlinbikes/weather.py
+merged_sha: 3db0365
+merged_at: 2026-10-03T18:46:33+0200

@@ -1,0 +1,86 @@
+depends_on:
+- T-0181
+new_tests_required: true
+attempts: 1
+notes:
+- 'Add one rule, ''.map-table th[scope="row"], .map-table thead th:first-child { text-align:
+  start; }''. Leave the global ''th, td'' rule as it is, because test_sources_table_css_left_aligns_and_wraps
+  pins it, and keep the number columns right-aligned.'
+- Add test_map_table_row_headers_start_aligned, which parses site.css (strip comments
+  first) and asserts the rule and its declaration, with a message.
+- The narrow width of the tables at 1280px and the three-line headers at 360px are
+  declined as intended fit-content scroll regions. Do not change widths.
+- Take ns-screenshot shots of map.html and map.en.html at 360 and 1280, light and
+  dark, d28, with viewport shots (--height 800) of both tables. Report what you saw.
+- "attempt 1: reviewer said revise: The CSS change is correct and minimal. I checked\
+  \ the template: both #reliability-ortsteile and the hourly table sit in details.map-table,\
+  \ use th scope=\"row\" for row headers and th scope=\"col\" for the first header\
+  \ cell. The new rule's specificity (0,2,1) beats the global 'th, td' rule (0,0,1),\
+  \ which is untouched, so test_sources_table_css still passes and the number columns\
+  \ stay right-aligned. The new test would fail if the change were reverted, and it\
+  \ has a failure message. Both acceptance commands pass, and scope stays within allowed_paths.\
+  \ The only blocker is the skipped visual verification that the task and the charter\
+  \ require. I tried to shoot the pages myself, but the guard blocks reading anything\
+  \ outside /work, and as a read-only reviewer I did not write to /work, so the visual\
+  \ result is still unverified.\nBlocking, fix all of these:\n  1. The visual check\
+  \ is missing. The task notes require ns-screenshot shots of map.html and map.en.html\
+  \ at 360px and 1280px, in light and dark, from the d28 data, plus --height 800 viewport\
+  \ shots of #reliability-ortsteile and the hourly table, and a report of what was\
+  \ seen. The charter constraint says the same: every visual task checks its pages\
+  \ at 360px and 1280px in light and dark mode and says in its report what it saw.\
+  \ The worker says outright that it took no shots and that the visual result is unchecked,\
+  \ so this G3 fix has not been verified. Build the d28 site with tests.synthetic.build_dataset\
+  \ and build_site into site-out/, then shoot map.html and map.en.html at 360 and\
+  \ 1280, light and dark, with viewport shots of both tables. Open every PNG and report\
+  \ per shot what you saw: whether the Ortsteil names and hours are start-aligned,\
+  \ whether the first column header lines up with them, and whether the number columns\
+  \ stay right-aligned. Do not commit any PNGs."
+- 'attempt 1 handoff from the worker:
+
+  T-0182: CSS rule + test committed; screenshots not taken.'
+created: 2026-11-11T06:11:38+0100
+max_diff_lines: 60
+timeout_min: 30
+max_turns: 40
+status: done
+id: T-0182
+project: berlin-bike-data
+charter_goal: G3
+roadmap_ref: M3
+title: 'map.html and map.en.html, 360px and 1280px, light and dark, with data: the
+  Ortsteil reliability and hourly tables right-align their row headers; start-align
+  them'
+why: 'G3 lists misalignment. T-0162''s worker found right-aligned Ortsteil names in
+  #reliability-ortsteile, and its reviewer found the same for the ''Hour'' column
+  of the hourly fallback table. The global ''th, td { text-align: right }'' rule also
+  hits the row headers that hold names and hours.'
+acceptance:
+- PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_map.py -k map_table_row_headers_start_aligned
+- PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_methodology.py -k sources_table_css
+allowed_paths:
+- src/berlinbikes/site/static/site.css
+- tests/test_site_map.py
+protected_paths:
+- src/berlinbikes/analysis/**
+- src/berlinbikes/site/templates/**
+- tests/test_site_methodology.py
+- deploy/**
+- Dockerfile
+- .github/**
+rank: 3
+prior_blocking:
+- 'The visual check is missing. The task notes require ns-screenshot shots of map.html
+  and map.en.html at 360px and 1280px, in light and dark, from the d28 data, plus
+  --height 800 viewport shots of #reliability-ortsteile and the hourly table, and
+  a report of what was seen. The charter constraint says the same: every visual task
+  checks its pages at 360px and 1280px in light and dark mode and says in its report
+  what it saw. The worker says outright that it took no shots and that the visual
+  result is unchecked, so this G3 fix has not been verified. Build the d28 site with
+  tests.synthetic.build_dataset and build_site into site-out/, then shoot map.html
+  and map.en.html at 360 and 1280, light and dark, with viewport shots of both tables.
+  Open every PNG and report per shot what you saw: whether the Ortsteil names and
+  hours are start-aligned, whether the first column header lines up with them, and
+  whether the number columns stay right-aligned. Do not commit any PNGs.'
+saved_attempt: 641b304
+merged_sha: cd9fe99
+merged_at: 2026-11-11T06:53:49+0100

@@ -1,0 +1,52 @@
+depends_on:
+- T-0072
+- T-0086
+- T-0091
+- T-0127
+new_tests_required: false
+attempts: 0
+notes:
+- Find the tests by name (lesson 12).
+- 'test_chip_glyph_space_is_reserved_when_unchecked: collect the `span::before` rules
+  into lists keyed by checked/unchecked, and assert there is exactly one of each,
+  with messages.'
+- 'test_telegram_link_button_weight_matches_submit_buttons: parametrize on (cta, lang)
+  and request `/notifications?lang={lang}`. Seed the pending channel with `pendel.telegram_link.create_link(conn,
+  uid)`, since the test already sets PENDEL_TELEGRAM_BOT_USERNAME. Then assert that
+  no rule after `.button-primary` whose selector matches `.button`, `a.button` or
+  `a` declares font-weight. Add a small synthetic-CSS self-test that shows a later
+  `.button { font-weight: normal }` fails the check.'
+- Make the tests stricter, never looser. Never send a request to t.me or any Telegram
+  host.
+created: 2026-11-09T14:44:23+0100
+max_diff_lines: 150
+timeout_min: 30
+max_turns: 50
+status: ready
+id: T-0092
+project: mein-pendel
+charter_goal: G4
+roadmap_ref: M4
+title: Tighten the chip-glyph and Telegram-button-weight tests in tests/test_design.py
+why: 'G4: test_chip_glyph_space_is_reserved_when_unchecked lets a second rule with
+  the same `:checked` key silently overwrite the first one. test_telegram_link_button_weight_matches_submit_buttons
+  only looks for overrides in rules that have a bare `a` token, so a later `.button
+  { font-weight: normal }` would still pass. It also builds its query string from
+  a roundabout `suffix` and seeds the pending channel with a raw INSERT.'
+acceptance:
+- uv run pytest -q
+- uv run pytest -q tests/test_design.py -k 'chip_glyph_space_is_reserved_when_unchecked
+  or telegram_link_button_weight_matches_submit_buttons'
+- '! grep -q ''suffix'' tests/test_design.py'
+allowed_paths:
+- tests/test_design.py
+protected_paths:
+- docs/CHARTER.md
+- src/**
+- tests/test_web_a11y.py
+- deploy/**
+- Dockerfile
+- .github/**
+- pyproject.toml
+- uv.lock
+rank: 11

@@ -1,0 +1,49 @@
+depends_on: []
+new_tests_required: false
+attempts: 0
+notes:
+- 'Done by T-0155: commute-edit not re-shot, second commutes-holidays card unseen
+  at 360px, dark checkbox contrast, 4px checkbox offset, and the T-0147, T-0148 and
+  T-0149 ''check by eye'' followups.'
+- 'Done by T-0156: every T-0147, T-0148, T-0149 and T-0150 reviewer followup about
+  test precision.'
+- 'Declined, one line each with a reason: the CSS ordering comment on label.checkbox-row
+  (no defect, and a task must not restructure CSS it does not need to change); berlin_holiday
+  computed twice (cheap, a refactor and not a goal); the double get_now assignment
+  in render_all (harmless); cross-linking setup-flow.md (rows are findable by grep);
+  the en-US date placeholder (headless Chromium locale artefact, not an app defect);
+  Firefox and Safari date inputs (only Chromium is available); separate per-combination
+  before rows for T-0152 (the record is sufficient); re-rendering T-0152 shots (the
+  rule provably cannot change them); the error button placement under the skip-until
+  field (normal DOM order and readable); the T-0151 guard-test name; the T-0151 index()
+  lookup (record as deferred to a later G4 task under lesson 12).'
+- 'Fieldset error border and the form-summary warning glyph (T-0151): record ''deferred:
+  candidate G1 fix, needs a commute_new.html change; the glyph on each field error
+  already keeps the error from being colour-only''.'
+created: 2026-11-10T04:47:50+0100
+max_diff_lines: 120
+timeout_min: 20
+max_turns: 30
+status: ready
+id: T-0162
+project: mein-pendel
+charter_goal: G5
+roadmap_ref: M5
+title: Record one-line decisions for the T-0147 to T-0152 followups
+why: G5 requires a done or declined decision for every followup raised in this run.
+  The followups from T-0147 to T-0152 have none yet.
+acceptance:
+- uv run pytest -q
+- grep -q '^| T-0147 |' docs/followup-decisions.md
+- grep -q '^| T-0148 |' docs/followup-decisions.md
+- grep -q '^| T-0149 |' docs/followup-decisions.md
+- grep -q '^| T-0150 |' docs/followup-decisions.md
+- grep -q '^| T-0151 |' docs/followup-decisions.md
+- grep -q '^| T-0152 |' docs/followup-decisions.md
+allowed_paths:
+- docs/followup-decisions.md
+protected_paths:
+- src/**
+- tests/**
+- docs/CHARTER.md
+rank: 31

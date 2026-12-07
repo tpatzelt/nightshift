@@ -1,0 +1,51 @@
+depends_on: []
+new_tests_required: true
+attempts: 0
+notes:
+- '_DetailsTableParser is at tests/test_site_layout.py:316. Only outermost tables
+  inside a <details> should be recorded. Keep a table depth counter: record a table
+  when depth goes from 0 to 1 inside details, attribute a <caption> only when depth
+  == 1, and clear _current only when depth returns to 0.'
+- 'Add a unit test that feeds the parser an inline string: <details><table tabindex="0"><tr><td><table><tr><td>x</td></tr></table></td></tr><caption>c</caption></table></details>.
+  Assert exactly one table is recorded, with tabindex ''0'' and caption True. Also
+  assert that a table outside <details> is not recorded.'
+- Confirm the new unit test fails against the old parser before committing (a local
+  check, not committed), and say so in the commit body.
+- The existing test_tables_inside_details_are_focusable_named_scroll_regions must
+  keep passing unchanged in its assertions.
+- Tests only. No visual change, so no screenshots are needed; say so in the commit
+  body. Follow lessons 1–4.
+created: 2026-10-12T08:27:40+0200
+max_diff_lines: 80
+timeout_min: 30
+max_turns: 30
+status: done
+id: T-0072
+project: berlin-bike-data
+charter_goal: G5
+roadmap_ref: M5
+title: 'Layout tests: _DetailsTableParser tracks table nesting depth so a nested </table>
+  no longer drops the caption check early, pinned by a unit test'
+why: Idle work (tests, within G5's keyboard-accessible scroll regions). In tests/test_site_layout.py,
+  _DetailsTableParser resets _current on any </table>. That means a table nested inside
+  a details table would end caption tracking for the outer table, and the inner table
+  would be counted as a separate focusable region. Reviewers on T-0060 and T-0064
+  both flagged this. A depth counter matches lesson 15 and the methodology collector.
+acceptance:
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_layout.py
+- test -z "$(git status --porcelain)"
+allowed_paths:
+- tests/test_site_layout.py
+protected_paths:
+- src/**
+- tests/helpers/**
+- tests/conftest.py
+- tests/synthetic.py
+- tests/__pycache__/**
+- tests/helpers/__pycache__/**
+- pyproject.toml
+- uv.lock
+- deploy/**
+- Dockerfile
+merged_sha: d07384a
+merged_at: 2026-10-12T08:30:34+0200

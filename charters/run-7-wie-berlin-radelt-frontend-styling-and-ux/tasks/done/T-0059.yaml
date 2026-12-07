@@ -1,0 +1,62 @@
+depends_on: []
+new_tests_required: true
+attempts: 0
+notes:
+- 'In profiles_payload, add a ''label'' key to each station: name (or id when name
+  is empty), followed by '' (Ortsteil)'' when ortsteil is set. Update the docstring''s
+  payload shape.'
+- 'map.html: drop the station_label macro and use s.label in the datalist, in the
+  pick-station options and in the profile title. map.js: stationLabel(station) returns
+  station.label. Keep the function, because the marker aria-label, search and hash
+  code call it.'
+- Update tests in tests/test_site_map.py that pin the old JS formula (test_map_js_normalises_padded_hash_numbers_and_labels_stations_with_ortsteil,
+  test_map_js_passes_station_label_to_the_pick_station_select) so they pin station.label
+  instead. Use a regex rather than an exact line, as the T-0047 reviewer suggested.
+  Do not weaken test_station_select_and_search_list_show_name_and_ortsteil.
+- Add a test that every station in profiles.json has a label equal to the expected
+  'Name (Ortsteil)' format and that the built map page's options use exactly those
+  labels. test_profiles_json_stays_small_at_berlin_scale must keep passing, so check
+  its margin.
+- The option text does not change visibly. Still take one 360px light shot of map.html
+  (Leaflet stripped, lesson 14) from the synthetic build into site-out/shots/, open
+  it with Read and list it in the commit body (lesson 5).
+- Run targeted tests first. Run the full suite once at the end (lesson 4).
+created: 2026-10-12T05:47:43+0200
+max_diff_lines: 120
+timeout_min: 90
+max_turns: 60
+status: done
+id: T-0059
+project: berlin-bike-data
+charter_goal: G4
+roadmap_ref: M4
+title: profiles.json carries a precomputed station label, so the map template and
+  map.js stop duplicating the 'Name (Ortsteil)' format
+why: 'G4 needs the searchable select, the server-rendered select and the JS-rebuilt
+  select to name stations identically. Right now the format lives twice: in the Jinja
+  macro station_label in map.html and in stationLabel() in map.js. The T-0047 worker
+  and reviewer both flagged that the two can drift. Computing it once in profiles_payload
+  (src/berlinbikes/site/profiles.py, a display module, not analysis) removes the duplication.
+  The format itself stays as it is.'
+acceptance:
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_map.py
+- test -z "$(git status --porcelain)"
+allowed_paths:
+- src/berlinbikes/site/profiles.py
+- src/berlinbikes/site/static/map.js
+- src/berlinbikes/site/templates/map.html
+- tests/test_site_map.py
+protected_paths:
+- src/berlinbikes/analysis/**
+- src/berlinbikes/collector.py
+- src/berlinbikes/gbfs.py
+- src/berlinbikes/weather.py
+- src/berlinbikes/storage.py
+- src/berlinbikes/cells.py
+- deploy/**
+- Dockerfile
+- '**/__pycache__/**'
+- '**/*.pyc'
+rank: 3
+merged_sha: 70a7e46
+merged_at: 2026-10-12T06:30:54+0200

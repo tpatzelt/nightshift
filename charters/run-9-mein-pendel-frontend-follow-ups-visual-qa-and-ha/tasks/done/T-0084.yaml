@@ -1,0 +1,56 @@
+depends_on:
+- T-0045
+- T-0047
+- T-0080
+- T-0081
+- T-0082
+- T-0083
+- T-0091
+new_tests_required: false
+attempts: 0
+notes:
+- 'Create docs/visual-qa/defects.md with a table: defect, pages, viewports/modes/langs,
+  root cause (selector and property), resolution (fix task id or decision), and re-check
+  evidence (file and section).'
+- 'Get the distinct defects with `grep -ho ''defect: .*'' docs/visual-qa/*.md`. Look
+  up each fix task id in `git log --oneline`. Do not edit the existing audit rows.'
+- If a defect has neither a merged fix nor a decision, list it under 'Open' and file
+  a followup. Do not mark it resolved.
+created: 2026-11-09T14:11:25+0100
+max_diff_lines: 150
+timeout_min: 30
+max_turns: 40
+status: done
+id: T-0084
+project: mein-pendel
+charter_goal: G1
+roadmap_ref: M1
+title: 'Visual-QA defect ledger: map every distinct audited defect to its merged fix
+  task or recorded decision'
+why: G1 is done only when every defect found has a merged fix or a recorded decision.
+  The audit rows in the five docs/visual-qa files still read 'defect' for issues fixed
+  later by T-0048 to T-0051, T-0054, T-0073, T-0045, T-0047, T-0080 and T-0081. One
+  ledger makes the definition of done checkable.
+acceptance:
+- uv run pytest -q
+- test -f docs/visual-qa/defects.md
+- grep -q 'T-0045' docs/visual-qa/defects.md
+- grep -q 'T-0047' docs/visual-qa/defects.md
+- grep -q 'T-0054' docs/visual-qa/defects.md
+- grep -q 'T-0073' docs/visual-qa/defects.md
+- grep -q 'T-0080' docs/visual-qa/defects.md
+- grep -q 'T-0081' docs/visual-qa/defects.md
+allowed_paths:
+- docs/visual-qa/defects.md
+protected_paths:
+- docs/CHARTER.md
+- src/**
+- tests/**
+- docs/visual-qa/today.md
+- docs/visual-qa/static-pages.md
+- docs/visual-qa/setup-flow.md
+- docs/visual-qa/commutes.md
+- docs/visual-qa/notifications.md
+rank: 10
+merged_sha: 5745b12
+merged_at: 2026-11-10T00:48:02+0100

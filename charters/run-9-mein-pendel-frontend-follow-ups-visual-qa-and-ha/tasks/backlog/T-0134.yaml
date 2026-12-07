@@ -1,0 +1,45 @@
+depends_on:
+- T-0131
+new_tests_required: false
+attempts: 0
+notes:
+- In test_today_skipped_card_is_inactive_with_text, locate the card (article) that
+  holds the skipped text, then assert data-status="inactive" inside that card. Do
+  not search the whole page (lesson 5).
+- Have _recording_client return None and rename it _install_recording_client. Update
+  its callers. Fix the three blank lines before _seed_many to two.
+- In tests/test_scheduler.py, find the crossing-midnight 'skipped on the day after
+  it started is still fetched' test by name (lesson 12) and add an exact _notification_count
+  assert matching its siblings.
+- Tests get stricter, never looser. Give every new assert a message (lesson 6).
+created: 2026-11-10T00:05:07+0100
+max_diff_lines: 150
+timeout_min: 30
+max_turns: 40
+status: ready
+id: T-0134
+project: mein-pendel
+charter_goal: G4
+roadmap_ref: M4
+title: 'Tighten the skip-today tests: scope the /today data-status check to the skipped
+  card, simplify _recording_client, and add a notification-count check to the last
+  scheduler skip test'
+why: 'G4: reviewers on T-0112 and T-0114 found that skip tests check less than they
+  claim. data-status="inactive" is matched anywhere on the page instead of on the
+  skipped card. _recording_client returns an unused client. The last scheduler skip
+  test asserts only len(calls) and not the notification count its siblings check.'
+acceptance:
+- uv run pytest -q tests/test_web_skip_today.py tests/test_scheduler.py
+- uv run pytest -q
+allowed_paths:
+- tests/test_web_skip_today.py
+- tests/test_scheduler.py
+protected_paths:
+- src/**
+- tests/fixtures/**
+- tests/test_design.py
+- tests/test_web_a11y.py
+- Dockerfile
+- deploy/**
+- docs/CHARTER.md
+rank: 15

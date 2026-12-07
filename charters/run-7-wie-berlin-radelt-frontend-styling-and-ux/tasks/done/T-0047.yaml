@@ -1,0 +1,56 @@
+depends_on: []
+new_tests_required: true
+attempts: 0
+notes:
+- In map.html, define one Jinja macro station_label(s) that returns `(s.name or s.id)`
+  plus ' (' + ortsteil + ')' when an ortsteil is set. Use it for the datalist options
+  (line 43), the pick-station <option> text (line 49) and the profile-title h3 (line
+  83). Add a one-line comment saying that it must match stationLabel() in map.js.
+- In map.js, have fillSelect for pick-station use stationLabel(s) as the option text,
+  as it already does for the datalist (around line 266).
+- Add a test on the built synthetic map.html and map.en.html. It must assert that
+  every datalist option value and every pick-station option text (except the '–' placeholder)
+  equals 'Name (Ortsteil)' for stations whose ortsteil is set, derived from the map
+  payload or profiles.json. Assert first that options exist (lesson 13). Also assert
+  that map.js passes stationLabel to the pick-station fillSelect.
+- Screenshot map.html from a synthetic build at 360px light and 1280px dark into site-out/shots/,
+  with the Leaflet unpkg lines stripped (lesson 14). Open the PNGs and list them in
+  the commit body.
+created: 2026-10-12T03:57:35+0200
+max_diff_lines: 120
+timeout_min: 90
+max_turns: 50
+status: done
+id: T-0047
+project: berlin-bike-data
+charter_goal: G4
+roadmap_ref: M4
+title: Station select and search list show 'Name (Ortsteil)' from one template macro,
+  matching map.js stationLabel, and are pinned by a test on the built map page
+why: G4 asks that a visitor can pick a station from the select. Stations that share
+  a name currently look identical in the pick-station <select>, because both the template
+  and map.js show only s.name there. T-0033's reviewer also found that the 'Name (Ortsteil)'
+  format is built in two places that can drift apart, and that the template's datalist
+  change has no test.
+acceptance:
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_map.py
+- test -z "$(git status --porcelain)"
+allowed_paths:
+- src/berlinbikes/site/templates/map.html
+- src/berlinbikes/site/static/map.js
+- tests/test_site_map.py
+protected_paths:
+- src/berlinbikes/site/templates/base.html
+- src/berlinbikes/site/profiles.py
+- src/berlinbikes/analysis/**
+- src/berlinbikes/collector.py
+- deploy/**
+- Dockerfile
+- .github/**
+- pyproject.toml
+- uv.lock
+- '**/__pycache__/**'
+- '**/*.pyc'
+rank: 4
+merged_sha: b7611fe
+merged_at: 2026-10-12T04:08:06+0200

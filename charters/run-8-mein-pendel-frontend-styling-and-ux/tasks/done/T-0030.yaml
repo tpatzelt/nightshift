@@ -1,0 +1,44 @@
+depends_on:
+- T-0029
+new_tests_required: true
+attempts: 0
+notes:
+- 'New test, in DE and EN (lesson 3): set PENDEL_TELEGRAM_BOT_USERNAME and insert
+  a pending telegram row with a link_token, the same way test_telegram_link_shown_when_configured_and_pending_row_exists
+  does. Assert that the Telegram section''s <ol> contains translate(lang, ''notifications_telegram_step_1'')
+  after html.unescape, and that the t.me deep link is in that same section (lessons
+  4, 7, 11).'
+- '_card_slices: use `for i, part in enumerate(parts)` and `i == len(parts) - 1` instead
+  of `part is parts[-1]`. Do not change its behaviour.'
+- Reword the comment on the `<form` assertion to start with 'For Telegram, this holds
+  because…' and say that the ntfy form is always present.
+- No changes to templates, i18n or app code.
+created: 2026-10-12T17:50:41+0200
+max_diff_lines: 100
+timeout_min: 30
+max_turns: 40
+status: done
+id: T-0030
+project: mein-pendel
+charter_goal: G4
+roadmap_ref: M4
+title: Test Telegram step 1 wording with a pending link and tidy G4 test helpers
+why: G4 idle work (tests). The T-0027 copy fix targets the state where a Telegram
+  link already exists, but the step test renders only the no-link state (T-0027 reviewer).
+  _card_slices uses object identity to find the last card, and the Telegram <form
+  comment sits in a loop that also covers ntfy (T-0025 reviewer).
+acceptance:
+- uv run pytest -q tests/test_web_notifications.py tests/test_web_commutes.py
+- uv run pytest -q
+allowed_paths:
+- tests/test_web_notifications.py
+- tests/test_web_commutes.py
+protected_paths:
+- src/pendel/**
+- tests/test_design.py
+- tests/test_web_a11y.py
+- Dockerfile
+- deploy/**
+- docs/CHARTER.md
+merged_sha: 00e08bd
+merged_at: 2026-10-12T17:54:27+0200

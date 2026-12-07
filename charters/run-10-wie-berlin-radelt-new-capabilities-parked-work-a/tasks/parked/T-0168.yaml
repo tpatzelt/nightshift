@@ -1,0 +1,70 @@
+depends_on:
+- T-0167
+new_tests_required: true
+attempts: 2
+notes:
+- 'In profiles_payload, add entry[''dock_odds''] exactly as ebike_odds is built: None
+  for a station without station_dock_odds rows, otherwise a 7x24 grid where a cell
+  is int(round(p_dock*100)) when n_snapshots >= MIN_SNAPSHOTS and None otherwise.
+  Extend the profiles_payload docstring''s field list and description.'
+- 'Add dock_chance(payload, station_id, weekday, hour) -> int | None to site/plan.py,
+  mirroring ebike_chance: None for a null field or cell, and KeyError(station_id)
+  for an unknown station.'
+- 'Create tests/test_site_dock.py: dock_chance returns ints including 0, None for
+  a null cell and a null field, and raises KeyError for an unknown station; profiles_payload
+  on synthetic_data_dir gives S-EMPTY-0800 dock_odds[0][8] == 100; a monkeypatched
+  station_dock_odds with n_snapshots below MIN_SNAPSHOTS gives a None cell, and with
+  no rows for a station gives a None field. Name each case in the docstring (lesson
+  12).'
+- Import at the top of the test module, keep import lists alphabetical (lesson 13).
+- "attempt 1: gate failures:\n  - worker reported status='blocked', not 'done'"
+- 'attempt 1 handoff from the worker:
+
+  T-0168: dock_odds grid + dock_chance + tests/test_site_dock.py committed; test_site_dock
+  passes (slow, ~100s).
+
+  BLOCKED: tests/test_site_map.py::test_profiles_json_stays_small_at_berlin_scale
+  (outside allowed paths) pins per-station JSON * 1050 < 3,000,000; now 3159 bytes/station.
+  The new dock_odds grid pushes it over. Needs the budget raised (or grid compacted)
+  by a task allowed to touch test_site_map.py.
+
+  Tests are slow: run in background and poll; plan+map files take ~10 min.'
+- "attempt 2: gate failures:\n  - worker reported status='blocked', not 'done'"
+- 'attempt 2 handoff from the worker:
+
+  T-0168: code+tests committed. Blocked: tests/test_site_map.py::test_profiles_json_stays_small_at_berlin_scale
+  (3159 B/station * 1050 > 3,000,000) needs budget raised by a task allowed to touch
+  it.'
+created: 2026-11-11T03:33:43+0100
+max_diff_lines: 300
+timeout_min: 45
+max_turns: 60
+status: parked
+id: T-0168
+project: berlin-bike-data
+charter_goal: G1
+roadmap_ref: M12
+title: 'Dock chance part 2: per-station ''dock_odds'' grid in profiles.json and a
+  pure dock_chance() in site/plan.py'
+why: The static map page has no server, so the dock chance must ship in profiles.json
+  for the plan panel to show it, the same way the ebike_odds grid does.
+acceptance:
+- uv run pytest -q tests/test_site_dock.py
+- uv run pytest -q tests/test_site_plan.py tests/test_site_map.py
+allowed_paths:
+- src/berlinbikes/site/profiles.py
+- src/berlinbikes/site/plan.py
+- tests/test_site_dock.py
+protected_paths:
+- src/berlinbikes/analysis/**
+- src/berlinbikes/collector.py
+- tests/synthetic.py
+- tests/conftest.py
+- deploy/**
+- Dockerfile
+- pyproject.toml
+- uv.lock
+- docs/CHARTER.md
+rank: 1
+saved_attempt: a357976
+park_reason: "gate failures:\n  - worker reported status='blocked', not 'done'"

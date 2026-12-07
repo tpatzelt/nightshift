@@ -1,0 +1,48 @@
+depends_on:
+- T-0165
+new_tests_required: false
+attempts: 0
+notes:
+- Make tests stricter, never looser.
+- For the return-trip link, parse the href and assert that the query parameter skip_holidays
+  equals '1' on the flagged card and is absent or not '1' on the other card. Add messages
+  naming the language.
+- Match the dt/dd row with a regex that allows any whitespace between </dt> and <dd>.
+- For the order check, locate the base rule as the rule whose selector list contains
+  input[type="date"] and whose body sets `border:` with var(--color-border) or the
+  T-0165 control token, by match offsets from re.finditer over rules. Then assert
+  the input[aria-invalid="true"] rule's offset is greater, with a message.
+created: 2026-11-10T04:58:20+0100
+max_diff_lines: 150
+timeout_min: 30
+max_turns: 45
+status: ready
+id: T-0166
+project: mein-pendel
+charter_goal: G4
+roadmap_ref: M4
+title: 'Tighten the T-0150/T-0151 tests: exact skip_holidays=1 query parameter and
+  a whitespace-tolerant dt/dd regex in test_commutes_holidays_row_is_scoped_to_the_flagged_card,
+  rule-located order check in test_invalid_input_border_beats_the_base_input_border'
+why: 'G4 says tests must check what they claim. Reviewers of T-0150 and T-0151 found
+  three loose spots: a substring `holidays=1` that also matches other parameters,
+  a row matcher that depends on the template''s exact whitespace (lesson 12), and
+  a bare `_CSS.index(''input[type="date"],'')` that depends on selector spelling and
+  order.'
+acceptance:
+- uv run pytest -q
+- uv run pytest -q tests/test_visual_pages.py -k commutes_holidays_row
+- uv run pytest -q tests/test_design.py -k invalid_input_border
+- test "$(grep -c "_CSS.index('input\[type=\"date\"\],')" tests/test_design.py)" =
+  0
+allowed_paths:
+- tests/test_visual_pages.py
+- tests/test_design.py
+protected_paths:
+- src/**
+- tests/test_web_a11y.py
+- Dockerfile
+- deploy/**
+- pyproject.toml
+- uv.lock
+rank: 20

@@ -1,0 +1,81 @@
+depends_on:
+- T-0137
+new_tests_required: true
+attempts: 0
+notes:
+- 'Show the skip-until form on every card that is not paused and not skipped today:
+  `<form method="post" action="/commutes/<id>/skip-until">` with `<label for="skip-until-<id>">Aussetzen
+  bis / Skip until</label>`, `<input type="date" id="skip-until-<id>" name="until"
+  min="<today>" max="<today+365>" required>` and a submit button ''Aussetzen'' / ''Skip''
+  whose aria-label names the commute title (same pattern as commutes_skip_today_aria).
+  Keep the ''Heute aussetzen'' button as it is.'
+- 'Add a `_skip_date_text(day, language)` helper in app.py: de ''DD.MM.YYYY'' (24.12.2026),
+  en ''D Mon YYYY'' with a fixed English month-abbreviation tuple (24 Dec 2026). Do
+  not depend on the system locale.'
+- When the range end is later than today (skipped_until > today and is_skipped_on(today)),
+  the card shows `<p class="status status-paused"><span aria-hidden="true">⏭</span>
+  Ausgesetzt bis {date}</p>` / 'Skipped until {date}' instead of 'Heute ausgesetzt',
+  together with the existing undo button. A one-day skip keeps 'Heute ausgesetzt'
+  / 'Skipped today' exactly as now.
+- When `skip_error` in the query string equals the card's id, render `<p class="error
+  field-error" id="err-skip-<id>" role="alert">` with 'Bitte ein Datum von heute bis
+  in einem Jahr wählen.' / 'Please pick a date from today up to one year ahead.',
+  and give the date input aria-invalid="true" and aria-describedby="err-skip-<id>".
+  Non-numeric or unknown ids show no error.
+- Every new string goes into i18n.py in both languages. The date input must be at
+  least 44px tall and must not overflow at 360px. Reuse the existing form-input rules
+  in style.css if they already cover input[type=date], and add a rule only if they
+  do not.
+- 'Tests named test_skip_until_form_*, parametrized over de and en, asserting only
+  that lang''s strings (lesson 7): the form with exact action, name, min and max on
+  an unskipped card; no form on paused or skipped cards; the exact badge text for
+  a range ending 2026-10-09 (''Ausgesetzt bis 09.10.2026'' / ''Skipped until 9 Oct
+  2026''), scoped to that commute''s card element (lesson 5); the error only on the
+  card named by skip_error, with the aria attributes; a one-day skip still shows the
+  old text.'
+- Add one sentence about skip-until to the /commutes paragraph of README.md 'Using
+  Mein Pendel'.
+- Check /commutes with ns-screenshot at 360px and 1280px, light and dark, in de and
+  en, for an unskipped card, a card skipped until a date, and a skip_error card. Follow
+  lessons 1-4 and say what you saw in the report. Do not commit the shots.
+created: 2026-11-10T00:51:46+0100
+max_diff_lines: 400
+timeout_min: 50
+max_turns: 70
+status: done
+id: T-0138
+project: mein-pendel
+charter_goal: G6
+roadmap_ref: M9
+title: Skip-until form, 'Ausgesetzt bis …' / 'Skipped until …' badge and per-card
+  date error on /commutes, de and en
+why: 'M9: the rider sees and uses the skip-until control on each commute card without
+  JS, sees how long a commute stays skipped as text with an icon rather than by colour
+  alone, and gets an error on the right card for an invalid date.'
+acceptance:
+- uv run pytest -q
+- uv run pytest -q tests/test_web_skip_today.py -k skip_until_form
+- uv run pytest -q tests/test_web_a11y.py tests/test_design.py
+- grep -q 'skip-until' src/pendel/templates/commutes.html
+- test -z "$(git ls-files | grep -E '\.png$' | grep -v '^src/pendel/static/icons/')"
+allowed_paths:
+- src/pendel/app.py
+- src/pendel/i18n.py
+- src/pendel/templates/commutes.html
+- src/pendel/static/css/style.css
+- tests/test_web_skip_today.py
+- README.md
+protected_paths:
+- docs/CHARTER.md
+- src/pendel/migrations/**
+- tests/test_design.py
+- tests/test_web_a11y.py
+- Dockerfile
+- deploy/**
+- pyproject.toml
+- uv.lock
+- src/pendel/templates/impressum.html
+- src/pendel/templates/datenschutz.html
+rank: 2
+merged_sha: e107628
+merged_at: 2026-11-10T01:03:42+0100

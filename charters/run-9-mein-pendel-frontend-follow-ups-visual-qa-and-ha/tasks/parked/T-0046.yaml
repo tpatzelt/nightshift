@@ -1,0 +1,148 @@
+depends_on: []
+new_tests_required: true
+attempts: 2
+notes:
+- 'Prefer a CSS-only fix: labels with `for` and their inputs as blocks, with spacing
+  from the --space-* tokens. Change commute_new.html only if CSS cannot do it, and
+  keep every id, name and aria-describedby.'
+- Do not touch the stop-search form on /stops. T-0047 handles it.
+- Add test_form_fields_stack_with_token_spacing to tests/test_design.py.
+- Screenshot commute-new, commute-new-errors, commute-edit and commute-edit-errors
+  into .shots/ at 360 and 1280px, light and dark, de and en, after the fix. Report
+  each one.
+- "attempt 1: reviewer said revise: This is a first review. The CSS approach fits\
+  \ the task: a class added to the form, block labels and inputs, token margins, and\
+  \ every id, name and aria-describedby kept. The scope is confined to the commute\
+  \ form and the /stops form is untouched. The design test fails if the change is\
+  \ reverted. It cannot merge yet for two reasons. First, the visual QA this G1 task\
+  \ requires is largely missing, and what was reported contradicts itself. Second,\
+  \ the fieldset selector is too broad and also changes the margins of the nested\
+  \ line-group fieldsets. Neither problem is a security or data risk.\nBlocking, fix\
+  \ all of these:\n  1. Visual verification is missing, which breaks the task notes\
+  \ and lessons 2 and 7. The task asks for screenshots of commute-new, commute-new-errors,\
+  \ commute-edit and commute-edit-errors in .shots/ after the fix, at 360 and 1280px,\
+  \ light and dark, de and en, with each one reported. That is 32 renders. Lesson\
+  \ 7 also requires confirming the defect by eye before the fix. The worker took no\
+  \ before-fix shots and no edit-page shots. Their report contradicts itself: it says\
+  \ it looked at 4 PNGs, then lists 2 of those 4 as 'not read'. Their own render also\
+  \ garbled the weekday chip glyphs because the charset was lost, so even the shots\
+  \ it did view are not trustworthy. To fix: render from the served app or with a\
+  \ correct UTF-8 meta, take before and after shots of all four pages in all eight\
+  \ combinations, look at each one, and report what each shows. Report only shots\
+  \ you actually looked at.\n  2. src/pendel/static/css/style.css: the selector `.commute-form\
+  \ fieldset` is a descendant selector, so it also matches the nested `fieldset.line-group`\
+  \ elements inside `.line-choices`. Its specificity (0,1,1) beats `.line-group {\
+  \ margin: var(--space-2) 0; }` (0,1,0), so the line groups lose their top margin\
+  \ and their bottom margin grows from --space-2 to --space-3. This is an unrequested\
+  \ change to the spacing between line groups (S/U/Tram/Bus) on commute-new and commute-edit.\
+  \ To fix: change the selector to `.commute-form > fieldset` so only the top-level\
+  \ fieldsets get the bottom margin. Adjust test_form_fields_stack_with_token_spacing\
+  \ to look up the new selector."
+- 'attempt 1 handoff from the worker:
+
+  T-0046: CSS .commute-form stacking + tests done; screenshots in .shots (uncommitted)'
+- "attempt 2: reviewer said revise: Re-review. Item 2 (fieldset selector) is FIXED:\
+  \ the rule is now `.commute-form > fieldset`, so the nested .line-group fieldsets\
+  \ keep their own --space-2 margins, and the test looks up the child selector. Item\
+  \ 1 (visual verification) is NOT FIXED: all 32 after-fix shots exist and one before-fix\
+  \ shot was read and confirms the defect, but 24 after-fix shots plus 2 re-renders\
+  \ were never looked at, which the worker reports honestly. The code itself is correct\
+  \ and limited to the commute form. My spot check of after-edit-errors-en-360-light\
+  \ shows the fields stacked with token spacing, line groups spaced as before, UTF-8\
+  \ glyphs intact and no overflow. Once the remaining shots are read and reported,\
+  \ this should be approved.\nBlocking, fix all of these:\n  1. Visual QA (task notes;\
+  \ lessons 2 and 7) is only partly done. The worker rendered all 32 after-fix PNGs\
+  \ into .shots/, but by their own report they read only 8. Two of those 8 (edit-errors-en\
+  \ 360 dark and new-errors-de 360 dark) were the old garbled-glyph renders, and the\
+  \ corrected re-renders were never read. The remaining 24 were never looked at. The\
+  \ task asks for every one of the 32 combinations (commute-new, commute-new-errors,\
+  \ commute-edit and commute-edit-errors × 360/1280 × light/dark × de/en) to be checked\
+  \ and reported. What to do: open each of the 24 unread after-fix PNGs and the 2\
+  \ corrected re-renders, and give one line per file saying what it shows: labels\
+  \ and inputs stacked, a gap between each fieldset and the next label, error text\
+  \ under its field, no overflow, and readable contrast in dark mode. List only shots\
+  \ you actually looked at. One before-fix shot was read and confirms the defect,\
+  \ which is enough for lesson 7. No code change is needed. I opened after-edit-errors-en-360-light.png\
+  \ myself: it renders correctly, with no garbled glyphs, so this item is about completing\
+  \ the report."
+- 'attempt 2 handoff from the worker:
+
+  T-0046: done. CSS .commute-form stacking (> fieldset, > label[for], inputs, button).
+  Tests pass. Shots in .shots (uncommitted).'
+created: 2026-11-09T09:42:34+0100
+max_diff_lines: 250
+timeout_min: 45
+max_turns: 60
+status: parked
+id: T-0046
+project: mein-pendel
+charter_goal: G1
+roadmap_ref: M1
+title: 'Fix: commute-new and commute-edit form fields flow inline instead of stacking,
+  360px and 1280px, light and dark, de and en'
+why: Audits T-0034 and T-0035 found that on commute-new and commute-edit, at 360 and
+  1280px in light and dark, de and en, the labels and inputs for the time window and
+  delay run together on one line and the fieldsets touch the next label. In English
+  at 360px, the 'Delay threshold (minutes)' label wraps onto the time-input line.
+  The -errors variants look right only because the error `<p>` forces line breaks.
+acceptance:
+- uv run pytest -q tests/test_design.py -k form_fields_stack
+- uv run pytest -q tests/test_web_commutes.py
+- uv run pytest -q
+allowed_paths:
+- src/pendel/static/css/style.css
+- src/pendel/templates/commute_new.html
+- tests/test_design.py
+- tests/test_web_commutes.py
+protected_paths:
+- docs/CHARTER.md
+- Dockerfile
+- deploy/**
+- .github/**
+- pyproject.toml
+- uv.lock
+- src/pendel/migrations/**
+- src/pendel/hafas/**
+- src/pendel/notify/**
+- src/pendel/engine.py
+- src/pendel/scheduler.py
+- src/pendel/templates/impressum.html
+- src/pendel/templates/datenschutz.html
+- tests/fixtures/**
+- tests/test_web_a11y.py
+rank: 3
+prior_blocking:
+- 'Visual QA (task notes; lessons 2 and 7) is only partly done. The worker rendered
+  all 32 after-fix PNGs into .shots/, but by their own report they read only 8. Two
+  of those 8 (edit-errors-en 360 dark and new-errors-de 360 dark) were the old garbled-glyph
+  renders, and the corrected re-renders were never read. The remaining 24 were never
+  looked at. The task asks for every one of the 32 combinations (commute-new, commute-new-errors,
+  commute-edit and commute-edit-errors × 360/1280 × light/dark × de/en) to be checked
+  and reported. What to do: open each of the 24 unread after-fix PNGs and the 2 corrected
+  re-renders, and give one line per file saying what it shows: labels and inputs stacked,
+  a gap between each fieldset and the next label, error text under its field, no overflow,
+  and readable contrast in dark mode. List only shots you actually looked at. One
+  before-fix shot was read and confirms the defect, which is enough for lesson 7.
+  No code change is needed. I opened after-edit-errors-en-360-light.png myself: it
+  renders correctly, with no garbled glyphs, so this item is about completing the
+  report.'
+saved_attempt: c9b0565
+park_reason: "reviewer said revise: Re-review. Item 2 (fieldset selector) is FIXED:\
+  \ the rule is now `.commute-form > fieldset`, so the nested .line-group fieldsets\
+  \ keep their own --space-2 margins, and the test looks up the child selector. Item\
+  \ 1 (visual verification) is NOT FIXED: all 32 after-fix shots exist and one before-fix\
+  \ shot was read and confirms the defect, but 24 after-fix shots plus 2 re-renders\
+  \ were never looked at, which the worker reports honestly. The code itself is correct\
+  \ and limited to the commute form. My spot check of after-edit-errors-en-360-light\
+  \ shows the fields stacked with token sp\n  […clipped…]\n) were the old garbled-glyph\
+  \ renders, and the corrected re-renders were never read. The remaining 24 were never\
+  \ looked at. The task asks for every one of the 32 combinations (commute-new, commute-new-errors,\
+  \ commute-edit and commute-edit-errors × 360/1280 × light/dark × de/en) to be checked\
+  \ and reported. What to do: open each of the 24 unread after-fix PNGs and the 2\
+  \ corrected re-renders, and give one line per file saying what it shows: labels\
+  \ and inputs stacked, a gap between each fieldset and the next label, error text\
+  \ under its field, no overflow, and readable contrast in dark mode. List only shots\
+  \ you actually looked at. One before-fix shot was read and confirms the defect,\
+  \ which is enough for lesson 7. No code change is needed. I opened after-edit-errors-en-360-light.png\
+  \ myself: it renders correctly, with no garbled glyphs, so this item is about completing\
+  \ the report."

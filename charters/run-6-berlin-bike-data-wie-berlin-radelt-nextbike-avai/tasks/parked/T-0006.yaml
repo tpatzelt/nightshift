@@ -1,0 +1,119 @@
+depends_on:
+- T-0022
+- T-0021
+- T-0020
+- T-0017
+- T-0005
+new_tests_required: true
+attempts: 2
+notes:
+- sources.py defines a Source protocol (name, gbfs_url, feeds it supports) and NextbikeSource('nextbike_bn').
+  The Dott source is added later behind the same protocol. Keep the collector source-agnostic.
+- 'Use GbfsClient from berlinbikes.gbfs (T-0021 + T-0022: discover, fetch, next_due/should_fetch,
+  backoff_delay, FeedError) and Backoff/Clock/FakeClock from berlinbikes.backoff (T-0020).
+  Do not reimplement them. (T-0003 was parked and split into T-0018 + T-0019. T-0018
+  was reworked as T-0020, and T-0019 was split into T-0021 + T-0022.)'
+- 'Use the feed''s last_updated as snapshot_ts. If last_updated has not advanced since
+  the previous write, skip the write: that is not new data, not a duplicate and not
+  a gap. If it stays stale longer than 3x the poll interval, write a gaps row with
+  reason stale_feed.'
+- 'Outage: when fetches of a feed keep failing, back off using the client''s backoff_delay.
+  Once a fetch succeeds again (or at shutdown), write one gaps row covering [last
+  good snapshot_ts, first good snapshot_ts) with reason fetch_error and the number
+  of attempts.'
+- Run the loop with an injectable clock and sleep and a max_iterations / stop event,
+  so tests run a simulated day in milliseconds. Do not run it against the live feed.
+  The charter forbids that during the run.
+- 'Tests: (1) a happy path over the fixtures writes the expected station_status, station_information,
+  vehicle_types and free_bike_cells rows; (2) a simulated outage with MockTransport
+  returning 503 for N polls writes a gaps row with correct bounds, and the recorded
+  sleeps grow per backoff; (3) after a run, scan every written Parquet file and log
+  line for fixture bike_id values. None may be present.'
+- Do not implement restart resume here beyond what storage dedupe already gives. T-0007
+  covers restart semantics.
+- 'attempt 1: reviewer said revise: The diff serves G1/M1, stays inside allowed_paths,
+  adds no dependencies and uses GbfsClient and Backoff as the task asks. The outage
+  and no-bike_id tests check real behaviour: sleeps of 120/240/480, the gap bounds
+  and the attempts count. But the loop can crash, and one required behaviour has no
+  test.
+
+
+  1) Gap writes can collide in storage and crash the collector. Storage dedupes gaps
+  on (feed, gap_start) and raises DuplicateSnapshotError for a repeat key (storage.py:69-93,
+  186). The collector always sets gap_start to state.last_snapshot_ts, so two gap
+  writes with no new snapshot between them use the same key. That happens when a feed
+  goes stale long enough to get a stale_feed gap and then a fetch fails. It also happens
+  when the feed recovers with an unchanged last_updated and then fails again. The
+  second _write_gap raises, nothing catches it, run() stops, and _flush_open_outages
+  never runs. Fix this so a key collision cannot kill the loop: either catch DuplicateSnapshotError,
+  or merge or skip the second row. Add a test for the stale-then-outage sequence.
+
+
+  2) Snapshot writes have the same problem after a restart. In-memory last_snapshot_ts
+  starts as None, so the first fetch after a restart writes. If the feed has not advanced
+  past what is already on disk, Storage.write raises DuplicateSnapshotError, which
+  _write_snapshot does not catch. The process exits and the container will restart-loop.
+  The task allows relying on storage dedupe, so the collector must treat a dedupe
+  rejection as a no-op skip, not let it propagate. Full resume semantics can stay
+  in T-0007. Add a test: run, then build a new Collector on the same Storage with
+  the same fixtures, and assert no exception and no new rows.
+
+
+  3) The stale_feed path has no test. The task notes require it (3x the poll interval
+  leads to one stale_feed gap row) and the worker lists it as a followup. Add a FakeClock
+  test that keeps last_updated fixed for more than 3 polls and asserts exactly one
+  stale_feed row with the right gap_start.
+
+
+  4) Minor: any exception other than FeedError in _process_feed ends the long-running
+  loop, for example a KeyError on a malformed payload. Consider catching it per feed
+  and treating it as a fetch failure. Note also that the collector logs nothing on
+  outages, so the caplog check in the bike_id test passes trivially. That is acceptable,
+  but an outage warning log would make it a meaningful check.
+
+
+  5) Minor: a recovered fetch whose last_updated equals the pre-outage snapshot_ts
+  writes a zero-length fetch_error gap (gap_start == gap_end). Decide whether to skip
+  that case or document it.'
+- "attempt 2: gate failures:\n  - worker stopped before reporting: turn limit reached\
+  \ (81 turns, limit 80)"
+created: 2026-10-01T21:22:57+0200
+max_diff_lines: 600
+timeout_min: 60
+max_turns: 80
+status: parked
+id: T-0006
+project: berlin-bike-data
+charter_goal: G1
+roadmap_ref: M1
+title: 'Collector loop and `python -m berlinbikes collect`: schedules, Parquet writes,
+  gap rows on outage'
+why: 'G1 is a long-running process: station_status and free_bike_status every 2 minutes,
+  station_information and vehicle_types once a day. On feed outages it must back off
+  and record explicit gap rows instead of skipping silently. The G1 definition of
+  done needs a test that simulates an outage.'
+acceptance:
+- uv run pytest -q tests/test_collector.py
+- uv run python -m berlinbikes --help
+- uv run pytest -q
+allowed_paths:
+- src/berlinbikes/collector.py
+- src/berlinbikes/sources.py
+- src/berlinbikes/__main__.py
+- tests/test_collector.py
+- tests/helpers/**
+protected_paths:
+- docs/CHARTER.md
+- LICENSE
+- README.md
+- tests/fixtures/**
+- '*.sql'
+- '*.sh'
+- '*.rb'
+- analysis/**
+- nyct2010_15b/**
+- taxi_zones/**
+- data/**
+rank: 3
+park_reason: "gate failures:\n  - worker stopped before reporting: turn limit reached\
+  \ (81 turns, limit 80)"

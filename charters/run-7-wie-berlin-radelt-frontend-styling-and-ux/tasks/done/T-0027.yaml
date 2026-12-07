@@ -1,0 +1,70 @@
+depends_on:
+- T-0026
+new_tests_required: true
+attempts: 0
+notes:
+- 'Hash format: for example `#station=<id>&wd=<0-6>&h=<0-23>` or `#ortsteil=<name>&wd=..&h=..`,
+  URL-encoded. Write it with history.replaceState on every change. Read it on load
+  and on hashchange, and ignore unknown or invalid values by falling back to the default.'
+- Add a server-rendered hour <select id="pick-hour"> with its label in i18n (default
+  MAP_DEFAULT_HOUR from charts.py). The JS curve marks that hour and draws ticks on
+  both axes, gridlines and unit axis titles that match the server-rendered SVG from
+  T-0026. Take tick values and pads from data attributes or JSON the server emits,
+  not from new magic numbers.
+- 'Searchable: add an <input list> plus <datalist> of station names, labelled in both
+  languages, next to the select. Picking from it selects the station. Keep the <select>
+  for keyboard and no-JS users.'
+- 'Tapping a station marker selects the station (this exists already) and shows a
+  button in the title area, ''Ganzes Ortsteil zeigen'' / ''Show the whole Ortsteil'',
+  that switches to that station''s Ortsteil. All strings go through #map-i18n.'
+- 'Tests are static, because no test may require a browser: assert that map.js handles
+  hashchange, uses replaceState, and has no literal 8 for the marked hour, and that
+  map.html has #pick-hour and a labelled datalist input in both languages.'
+- Screenshots follow the T-0026 notes (Leaflet lines stripped, no tile requests).
+  Also open the copy with a hash such as `#station=...&wd=2&h=17` and confirm that
+  the controls reflect it.
+created: 2026-10-11T16:26:27+0200
+max_diff_lines: 450
+timeout_min: 90
+max_turns: 70
+status: done
+id: T-0027
+project: berlin-bike-data
+charter_goal: G4
+roadmap_ref: M4
+title: 'map.js: G2 axes on the JS curve, an hour picker that marks the hour, a searchable
+  station field, Ortsteil pick from a tapped station, and selection round-trip through
+  the URL hash'
+why: G4 asks for a select that is searchable by typing, a curve that marks the hour
+  the visitor is looking at with the same axes as G2, a way to choose a station or
+  Ortsteil by tapping the map, and a selection that is reflected in the URL hash so
+  that a link to 'my station' works. Today map.js draws a bare polyline with a hard-coded
+  8:00 dot and keeps no state in the URL.
+acceptance:
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_map.py
+- grep -q 'hashchange' src/berlinbikes/site/static/map.js
+- test -z "$(git status --porcelain)"
+allowed_paths:
+- src/berlinbikes/site/static/map.js
+- src/berlinbikes/site/templates/map.html
+- src/berlinbikes/site/i18n.py
+- src/berlinbikes/site/static/site.css
+- src/berlinbikes/site/charts.py
+- src/berlinbikes/site/builder.py
+- tests/test_site_map.py
+protected_paths:
+- src/berlinbikes/analysis/**
+- src/berlinbikes/collector.py
+- src/berlinbikes/gbfs.py
+- src/berlinbikes/weather.py
+- src/berlinbikes/storage.py
+- src/berlinbikes/cells.py
+- src/berlinbikes/site/templates/impressum.html
+- src/berlinbikes/site/templates/datenschutz.html
+- Dockerfile
+- deploy/**
+- tests/__pycache__/**
+- tests/helpers/__pycache__/**
+rank: 5
+merged_sha: da50d90
+merged_at: 2026-10-11T19:43:38+0200

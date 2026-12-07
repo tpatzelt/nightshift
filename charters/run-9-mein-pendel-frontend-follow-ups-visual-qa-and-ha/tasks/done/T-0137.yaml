@@ -1,0 +1,52 @@
+depends_on:
+- T-0136
+new_tests_required: true
+attempts: 0
+notes:
+- 'Mirror commute_skip_today in app.py: the same owner check via _require_owned_commute_redirect,
+  and the same 303 to /commutes for a commute that is not yours.'
+- Read the form field `until` (YYYY-MM-DD). today = now.astimezone(BERLIN).date().
+  If it parses and today <= until <= today + 365 days, call db.set_skip_range(conn,
+  uid, commute_id, today, until) and 303 to /commutes. If until == today, the stored
+  range is today..today.
+- A missing, unparsable, past, or more-than-365-days-ahead value changes nothing in
+  the DB and returns 303 to `/commutes?skip_error=<commute_id>`. This task does not
+  render the error. T-0138 does.
+- 'Tests named test_skip_until_route_*: a valid date stores the exact range (read
+  back via db.get_commute); the boundaries today and today+365 are accepted; yesterday,
+  today+366, '''', ''abc'' and ''2026-02-30'' each leave skipped_on and skipped_until
+  unchanged and redirect to the exact Location `/commutes?skip_error=<id>`; another
+  user''s commute id is not changed. Give every assert a message naming the input
+  (lesson 6). Use the file''s existing _NOW/_TODAY and _seed helpers.'
+created: 2026-11-10T00:51:46+0100
+max_diff_lines: 300
+timeout_min: 40
+max_turns: 50
+status: done
+id: T-0137
+project: mein-pendel
+charter_goal: G6
+roadmap_ref: M9
+title: 'POST /commutes/{id}/skip-until: validate the date (today to today+365, Berlin)
+  and store the skip range, or redirect with skip_error'
+why: 'M9: riders need a no-JS action that skips a commute from today through a date
+  they choose. An invalid date must change nothing and must report back to the card.'
+acceptance:
+- uv run pytest -q
+- uv run pytest -q tests/test_web_skip_today.py -k skip_until_route
+- grep -q 'skip-until' src/pendel/app.py
+allowed_paths:
+- src/pendel/app.py
+- tests/test_web_skip_today.py
+protected_paths:
+- docs/CHARTER.md
+- src/pendel/migrations/**
+- Dockerfile
+- deploy/**
+- pyproject.toml
+- uv.lock
+- src/pendel/templates/impressum.html
+- src/pendel/templates/datenschutz.html
+rank: 1
+merged_sha: 4099c33
+merged_at: 2026-11-10T00:59:19+0100

@@ -1,0 +1,50 @@
+depends_on:
+- T-0140
+new_tests_required: true
+attempts: 0
+notes:
+- Add write_open_data(data_dir, site_dir) -> list[Path] in opendata.py. It uses the
+  stdlib csv module, UTF-8, a header row of column names and '\n' line endings, and
+  writes site_dir/data/<name>.csv. Call it from build_site next to write_profiles_json,
+  and add the paths to the written list.
+- Expose the file names to templates as context 'open_data' (a list of names, or None
+  below the guard). The templates use it in parts 4 and 5.
+- 'Tests: on the synthetic build, read every CSV with csv.reader and check that the
+  header equals the registry columns and that one known value matches part 1/2. On
+  built_empty_site, no data/*.csv exists. Check that nothing is written outside site_dir.'
+created: 2026-11-10T21:59:02+0100
+max_diff_lines: 200
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0141
+project: berlin-bike-data
+charter_goal: G1
+roadmap_ref: M11
+title: 'Open data part 3: build_site writes one CSV per open table under data/, and
+  none below the 14-day guard'
+why: Need 5 is met only when the files exist in the static site. This step writes
+  them next to profiles.json, with no server needed.
+acceptance:
+- PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_opendata.py
+- PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_main_build_site.py
+allowed_paths:
+- src/berlinbikes/site/opendata.py
+- src/berlinbikes/site/builder.py
+- tests/test_site_opendata.py
+protected_paths:
+- src/berlinbikes/collector.py
+- src/berlinbikes/analysis/**
+- src/berlinbikes/site/templates/**
+- src/berlinbikes/site/static/**
+- tests/synthetic.py
+- tests/__pycache__/**
+- tests/helpers/__pycache__/**
+- '**/*.pyc'
+- pyproject.toml
+- uv.lock
+- Dockerfile
+- deploy/**
+- .github/**
+merged_sha: 6ba31a5
+merged_at: 2026-11-10T23:29:43+0100

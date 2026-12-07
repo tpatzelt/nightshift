@@ -1,0 +1,82 @@
+depends_on:
+- T-0070
+new_tests_required: true
+attempts: 2
+notes:
+- Use only tokens (no raw colors). The hover cue must not rely on color alone and
+  must meet AA contrast in both modes.
+- Check stops-step1-results with ns-screenshot at 360 and 1280, light and dark. Static
+  shots cannot show hover, so verify the rule in CSS and say so in the report.
+- "attempt 1: reviewer said revise: Code review: the diff adds a tokens-only `.result-link:hover`\
+  \ rule (surface background plus underline, so the cue doesn't rely on color alone)\
+  \ and a test that finds the standalone `.result-link:hover` and `.result-link:focus-visible`\
+  \ rules. The test fails with the hover rule reverted, so it is meaningful, and it\
+  \ uses messages and `is not None` guards as the lessons ask. Contrast from the token\
+  \ values: light #1a1a1a on #f2f2f2 is about 15.6:1 and #555 on #f2f2f2 about 6.7:1;\
+  \ dark #f0f0f0 on #1e1e1e is about 15:1 and #a8a8a8 on #1e1e1e about 7.4:1. All\
+  \ pass AA. Scope is within the allowed paths, 29 diff lines. I rendered stops-step1-results\
+  \ myself (360 light de, 1280 dark en), but the guard blocks reading PNGs outside\
+  \ /work, and as a read-only reviewer I can't write into the worktree. So I did not\
+  \ see the shots, and per lesson 1 I did not try another path. The only blocking\
+  \ item is the missing visual check that the charter and task require. Once it is\
+  \ done and reported, this should be approvable as is.\nBlocking, fix all of these:\n\
+  \  1. The visual check that the charter and the task notes require was never done.\
+  \ The charter says every visual task checks its pages at 360px and 1280px in light\
+  \ and dark mode and reports what it saw. The task notes say to check stops-step1-results\
+  \ with ns-screenshot. The worker wrote 'I did not open any screenshots' and did\
+  \ not list the missing combinations as followups (lessons 2 and 14). The CSS diff\
+  \ in src/pendel/static/css/style.css is fine and needs no change. To fix: run `uv\
+  \ run python tests/visual_pages.py .shots/pages`, then render stops-step1-results\
+  \ into .shots/ at 360 light, 360 dark, 1280 light and 1280 dark (`ns-screenshot\
+  \ [--width W] [--dark] .shots/pages/stops-step1-results.<lang>.html .shots/<name>.png`).\
+  \ Open every shot. Write one row per shot with a detail specific to it, for example\
+  \ the row borders, the chevron alignment, or long German stop names wrapping. Give\
+  \ the count opened vs rendered, and do not commit the shots. Say that static shots\
+  \ cannot show :hover, so the hover rule is verified in the CSS and by the test.\
+  \ If the guard refuses to Read a PNG, report blocked instead."
+- 'attempt 2: reviewer produced no usable JSON'
+created: 2026-11-09T10:28:36+0100
+max_diff_lines: 120
+timeout_min: 30
+max_turns: 40
+status: parked
+id: T-0064
+project: mein-pendel
+charter_goal: G3
+roadmap_ref: M3
+title: Give .result-link its own :hover rule and assert both :hover and :focus-visible
+  rules
+why: 'G3: stop-search result rows have a `.result-link:focus-visible` rule but no
+  `:hover` rule, and no test asserts either. The definition of done requires that
+  test.'
+acceptance:
+- uv run pytest -q tests/test_web_stops.py tests/test_design.py
+- uv run pytest -q
+allowed_paths:
+- src/pendel/static/css/style.css
+- tests/test_web_stops.py
+protected_paths:
+- docs/CHARTER.md
+- tests/fixtures/**
+- tests/test_design.py
+- tests/test_web_a11y.py
+- pyproject.toml
+- uv.lock
+rank: 21
+prior_blocking:
+- 'The visual check that the charter and the task notes require was never done. The
+  charter says every visual task checks its pages at 360px and 1280px in light and
+  dark mode and reports what it saw. The task notes say to check stops-step1-results
+  with ns-screenshot. The worker wrote ''I did not open any screenshots'' and did
+  not list the missing combinations as followups (lessons 2 and 14). The CSS diff
+  in src/pendel/static/css/style.css is fine and needs no change. To fix: run `uv
+  run python tests/visual_pages.py .shots/pages`, then render stops-step1-results
+  into .shots/ at 360 light, 360 dark, 1280 light and 1280 dark (`ns-screenshot [--width
+  W] [--dark] .shots/pages/stops-step1-results.<lang>.html .shots/<name>.png`). Open
+  every shot. Write one row per shot with a detail specific to it, for example the
+  row borders, the chevron alignment, or long German stop names wrapping. Give the
+  count opened vs rendered, and do not commit the shots. Say that static shots cannot
+  show :hover, so the hover rule is verified in the CSS and by the test. If the guard
+  refuses to Read a PNG, report blocked instead.'
+saved_attempt: e72ef58
+park_reason: reviewer produced no usable JSON

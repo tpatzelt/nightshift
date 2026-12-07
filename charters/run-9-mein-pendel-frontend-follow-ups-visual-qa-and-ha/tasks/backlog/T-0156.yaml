@@ -1,0 +1,46 @@
+depends_on: []
+new_tests_required: true
+attempts: 0
+notes:
+- 'test_web_holidays.py: add `assert response.status_code == 303` with a lang message
+  in test_edit_ticking_stores_true. In test_create_checked_stores_true and test_create_unchecked_stores_false,
+  take the commute id from the redirect Location or the user''s commute list, not
+  a literal 1.'
+- 'test_web_holidays.py: anchor the /today status check on the card''s own opening
+  <li data-commute-id="N" data-status="...">. Add a test parametrized over every BERLIN_HOLIDAY_KEYS
+  entry and both languages that asserts a non-empty holiday_* string.'
+- 'test_web_return_trip.py: use the module-level imports in _holiday_cards. Match
+  checked as an attribute (r''\schecked(\s|>|=)''). Pass lang to the return-form GET.
+  Follow the flag-off card''s link and assert that the checkbox renders without checked.'
+- 'test_visual_pages.py: assert the exact skip_holidays=1 query parameter (parse the
+  href), and match the dt/dd row with a regex that allows any whitespace.'
+- Tests get stricter, never looser.
+created: 2026-11-10T04:47:50+0100
+max_diff_lines: 250
+timeout_min: 40
+max_turns: 60
+status: ready
+id: T-0156
+project: mein-pendel
+charter_goal: G4
+roadmap_ref: M4
+title: 'Tighten the holiday-skip tests: 303 checks, ids from Location, attribute-exact
+  checked, anchored data-status, every holiday name in de and en'
+why: Reviewers of T-0147 to T-0150 found holiday tests that check less than they claim.
+  One test reads back without asserting the 303. Ids are hard-coded to 1. 'checked'
+  is a substring match. data-status is matched anywhere in the card. Only one holiday
+  name is ever rendered. The flag-off return link is never followed. 'holidays=1'
+  is a substring. A dt/dd row check depends on exact whitespace.
+acceptance:
+- uv run pytest -q
+- uv run pytest -q tests/test_web_holidays.py tests/test_web_return_trip.py tests/test_visual_pages.py
+allowed_paths:
+- tests/test_web_holidays.py
+- tests/test_web_return_trip.py
+- tests/test_visual_pages.py
+protected_paths:
+- src/**
+- tests/test_design.py
+- tests/test_web_a11y.py
+- docs/CHARTER.md
+rank: 19

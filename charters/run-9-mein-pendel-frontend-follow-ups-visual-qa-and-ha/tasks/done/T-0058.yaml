@@ -1,0 +1,36 @@
+depends_on: []
+new_tests_required: false
+attempts: 0
+notes:
+- Read the source of the notifications message and record a definite fix or decline
+  with a reason.
+- Use test names as anchors instead of line numbers.
+created: 2026-11-09T09:50:16+0100
+max_diff_lines: 80
+timeout_min: 20
+max_turns: 30
+status: done
+id: T-0058
+project: mein-pendel
+charter_goal: G4
+roadmap_ref: M4
+title: 'Correct docs/test-precision.md: shell footer rationale, definite notifications
+  decision, sort-order entry'
+why: G4's definition of done needs a fixed-or-declined decision with a correct reason
+  for every test-precision follow-up. The T-0038 reviewer found a wrong rationale
+  (the shell footer `and` check), an open-ended decision (notifications untranslated
+  message) and a missing entry (the sort-order test covers only 3 of 5 statuses, tracked
+  by T-0040).
+acceptance:
+- grep -q 'T-0040' docs/test-precision.md
+- '! grep -q ''decline if the message is intentionally untranslated; otherwise'' docs/test-precision.md'
+- uv run pytest -q
+allowed_paths:
+- docs/test-precision.md
+protected_paths:
+- src/**
+- tests/**
+- docs/CHARTER.md
+rank: 9
+merged_sha: 0cd38f9
+merged_at: 2026-11-09T14:35:35+0100

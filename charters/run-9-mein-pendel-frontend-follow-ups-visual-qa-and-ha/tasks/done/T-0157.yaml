@@ -1,0 +1,48 @@
+depends_on: []
+new_tests_required: true
+attempts: 0
+notes:
+- 'Follow 0006_commute_skip_holidays.sql: `ALTER TABLE commutes ADD COLUMN label TEXT
+  NOT NULL DEFAULT '''';` with a header comment.'
+- 'Add `label: str = ""` as the last field of Commute. Carry it through every INSERT,
+  SELECT column list and UPDATE in db.py, and through _commute_from_row and the SELECT
+  in scheduler.py.'
+- 'Tests: a database migrated through 0006 with a commute row, then migrated to 0007,
+  reads back label == ''''. A saved label round-trips through insert and update. No
+  web or template change in this task.'
+created: 2026-11-10T04:47:50+0100
+max_diff_lines: 250
+timeout_min: 40
+max_turns: 60
+status: done
+id: T-0157
+project: mein-pendel
+charter_goal: G6
+roadmap_ref: M11
+title: 'Commute-name storage: additive label column (migration 0007, default ''''),
+  Commute.label, and db insert/select/update and the scheduler row carry it'
+why: M11 needs each commute to store an optional short name. Existing databases must
+  keep working and existing commutes stay unnamed.
+acceptance:
+- uv run pytest -q
+- test -f src/pendel/migrations/0007_commute_label.sql
+- uv run pytest -q tests/test_db.py tests/test_scheduler.py
+allowed_paths:
+- src/pendel/migrations/0007_commute_label.sql
+- src/pendel/commute.py
+- src/pendel/db.py
+- src/pendel/scheduler.py
+- tests/test_db.py
+- tests/test_scheduler.py
+- tests/test_commute.py
+protected_paths:
+- src/pendel/migrations/000[1-6]_*.sql
+- src/pendel/templates/**
+- tests/test_design.py
+- tests/test_web_a11y.py
+- docs/CHARTER.md
+- Dockerfile
+- deploy/**
+rank: 0
+merged_sha: 848d87e
+merged_at: 2026-11-10T05:03:11+0100

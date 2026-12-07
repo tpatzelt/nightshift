@@ -1,0 +1,49 @@
+depends_on: []
+new_tests_required: true
+attempts: 0
+notes:
+- 'Add test_ortsteil_table_matches_metric to tests/test_site_map.py. Parse #reliability-ortsteile
+  on map.html and map.en.html with html.parser, compute ortsteil_reliability(connect(synthetic_data_dir)).rows[:10],
+  and assert that every row''s name, am and pm cells equal the metric''s ortsteil
+  and its share_am/share_pm rounded the way profiles.py''s _pct rounds them. Name
+  the page and the Ortsteil in every message.'
+- Also assert that the first row's am cell equals the S-EMPTY-0800 Ortsteil's pooled
+  share, which test_metric_reliability.py already requires to be > 0.
+- If the test fails because profiles.py or map.html drops or mis-orders values, fix
+  that there. Metric definitions in analysis/ stay unchanged (charter non-goal).
+- If the test passes as written because the pooled share really rounds to 0 %, keep
+  the test and say in the report how many stations share S-EMPTY-0800's Ortsteil and
+  what the unrounded share is.
+created: 2026-11-11T06:11:38+0100
+max_diff_lines: 120
+timeout_min: 30
+max_turns: 40
+status: done
+id: T-0179
+project: berlin-bike-data
+charter_goal: G1
+roadmap_ref: M10
+title: 'Commute reliability: pin that the map''s Ortsteil table shows the ortsteil_reliability
+  metric''s rounded shares (T-0162 saw every row as 0)'
+why: M10's exit criteria promise a table of the 10 least reliable Ortsteile with both
+  percentages. test_metric_reliability.py asserts that the top Ortsteil's share_am
+  is > 0, but the T-0162 visual record shows every Ortsteil row as 0 on the synthetic
+  d28 build while S-EMPTY-0800 stands empty 38 % of the morning commute. Either the
+  rendering loses the value or the pooled share really rounds to 0. A known-answer
+  test settles which, and fixes the rendering if it is wrong.
+acceptance:
+- PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_map.py -k ortsteil_table_matches_metric
+allowed_paths:
+- tests/test_site_map.py
+- src/berlinbikes/site/profiles.py
+- src/berlinbikes/site/templates/map.html
+protected_paths:
+- src/berlinbikes/analysis/**
+- src/berlinbikes/collector.py
+- tests/synthetic.py
+- deploy/**
+- Dockerfile
+- .github/**
+rank: 0
+merged_sha: d7e3e41
+merged_at: 2026-11-11T06:19:38+0100

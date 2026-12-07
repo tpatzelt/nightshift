@@ -1,0 +1,43 @@
+depends_on: []
+new_tests_required: false
+attempts: 0
+notes:
+- In test_web_stops.py, parametrize the filtering test over lang in ('de', 'en').
+  Request with params lang=<lang>, assert '<html lang="<lang>">' with a message, and
+  put the actual lang into every failure message. Remove the hard-coded 'lang=de'
+  text.
+- In test_visual_pages.py, strip tags from the h1's inner HTML, unescape it with html.unescape,
+  then compare it exactly to the translated heading. Keep the `is not None` guard
+  with its message. Put the import at the top of the module.
+- Tests become stricter or equally strict, never looser (lesson 5, lesson 7).
+created: 2026-11-09T23:12:52+0100
+max_diff_lines: 120
+timeout_min: 30
+max_turns: 40
+status: done
+id: T-0126
+project: mein-pendel
+charter_goal: G4
+roadmap_ref: M4
+title: Parametrize the stop-result filtering test over de and en, and compare the
+  return-trip h1 by its visible text
+why: G4 asks for tests that do not render only German and that check exactly what
+  they claim. test_stops_page_renders_stop_and_station_results_filtering_other_types
+  renders only lang=de (T-0099 followups). test_commute_return_new_is_swapped_and_prechecked
+  compares the raw inner HTML of the <h1>, so harmless markup or entities would make
+  it fail even when the visible text is right (T-0120 followup).
+acceptance:
+- uv run pytest -q tests/test_web_stops.py -k test_stops_page_renders_stop_and_station_results_filtering_other_types
+- uv run pytest -q tests/test_visual_pages.py -k test_commute_return_new_is_swapped_and_prechecked
+- uv run pytest -q
+allowed_paths:
+- tests/test_web_stops.py
+- tests/test_visual_pages.py
+protected_paths:
+- docs/CHARTER.md
+- src/**
+- tests/test_design.py
+- tests/test_web_a11y.py
+rank: 13
+merged_sha: e6447b9
+merged_at: 2026-11-09T23:18:42+0100

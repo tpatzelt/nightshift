@@ -1,0 +1,38 @@
+depends_on: []
+new_tests_required: false
+attempts: 0
+notes:
+- Find the sites by test name and pattern, not by line number.
+- Make tests only stricter. Assert the specific German and English strings that each
+  language should render.
+created: 2026-11-09T09:50:16+0100
+max_diff_lines: 250
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0057
+project: mein-pendel
+charter_goal: G4
+roadmap_ref: M4
+title: Replace whole-page != in test_web_commutes.py with per-language strings and
+  add messages to bare is-not-None guards
+why: 'G4 follow-ups from T-0038 and T-0039: a whole-page `!=` passes for any difference.
+  Several `assert match is not None` guards before `.group()` (the .weekday-toggles
+  rule in test_web_commutes.py and test_web_setup_flow.py, and the .result-link min-height
+  assert in test_web_stops.py) carry no failure message.'
+acceptance:
+- '! grep -nE ''assert [a-z_]+\.text != [a-z_]+\.text'' tests/test_web_commutes.py'
+- uv run pytest -q tests/test_web_commutes.py tests/test_web_setup_flow.py tests/test_web_stops.py
+- uv run pytest -q
+allowed_paths:
+- tests/test_web_commutes.py
+- tests/test_web_setup_flow.py
+- tests/test_web_stops.py
+protected_paths:
+- src/**
+- tests/test_web_a11y.py
+- tests/test_design.py
+- docs/CHARTER.md
+rank: 8
+merged_sha: 84fb617
+merged_at: 2026-11-09T14:32:09+0100

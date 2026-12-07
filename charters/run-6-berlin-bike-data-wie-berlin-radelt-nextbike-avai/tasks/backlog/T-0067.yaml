@@ -1,0 +1,73 @@
+depends_on:
+- T-0066
+new_tests_required: true
+attempts: 0
+notes:
+- 'Add map.html (extends base.html) to PAGES and link it in the footer nav as ''Karte
+  / Map''. Load Leaflet 1.9.4 from unpkg with pinned URLs: https://unpkg.com/leaflet@1.9.4/dist/leaflet.css
+  (integrity sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=) and https://unpkg.com/leaflet@1.9.4/dist/leaflet.js
+  (integrity sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=), both with crossorigin=''''.
+  These hashes are the ones published on leafletjs.com/download. Do not fetch unpkg:
+  it is not an allowed egress host. Use OpenStreetMap tiles with the required attribution
+  to OpenStreetMap contributors.'
+- Plain JS in static/map.js (copy it to site_dir like site.css). It fetches data/profiles.json,
+  places circle markers, and fills a <select> with stations and Ortsteile, each with
+  a visible <label>, so picking works without the map. A weekday <select> defaults
+  to Monday. Draw the chosen curve as an inline SVG (viewBox, role='img', aria-label)
+  and always fill a <table id='profile-table'> with the same 24 values. Show the status
+  message when status is not 'ok'. Add a <noscript> text explaining the page needs
+  JavaScript and linking to data/profiles.json.
+- Map container height is in vh or rem, not a fixed px width. Colours come from the
+  existing CSS tokens in light and dark.
+- 'datenschutz.html currently says no data is collected. Update it in DE and EN: map
+  tiles (tile.openstreetmap.org) and the Leaflet CDN (unpkg.com) receive the visitor''s
+  IP address when map.html loads. Keep the [NAME]/[ANSCHRIFT]/[E-MAIL] placeholders.'
+- 'tests/test_site_map.py: build from synthetic_data_dir and assert that map.html
+  has the viewport meta, the two pinned Leaflet tags with integrity attributes, the
+  label/select pairs, the table#profile-table, the noscript, and the footer link;
+  that map.js exists in site_dir and references data/profiles.json; and that datenschutz.html
+  mentions openstreetmap and unpkg. Update tests/test_site_layout.py only if it enumerates
+  PAGES.'
+created: 2026-10-03T18:19:18+0200
+max_diff_lines: 450
+timeout_min: 60
+max_turns: 80
+status: ready
+id: T-0067
+project: berlin-bike-data
+charter_goal: G4
+roadmap_ref: M4
+title: 'Interactive map page (map.html): pick a station or Ortsteil and see its weekday
+  availability curves, Leaflet from a CDN, table fallback'
+why: G4 requires an interactive map where you pick a station or Ortsteil and see its
+  typical availability curve for each weekday. It must use a map library from a CDN
+  with no build step, work at 360px, support light/dark, and give every chart a text
+  or table fallback.
+acceptance:
+- uv run pytest -q tests/test_site_map.py
+- uv run pytest -q
+allowed_paths:
+- src/berlinbikes/site/**
+- tests/test_site_map.py
+- tests/test_site_layout.py
+protected_paths:
+- docs/CHARTER.md
+- LICENSE
+- README.md
+- tests/fixtures/**
+- tests/synthetic.py
+- tests/conftest.py
+- pyproject.toml
+- uv.lock
+- '*.sql'
+- '*.sh'
+- '*.rb'
+- analysis/**
+- nyct2010_15b/**
+- taxi_zones/**
+- data/**
+- src/berlinbikes/analysis/**
+- src/berlinbikes/collector.py
+- src/berlinbikes/storage.py
+- src/berlinbikes/schemas.py
+rank: 6

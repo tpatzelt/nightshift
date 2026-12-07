@@ -1,0 +1,66 @@
+depends_on:
+- T-0031
+new_tests_required: true
+attempts: 0
+notes:
+- 'Add these scenarios, in both languages: stops-step1 (empty search), stops-step1-results
+  (several long German stop names), stops-step1-no-results, stops-error (HAFAS failure),
+  stops-step2-results (origin chosen), commute-new (step 3 with many lines across
+  the S/U/Tram/Bus groups), commute-new-errors (every field error shown at once, via
+  POST /commutes), commute-new-lines-unavailable, commute-edit-errors (POST /commutes/<id>
+  with errors), notifications-unlinked, notifications-linked (telegram and ntfy linked),
+  notifications-telegram-pending, channel-unlink (the confirm page), index, about,
+  impressum, datenschutz.'
+- Use fake channels only. Read tests/test_web_notifications.py to see how get_channels
+  and pending links are faked. Never call Telegram or ntfy.
+- Extend tests/test_visual_pages.py so the expected-scenario set includes the new
+  ones.
+created: 2026-11-09T08:43:01+0100
+max_diff_lines: 450
+timeout_min: 60
+max_turns: 80
+status: done
+id: T-0032
+project: mein-pendel
+charter_goal: G1
+roadmap_ref: M1
+title: Extend the render harness with setup flow, notifications and static pages
+why: G1 requires the setup flow at each step including validation errors, linked and
+  unlinked channels, and every remaining page in the screenshot set.
+acceptance:
+- uv run pytest -q tests/test_visual_pages.py
+- sh -c 'rm -rf /tmp/vp && uv run python tests/visual_pages.py /tmp/vp && for s in
+  stops-step1 stops-step1-results stops-step1-no-results stops-error stops-step2-results
+  commute-new commute-new-errors commute-new-lines-unavailable commute-edit-errors
+  notifications-unlinked notifications-linked notifications-telegram-pending channel-unlink
+  index about impressum datenschutz; do for l in de en; do test -f /tmp/vp/$s.$l.html
+  || exit 1; done; done'
+- uv run pytest -q
+allowed_paths:
+- tests/visual_pages.py
+- tests/test_visual_pages.py
+protected_paths:
+- src/pendel/db.py
+- src/pendel/migrations/**
+- src/pendel/engine.py
+- src/pendel/scheduler.py
+- src/pendel/runner.py
+- src/pendel/tracker.py
+- src/pendel/alternatives.py
+- src/pendel/commute.py
+- src/pendel/ratelimit.py
+- src/pendel/telegram_link.py
+- src/pendel/telegram_poll.py
+- src/pendel/hafas/**
+- src/pendel/notify/**
+- src/pendel/templates/impressum.html
+- src/pendel/templates/datenschutz.html
+- tests/fixtures/**
+- Dockerfile
+- deploy/**
+- .github/**
+- docs/CHARTER.md
+- pyproject.toml
+- uv.lock
+merged_sha: 51ef172
+merged_at: 2026-11-09T08:53:12+0100

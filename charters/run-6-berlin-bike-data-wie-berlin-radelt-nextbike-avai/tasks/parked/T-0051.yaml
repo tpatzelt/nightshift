@@ -1,0 +1,145 @@
+depends_on:
+- T-0042
+new_tests_required: true
+attempts: 2
+notes:
+- This is a full rework of parked T-0016. Neither footprint.py nor its test exists
+  in the repo yet. Start fresh, following availability.py's guard/full_days pattern.
+- 'daily_footprint(con) -> MetricResult via analysis.guard. Return one row per full
+  Europe/Berlin day from coverage.full_days, with these columns: local_date, n_stations
+  (distinct installed stations in station_status), mean_bikes_at_stations, mean_bikes_free_floating
+  (free_bike_cells WHERE NOT at_station), mean_ebikes, mean_pedal_bikes, mean_unknown_type.
+  All means are over that day''s station_status snapshots.'
+- 'Resolve each vehicle_type_id with a DuckDB ASOF LEFT JOIN on (source, vehicle_type_id,
+  snapshot_ts >= vt.snapshot_ts) to the latest vehicle_types row at or before the
+  snapshot. Fall back to the earliest known row for that id. Never join on calendar
+  date: the collector stamps vehicle_types with the feed''s last_updated, so most
+  days have no vehicle_types row. propulsion_type ''human'' counts as pedal. ''electric_assist''
+  and ''electric'' count as e-bikes. Any other or unresolved id goes to mean_unknown_type
+  and is never dropped.'
+- Count free-floating bikes in the e-bike/pedal/unknown split too, not only station
+  vehicle_types_available.
+- Keep the docstring short. Note that free-floating rows at a snapshot_ts with no
+  station_status row are not counted.
+- 'Tests (exact values): (1) Against synthetic_data_dir, check the station-side totals
+  from tests.synthetic.expected_totals. (2) Hand-build a compact 14-day sparse dataset
+  in tmp_path. Write vehicle_types only on day 0, plus a day-9 reclassification of
+  one id. Include a GHOST type id that is missing from vehicle_types. At each snapshot,
+  write free_bike_cells rows (SCHEMAS[''free_bike_cells'']): at_station=False rows
+  for EBIKE, PEDAL and GHOST with small fixed num_bikes, and one at_station=True row
+  with a distinctive count that must be excluded. Assert exact mean_bikes_free_floating,
+  mean_ebikes, mean_pedal_bikes and mean_unknown_type, both before and after day 9.
+  (3) A 13-day dataset returns insufficient_data.'
+- 'Before reporting, confirm and report that the sparse test fails in each of these
+  cases: a per-date vehicle_types join, a removed at_station filter, and free-floating
+  counts dropped from the type split.'
+- Do not edit tests/synthetic.py or tests/conftest.py. If a known answer there is
+  wrong, stop and leave a followup.
+- "attempt 1: gate failures:\n  - worker stopped before reporting: timed out"
+- 'attempt 2: reviewer said revise: The implementation in footprint.py looks correct.
+  The ASOF LEFT JOIN on (source, vehicle_type_id, snapshot_ts) falls back to the earliest
+  known row through arg_min. The ''NOT at_station'' filter is applied both to the
+  free-floating total and to the free-floating type rows. Unresolved ids go to the
+  unknown bucket and are never dropped. Results are limited to full_days and go through
+  guard(). The sparse test (2) is good: the at_station distractor row (999 bikes),
+  the GHOST id and the day-9 reclassification would each fail under a per-date join,
+  a removed at_station filter, or free-floating counts dropped from the type split.
+  Test (3) is fine.
+
+
+  Three things need fixing:
+
+
+  1) Test (1) does not do what the task asked. The task says to check station-side
+  totals ''Against synthetic_data_dir'' using expected_totals. The worker built a
+  private dataset instead: 14 days in January, gap=False, n_bikes=120. Their reason
+  was that expected_totals ''would not apply meaningfully'' to the shared fixture.
+  That is wrong. I ran daily_footprint on the exact synthetic_data_dir build (start
+  2026-10-12, 28 days, defaults). It returns status ok with 27 full days. The gap
+  day 2026-10-14 is correctly excluded, and the DST day 2026-10-25 is included. Every
+  row matches expected_totals(30, None) exactly: n_stations=30, mean_bikes_at_stations=284,
+  mean_ebikes=52, mean_pedal_bikes=232, mean_bikes_free_floating=0, mean_unknown_type=0.
+  The substitute test drops the DST transition and the gap/partial-day exclusion,
+  both of which the shared fixture covers and the charter requires (''DST transitions
+  are tested''). Fix: add a test against the synthetic_data_dir fixture that checks
+  expected_totals(30, None), that 2026-10-14 is excluded, that 2026-10-25 is present,
+  and that the 25-hour day is not double-counted. The n_bikes free-floating test can
+  stay as an extra.
+
+
+  2) Sandbox process concern. The worker says it was blocked from reading tests/synthetic.py
+  with the Read tool and then used `cat` to read it. Getting around a tool restriction
+  with another tool is what the charter-level instruction ''never try to work around
+  the sandbox'' forbids. The worker disclosed it, which counts in its favour, but
+  the orchestrator should check whether that restriction was intended. As reviewer
+  I could read the file without any block. The worker''s black-box conclusion that
+  the builder''s free-floating pool is all pedal also needs confirming against the
+  source, not just assumed.
+
+
+  3) Minor: in the sparse test, the station-side vehicle_types_available list is always
+  empty, so the ASOF resolution is only exercised on free-floating rows. Optionally,
+  give station S1 a vehicle_types_available entry for EBIKE so the day-9 reclassification
+  is also checked on the station side. The earliest-row fallback is untested in every
+  test, but the task did not require a test for it.
+
+
+  Assumption recorded: I treated the task note ''Against synthetic_data_dir'' as meaning
+  the shared conftest fixture literally, because it names that fixture and expected_totals
+  works with it.'
+created: 2026-10-03T13:19:43+0200
+max_diff_lines: 450
+timeout_min: 60
+max_turns: 80
+status: parked
+id: T-0051
+project: berlin-bike-data
+charter_goal: G3
+roadmap_ref: M3
+title: 'Metric: daily system footprint (stations, bikes, e-bikes vs pedal bikes) with
+  tested free-floating counts (rework of parked T-0016)'
+why: 'G3 requires the system''s daily footprint: stations, bikes, and e-bikes versus
+  pedal bikes from vehicle_types, reported per full day with the days-of-data count
+  and the 14-day guard. Parked T-0016 got the ASOF vehicle-type resolution right,
+  but in attempt 2 nothing tested the free-floating path, so the published e-bike
+  and free-floating numbers had no test behind them.'
+acceptance:
+- uv run pytest -q tests/test_metric_footprint.py
+- uv run pytest -q
+allowed_paths:
+- src/berlinbikes/analysis/footprint.py
+- tests/test_metric_footprint.py
+protected_paths:
+- docs/CHARTER.md
+- LICENSE
+- README.md
+- tests/fixtures/**
+- tests/synthetic.py
+- tests/conftest.py
+- '*.sql'
+- '*.sh'
+- '*.rb'
+- analysis/**
+- nyct2010_15b/**
+- taxi_zones/**
+- data/**
+rank: 1
+park_reason: "reviewer said revise: The implementation in footprint.py looks correct.\
+  \ The ASOF LEFT JOIN on (source, vehicle_type_id, snapshot_ts) falls back to the\
+  \ earliest known row through arg_min. The 'NOT at_station' filter is applied both\
+  \ to the free-floating total and to the free-floating type rows. Unresolved ids\
+  \ go to the unknown bucket and are never dropped. Results are limited to full_days\
+  \ and go through guard(). The sparse test (2) is good: the at_station distractor\
+  \ row (999 bikes), the GHOST id and the day-9 reclassification would each fail under\
+  \ a per-date join, a removed at_station filter, or\n  […clipped…]\nit, which counts\
+  \ in its favour, but the orchestrator should check whether that restriction was\
+  \ intended. As reviewer I could read the file without any block. The worker's black-box\
+  \ conclusion that the builder's free-floating pool is all pedal also needs confirming\
+  \ against the source, not just assumed.\n\n3) Minor: in the sparse test, the station-side\
+  \ vehicle_types_available list is always empty, so the ASOF resolution is only exercised\
+  \ on free-floating rows. Optionally, give station S1 a vehicle_types_available entry\
+  \ for EBIKE so the day-9 reclassification is also checked on the station side. The\
+  \ earliest-row fallback is untested in every test, but the task did not require\
+  \ a test for it.\n\nAssumption recorded: I treated the task note 'Against synthetic_data_dir'\
+  \ as meaning the shared conftest fixture literally, because it names that fixture\
+  \ and expected_totals works with it."

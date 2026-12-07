@@ -1,0 +1,59 @@
+depends_on:
+- T-0114
+new_tests_required: true
+attempts: 2
+notes:
+- Seed one commute skipped today in the commutes-list and today-board scenarios of
+  tests/visual_pages.py, next to the existing statuses. Add a test asserting that
+  each scenario page contains exactly one skipped marker in its lang.
+- Shoot commutes-list and today-board full-page at 360 and 1280, light and dark, de
+  and en (16 shots). Open every one and add one row per shot to the matching docs/visual-qa
+  file, each with a detail specific to that shot (lessons 1-3, 14).
+- File defects as followups. Do not fix them here (lesson 8).
+- "attempt 1: gate failures:\n  - acceptance command failed (1): bash -c '! git ls-files\
+  \ | grep -E \"\\.png$\"'"
+- 'attempt 1 gate output:
+
+  $ bash -c ''! git ls-files | grep -E "\.png$"''   (exit 1)
+
+  src/pendel/static/icons/icon-192.png
+
+  src/pendel/static/icons/icon-512.png'
+- "attempt 2: gate failures:\n  - worker reported status='blocked', not 'done'"
+- 'attempt 2 handoff from the worker:
+
+  T-0115: seeds + tests + 16 QA rows committed; all 16 shots re-opened and rows verified
+  in attempt 2. PNG acceptance fails only on pre-existing src icons.'
+created: 2026-11-09T19:04:07+0100
+max_diff_lines: 250
+timeout_min: 60
+max_turns: 80
+status: parked
+id: T-0115
+project: mein-pendel
+charter_goal: G6
+roadmap_ref: M8
+title: Visual check of skip-today on commutes-list and today-board, 360px and 1280px,
+  light and dark, de and en
+why: G6 feature M8 is finished only once /commutes and /today with a skipped commute
+  have been screenshotted in all eight combinations.
+acceptance:
+- uv run pytest -q tests/test_visual_pages.py
+- uv run pytest -q
+- bash -c '! git ls-files | grep -E "\.png$"'
+allowed_paths:
+- tests/visual_pages.py
+- tests/test_visual_pages.py
+- docs/visual-qa/commutes.md
+- docs/visual-qa/today.md
+protected_paths:
+- src/**
+- tests/fixtures/**
+- tests/test_web_a11y.py
+- tests/test_design.py
+- Dockerfile
+- deploy/**
+- docs/CHARTER.md
+rank: 3
+saved_attempt: 6ff1a79
+park_reason: "gate failures:\n  - worker reported status='blocked', not 'done'"

@@ -1,0 +1,37 @@
+depends_on:
+- T-0156
+new_tests_required: true
+attempts: 0
+notes:
+- Change only lines 272-273 of site.css. Add test_chart_data_link_uses_space_tokens,
+  which parses the rules (strip comments first) and asserts that the margins use var(--space-*),
+  with a message.
+- Take viewport shots of an index page with a values table at 360 and 1280, light
+  and dark, DE and EN, and report what you saw (lesson 8).
+created: 2026-11-11T04:07:03+0100
+max_diff_lines: 60
+timeout_min: 30
+max_turns: 40
+status: done
+id: T-0177
+project: berlin-bike-data
+charter_goal: G3
+roadmap_ref: M3
+title: 'site.css: .chart-data-link uses var(--space-2)/var(--space-4) instead of literal
+  0.5rem/1rem, pinned by a layout test'
+why: G3 requires spacing to follow the tokens. T-0143's reviewer found literal rem
+  values on the CSV download links.
+acceptance:
+- PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_layout.py -k chart_data_link
+allowed_paths:
+- src/berlinbikes/site/static/site.css
+- tests/test_site_layout.py
+protected_paths:
+- src/berlinbikes/analysis/**
+- src/berlinbikes/site/templates/**
+- deploy/**
+- Dockerfile
+- .github/**
+rank: 2
+merged_sha: 63772fd
+merged_at: 2026-11-11T08:53:49+0100

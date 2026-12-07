@@ -1,0 +1,43 @@
+depends_on:
+- T-0160
+new_tests_required: false
+attempts: 0
+notes:
+- Append 16 rows to the table in docs/visual-qa.md, in its format.
+- The 360px full-page shot is very tall. Also take viewport shots (--height 800) of
+  the sources table and of the open-data section, and judge from those. Open every
+  PNG.
+- Do not fix anything. Report each defect as a followup naming the page, width, mode,
+  language, data state and defect.
+created: 2026-11-11T02:15:42+0100
+max_diff_lines: 150
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0161
+project: berlin-bike-data
+charter_goal: G3
+roadmap_ref: M3
+title: 'Visual QA record: methodology.html and methodology.en.html, 360px and 1280px,
+  light and dark, both data states (16 rows in docs/visual-qa.md)'
+why: G3 needs the methodology page in all eight combinations and both data states.
+  Its open-data section and stacked schema tables are new in this run.
+acceptance:
+- test -f docs/visual-qa.md
+- test "$(grep -E '^[|] methodology(\.en)?\.html [|] (360|1280) [|] (light|dark) [|]
+  (d28|d7) [|]' docs/visual-qa.md | cut -d'|' -f2-5 | sort -u | wc -l)" -eq 16
+allowed_paths:
+- docs/visual-qa.md
+protected_paths:
+- src/**
+- tests/**
+- pyproject.toml
+- uv.lock
+- Dockerfile
+- deploy/**
+- .github/**
+- docs/CHARTER.md
+- '**/*.pyc'
+rank: 5
+merged_sha: 2d1c950
+merged_at: 2026-11-11T05:48:54+0100

@@ -1,0 +1,62 @@
+depends_on: []
+new_tests_required: true
+attempts: 0
+notes:
+- Tests only, no rendered change, so no screenshots are needed. Say so in the commit
+  body.
+- Extend the existing _Controls collector (tests/test_site_map.py:322) instead of
+  writing a new one. Record every <select id> and the (value, selected, text) of the
+  pick-weekday options. Optionally replace the _label/_in_hour flags with a depth
+  or current-select id (lesson 15).
+- 'test_map_page_structure: for pick-station, pick-ortsteil and pick-weekday, assert
+  that a label for= that id and a select with that id exist, using the parser. Leave
+  the Leaflet URL/SRI assertions and the viewport check as they are.'
+- 'test_map_weekday_options_follow_page_language: parametrize over (map.html, de)
+  and (map.en.html, en). Assert 7 options with values ''0''..''6'', that only ''0''
+  carries selected, and that each option text equals STRINGS[f''map.weekday.{i}''][lang].'
+- Move `from berlinbikes.site.i18n import STRINGS` to the module-level imports and
+  drop the in-function import. Compare the pick-search label to STRINGS['map.label.search'][lang],
+  and also assert that the pick-hour label text equals STRINGS['map.label.hour'][lang]
+  and the pick-weekday label equals STRINGS['map.label.weekday'][lang].
+- Reuse the module-scoped map_site fixture. Do not add builds (lesson 11).
+- Break each changed assertion once locally to confirm it fails, and list that in
+  the commit body (lesson 13). Keep new lines under 100 characters, and do not reflow
+  existing long lines (lesson 15).
+- 'Follow lessons 1-4: PYTHONDONTWRITEBYTECODE=1, no __pycache__ changes, a clean
+  `git status --porcelain`, and the full-suite-skipped sentence in the commit body.'
+created: 2026-10-12T11:03:43+0200
+max_diff_lines: 160
+timeout_min: 45
+max_turns: 40
+status: done
+id: T-0079
+project: berlin-bike-data
+charter_goal: G4
+roadmap_ref: M4
+title: 'Map structure tests: check labels/selects and weekday options with the _Controls
+  parser and i18n.STRINGS instead of substrings and hard-coded day names'
+why: G4's no-JS map relies on the station, Ortsteil and weekday selects and their
+  labels. test_map_page_structure matches '<label for=...>' and '<select id=...>'
+  by substring. test_map_weekday_options_follow_page_language matches hard-coded 'Montag'/'Sunday'
+  option markup. Both break when attributes are reordered, and neither checks the
+  other language's copy against the catalog. The T-0077 reviewer followups in the
+  same file (module-level i18n import, search label against STRINGS, hour label text)
+  belong in the same task.
+acceptance:
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_map.py
+allowed_paths:
+- tests/test_site_map.py
+protected_paths:
+- src/**
+- tests/__pycache__/**
+- tests/helpers/**
+- tests/conftest.py
+- tests/synthetic.py
+- tests/fixtures/**
+- pyproject.toml
+- uv.lock
+- deploy/**
+- Dockerfile
+- .github/**
+merged_sha: 363af33
+merged_at: 2026-10-12T11:21:30+0200

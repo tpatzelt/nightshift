@@ -1,0 +1,83 @@
+depends_on:
+- T-0062
+new_tests_required: true
+attempts: 1
+notes:
+- 'Follow the existing pattern in src/berlinbikes/site/charts.py (availability_chart,
+  shortage_chart): a frozen dataclass with status/full_days/message/view_box plus
+  pre-scaled points or bars. builder.py adds it to the template context, and index.html
+  renders a new DE/EN <article> with an inline <svg viewBox=... role=''img'' aria-label=...>
+  inside a <figure> with a <figcaption> that says ''based on N full days'', followed
+  by <details><table> holding the same values.'
+- Colours only through CSS custom properties that already exist in static/site.css
+  (--series-1..--series-7, --accent, etc.). If you need a new token, define it for
+  both light and dark themes. No fixed px widths, no JS, no new dependencies.
+- If the metric status is not 'ok', render the metric's message with full_days/min_full_days
+  in a <p class='not-enough-data'>, as the existing sections do, and no svg for this
+  section.
+- Reuse the HTML parsing helpers from tests/test_site_article.py (_parse, _find_all,
+  _text, _preorder, _ancestors) by importing them, as tests/test_site_shortage.py
+  does. Never write into the session-scoped synthetic_data_dir. If a test needs extra
+  files, shutil.copytree it into tmp_path first.
+- Do not edit src/berlinbikes/analysis/**. If a metric is wrong, report it as a followup
+  instead.
+- 'Read src/berlinbikes/analysis/weather_effect.py for the row shape: weather_effect(con,
+  ''rain'') and weather_effect(con, ''temperature'') return bucket rows by local_hour
+  with mean_bikes_available, empty_station_share, n_snapshots and n_hours, plus an
+  ''excluded'' row. Draw two small charts, rain and temperature, each with one line
+  per bucket of empty_station_share (as %) over local hours. Skip the ''excluded''
+  row in the chart, but state its n_hours in the caption.'
+- State the thresholds from RAIN_MM_THRESHOLD and COLD_C_THRESHOLD in the text (they
+  are already in the builder context). If a bucket has no rows (for example no rainy
+  hours yet), render a short 'no rainy hours yet' or 'no cold hours yet' line instead
+  of crashing.
+- synthetic_data_dir has no weather. In tests/test_site_weather.py, copytree it into
+  tmp_path and write weather days with tests.test_metric_weather._write_weather_day
+  (import it) for every date in the dataset, scripting rain and cold in a few UTC
+  hours. Assert that the table values equal weather_effect() rows formatted as displayed,
+  that both figures have figcaptions followed by tables, and that with the uncopied
+  synthetic_data_dir (no weather) build_site() succeeds and shows the empty-bucket
+  or not-enough-data text.
+- "attempt 1: gate failures:\n  - worker reported status=None, not 'done'"
+created: 2026-10-03T18:19:18+0200
+max_diff_lines: 400
+timeout_min: 45
+max_turns: 70
+status: done
+id: T-0063
+project: berlin-bike-data
+charter_goal: G4
+roadmap_ref: M4
+title: 'Article page: availability on rainy vs dry and cold vs warm hours by local
+  hour, plain SVG with a table fallback'
+why: G3's weather_effect metric answers 'what rain does to it'. G4 requires it on
+  the article page with a table fallback, and the thresholds must be stated.
+acceptance:
+- uv run pytest -q tests/test_site_weather.py
+- uv run pytest -q
+allowed_paths:
+- src/berlinbikes/site/**
+- tests/test_site_weather.py
+protected_paths:
+- docs/CHARTER.md
+- LICENSE
+- README.md
+- tests/fixtures/**
+- tests/synthetic.py
+- tests/conftest.py
+- pyproject.toml
+- uv.lock
+- '*.sql'
+- '*.sh'
+- '*.rb'
+- analysis/**
+- nyct2010_15b/**
+- taxi_zones/**
+- data/**
+- src/berlinbikes/analysis/**
+- src/berlinbikes/collector.py
+- src/berlinbikes/storage.py
+- src/berlinbikes/schemas.py
+rank: 2
+merged_sha: 9f7138b
+merged_at: 2026-10-03T20:39:25+0200

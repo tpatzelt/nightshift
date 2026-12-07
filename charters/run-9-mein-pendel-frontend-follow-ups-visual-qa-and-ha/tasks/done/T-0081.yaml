@@ -1,0 +1,54 @@
+depends_on: []
+new_tests_required: true
+attempts: 0
+notes:
+- Add test_telegram_link_button_weight_matches_submit_buttons, parametrized over de
+  and en. Render the telegram-pending notifications page with Telegram faked, as tests/visual_pages.py
+  or tests/test_web_notifications.py already do. Assert that the link carries class
+  button-primary, as the submit buttons do, and that the `.button-primary` rule declares
+  font-weight bold. Add failure messages that name the language.
+- If the CSS really gives the link a different weight than the submit buttons (for
+  example a more specific `a` rule), fix that selector and say so. Otherwise change
+  no CSS.
+- Add a short 'Decision (T-0081)' paragraph under the notifications-telegram-pending
+  rows in docs/visual-qa/notifications.md that names the selector and property. Do
+  not edit the existing rows.
+- Never contact api.telegram.org or any messaging service.
+created: 2026-11-09T14:11:25+0100
+max_diff_lines: 150
+timeout_min: 30
+max_turns: 50
+status: done
+id: T-0081
+project: mein-pendel
+charter_goal: G1
+roadmap_ref: M1
+title: Decide the 'In Telegram öffnen' / 'Open in Telegram' regular-weight defect
+  on notifications-telegram-pending from the CSS, 360px and 1280px, light and dark,
+  de and en
+why: 'The notifications audit recorded this link-button as regular weight while the
+  other buttons are bold. The link is `a.button.button-primary`, and `.button-primary`
+  declares `font-weight: bold`. The sandbox font has no bold face (lesson 10), so
+  the screenshots cannot settle it. G1 needs a merged fix or a recorded decision for
+  every defect.'
+acceptance:
+- uv run pytest -q
+- uv run pytest -q tests/test_design.py -k telegram_link_button_weight
+- grep -q 'T-0081' docs/visual-qa/notifications.md
+allowed_paths:
+- tests/test_design.py
+- docs/visual-qa/notifications.md
+- src/pendel/static/css/style.css
+protected_paths:
+- docs/CHARTER.md
+- Dockerfile
+- deploy/**
+- .github/**
+- pyproject.toml
+- uv.lock
+- tests/fixtures/**
+- tests/test_web_a11y.py
+- src/pendel/notify*
+- src/pendel/telegram*
+merged_sha: d6cd71d
+merged_at: 2026-11-09T14:23:53+0100

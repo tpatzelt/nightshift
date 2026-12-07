@@ -1,0 +1,61 @@
+depends_on: []
+new_tests_required: true
+attempts: 0
+notes:
+- Start from the saved T-0121 commits. Check that the attempt does what is listed
+  below and fix only what is missing. Do not rewrite it.
+- 'In renderPlan, add an appendEbike helper next to appendWait. It reads station.ebike_odds[weekday][hour]
+  and uses fill(P.ebike, {pct: value}) when the value is a number, 0 included. It
+  uses P.ebike_unknown when the field is null or missing, or when the weekday row
+  or the cell is missing or null. Guard against a short or missing row so the lookup
+  never throws.'
+- Call appendEbike() after appendWait() on all three return paths of renderPlan (likely,
+  none, alternatives). Read the precomputed integers and never call Math.round (lessons
+  11 and 14).
+- Extend test_map_js_updates_plan_from_precomputed_values, or add a test next to it,
+  that splits renderPlan's body at each 'return;' and at the end of the function,
+  and asserts that every segment calling appendWait() also calls appendEbike(). Give
+  the assertion a failure message.
+- 'The template''s #plan-ebike and I18N.plan.ebike/ebike_unknown already exist. Do
+  not edit i18n.py or the templates; T-0122 changes the wording separately.'
+- This file takes a few minutes to run. Run it once by itself and do not run the full
+  suite (lesson 2). If uv cannot resolve, retry once with 'uv run --offline pytest
+  -q tests/test_site_plan.py', then report blocked with the exact error.
+- A visual check is not part of this task; T-0123 does it after T-0122 and T-0119.
+created: 2026-11-10T19:36:43+0100
+max_diff_lines: 200
+timeout_min: 60
+max_turns: 60
+status: done
+id: T-0124
+project: berlin-bike-data
+charter_goal: G1
+roadmap_ref: M9
+title: 'E-bike chance part 4 (re-issue of T-0121): map.js updates #plan-ebike on station,
+  weekday, hour and hash changes'
+why: 'M9''s exit criteria require map.js to update the #plan-ebike sentence whenever
+  the selection changes. On agent/integration, renderPlan() in src/berlinbikes/site/static/map.js
+  still rebuilds the #plan section with only #plan-odds, the likely/alternatives/none
+  paragraphs and #plan-wait. As soon as a user changes the station, weekday, hour
+  or hash, the server-rendered #plan-ebike sentence disappears. T-0118 parked because
+  pytest could not run. T-0121 then finished, but its reviewer produced no usable
+  JSON, so the saved attempt e3e235f was never merged.'
+acceptance:
+- uv run pytest -q tests/test_site_plan.py
+- grep -q 'ebike_unknown' src/berlinbikes/site/static/map.js
+allowed_paths:
+- src/berlinbikes/site/static/map.js
+- tests/test_site_plan.py
+protected_paths:
+- src/berlinbikes/collector.py
+- src/berlinbikes/analysis/**
+- src/berlinbikes/site/i18n.py
+- src/berlinbikes/site/templates/**
+- deploy/**
+- Dockerfile
+- '**/__pycache__/**'
+- '**/*.pyc'
+continue_from: T-0121
+rank: 0
+merged_sha: 25764d4
+merged_at: 2026-11-10T19:41:26+0100

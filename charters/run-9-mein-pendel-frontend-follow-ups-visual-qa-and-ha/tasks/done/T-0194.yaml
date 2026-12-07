@@ -1,0 +1,72 @@
+depends_on:
+- T-0193
+new_tests_required: true
+attempts: 0
+notes:
+- 'Add a keyword argument `planned_lookahead: bool = True` to Scheduler. When it is
+  on, tick(now) first does the existing live pass unchanged, then runs the lookahead
+  if Berlin time is at or after 18:00 and the lookahead has not yet run for this Berlin
+  date (an in-memory last-run date; after a restart it may run again, and the stored
+  work_key prevents duplicate messages).'
+- 'Lookahead: for every non-paused commute row and every date d in today+1 .. today+7
+  with commute.is_active_on(d) and not commute.is_off_on(d), group by (origin_stop_id,
+  d), widen to the earliest window start and latest end in the group, and make one
+  self._hafas.departures(stop, start, duration_minutes) call per group. Then call
+  planned_works.find_planned_works(commute, json, d, today) and planned_works.notify_new(...)
+  for each commute in the group. A HafasError skips only that group, and an exception
+  for one commute only skips that commute, both logged with logger.exception, as in
+  tick.'
+- Existing tests must not be loosened. If a test in tests/test_scheduler.py or tests/test_notification_flow.py
+  ticks at or after 18:00 and its exact call count would change, pass planned_lookahead=False
+  to that Scheduler(...) and change nothing else in it. runner.py keeps the default
+  (on).
+- 'New tests in tests/test_scheduler_planned.py with a MockTransport that records
+  request paths and `when` params, using the T-0192 fixture: a 17:59 tick makes no
+  lookahead call; an 18:00 tick on a Tuesday for a Mon–Fri commute fetches exactly
+  Wed, Thu, Fri, Mon and Tue of the next week (assert the exact dates); a second tick
+  the same evening makes no call; the next evening runs again but re-sends nothing
+  for the same work; paused commutes, skip-until days and (with skip_holidays) Berlin
+  holidays are not fetched; two commutes from one stop on one date share one call;
+  a HafasError for one stop still processes the other stop. Give every assert a message
+  (lesson 6).'
+created: 2026-11-10T10:27:37+0100
+max_diff_lines: 450
+timeout_min: 50
+max_turns: 80
+status: done
+id: T-0194
+project: mein-pendel
+charter_goal: G6
+roadmap_ref: M14
+title: 'Scheduler evening lookahead: once per Berlin day at or after 18:00, fetch
+  each commute''s next 7 days of active, non-skipped windows and notify planned works
+  once'
+why: Riders want warnings about planned works days in advance, at a moment they can
+  still plan (the evening before or earlier), not when the live check runs on the
+  platform. The scheduler is the only component that runs unattended and can make
+  that check.
+acceptance:
+- uv run pytest -q tests/test_scheduler_planned.py
+- uv run pytest -q tests/test_scheduler.py tests/test_notification_flow.py
+- uv run pytest -q
+allowed_paths:
+- src/pendel/scheduler.py
+- tests/test_scheduler_planned.py
+- tests/test_scheduler.py
+- tests/test_notification_flow.py
+- tests/fixtures/hafas/planned/*.json
+protected_paths:
+- src/pendel/engine.py
+- src/pendel/tracker.py
+- src/pendel/migrations/**
+- src/pendel/runner.py
+- deploy/**
+- Dockerfile
+- docs/CHARTER.md
+- pyproject.toml
+- uv.lock
+- tests/test_design.py
+- tests/test_web_a11y.py
+rank: 3
+merged_sha: 5bfa58b
+merged_at: 2026-11-10T10:49:07+0100

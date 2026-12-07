@@ -1,0 +1,46 @@
+depends_on: []
+new_tests_required: true
+attempts: 0
+notes:
+- Give _focusables_before_skip_link an optional context argument that appears in its
+  'no skip link' failure message. Pass path and lang from test_skip_link_is_first_link_and_targets_main.
+  Define the helper above that test.
+- Put the actual id=main count in the failure message, e.g. f'id=main count is {n},
+  expected 1'.
+- In test_subpage_marks_section_nav_item, the 'edit-no-lines' kind must also assert
+  that `name="lines"` is absent, with a message naming kind and lang.
+- Drop the unused origin/destination params from the 'new' kind. Do not rename kinds
+  and do not reorder branches. Changes stay minimal.
+- Make the tests stricter, never looser.
+created: 2026-11-09T19:50:58+0100
+max_diff_lines: 150
+timeout_min: 30
+max_turns: 40
+status: done
+id: T-0123
+project: mein-pendel
+charter_goal: G4
+roadmap_ref: M4
+title: 'Tighten tests/test_web_shell.py: context in skip-link helper failures, id=main
+  count in its message, a no-lines marker for edit-no-lines, drop unused params from
+  the ''new'' kind'
+why: T-0096 and T-0097 followups say these shell tests report too little on failure.
+  The skip-link helper does not name the page and lang, the id=main message hides
+  the actual count, and the edit-no-lines kind checks only for status 503, not that
+  the no-lines render produced it. The 'new' kind also passes origin/destination params
+  that the handler ignores.
+acceptance:
+- uv run pytest -q tests/test_web_shell.py
+- uv run pytest -q
+allowed_paths:
+- tests/test_web_shell.py
+protected_paths:
+- src/**
+- tests/test_design.py
+- tests/test_web_a11y.py
+- docs/CHARTER.md
+- Dockerfile
+- deploy/**
+rank: 16
+merged_sha: 8444a43
+merged_at: 2026-11-09T20:05:58+0100

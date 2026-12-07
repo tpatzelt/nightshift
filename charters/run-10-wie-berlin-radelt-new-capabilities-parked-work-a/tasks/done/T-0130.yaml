@@ -1,0 +1,55 @@
+depends_on:
+- T-0129
+new_tests_required: true
+attempts: 0
+notes:
+- In renderPlan add var appendReliability = function () {...} next to appendEbike.
+  Read station.reliability (am, pm, rank) and I18N.plan.reliability_of. Fill P.reliability
+  when am and pm are both numbers, otherwise use P.reliability_unknown. Guard a missing
+  station.reliability object. Do not use Math.round (lesson 11).
+- Call appendReliability() right after appendEbike() on every return path of renderPlan
+  (lesson 14).
+- Extend the existing structural test, test_map_js_plan_appends_ebike_sentence_on_every_return_path,
+  or add a sibling test. Split renderPlan's body at each return and assert that every
+  segment ending in a return calls appendReliability. Do not assert a fixed number
+  of returns. Give every assert a message naming map.js renderPlan (lesson 7).
+- The server-side branches are already covered by T-0129. Do not edit the template
+  or i18n.
+created: 2026-11-10T20:17:04+0100
+max_diff_lines: 150
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0130
+project: berlin-bike-data
+charter_goal: G1
+roadmap_ref: M10
+title: 'Commute reliability part 4: map.js updates #plan-reliability on station and
+  hash changes'
+why: 'M10''s exit criteria require the reliability sentence to follow the selected
+  station when JS runs. Today renderPlan rebuilds the #plan section and would drop
+  #plan-reliability on every interaction.'
+acceptance:
+- PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_plan.py
+allowed_paths:
+- src/berlinbikes/site/static/map.js
+- tests/test_site_plan.py
+protected_paths:
+- src/berlinbikes/collector.py
+- src/berlinbikes/analysis/**
+- src/berlinbikes/site/plan.py
+- src/berlinbikes/site/profiles.py
+- src/berlinbikes/site/i18n.py
+- src/berlinbikes/site/templates/**
+- tests/synthetic.py
+- tests/__pycache__/**
+- tests/helpers/__pycache__/**
+- '**/*.pyc'
+- pyproject.toml
+- uv.lock
+- Dockerfile
+- deploy/**
+- .github/**
+rank: 3
+merged_sha: 4c69a12
+merged_at: 2026-11-10T21:00:15+0100

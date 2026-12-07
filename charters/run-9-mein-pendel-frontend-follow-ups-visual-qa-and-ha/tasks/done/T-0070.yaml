@@ -1,0 +1,43 @@
+depends_on: []
+new_tests_required: true
+attempts: 0
+notes:
+- Find tests by name. Pin the fixture's first stop id and the exact expected href
+  in the result-row test, and give the `.result-link` min-height assert a message
+  such as f'.result-link min-height {px}px < 44'.
+- Parametrize test_stops_page_without_origin_shows_no_destination_hint over de and
+  en, and assert translate(lang, <hint key>) is absent.
+- Name the injected payload in each negative assert of the two *_cannot_inject_attribute_or_tag
+  tests, and add scenario messages to the multi-assert tests.
+- Leave HAFAS stop-name strings untranslated. They are data, not copy.
+created: 2026-11-09T10:28:36+0100
+max_diff_lines: 250
+timeout_min: 40
+max_turns: 50
+status: done
+id: T-0070
+project: mein-pendel
+charter_goal: G4
+roadmap_ref: M4
+title: 'Tighten tests/test_web_stops.py: pin result-row id and href, add messages,
+  check the hint is absent in both languages'
+why: 'G4: test_stops_results_are_a_result_list_of_full_width_tappable_rows accepts
+  any stop id and href, and its new min-height assert has no message. test_stops_page_without_origin_shows_no_destination_hint
+  checks only that the German hint is absent. The multi-assert and injection tests
+  print the whole page when they fail.'
+acceptance:
+- uv run pytest -q tests/test_web_stops.py
+- uv run pytest -q
+allowed_paths:
+- tests/test_web_stops.py
+protected_paths:
+- docs/CHARTER.md
+- src/**
+- tests/fixtures/**
+- tests/test_design.py
+- tests/test_web_a11y.py
+- pyproject.toml
+- uv.lock
+rank: 6
+merged_sha: 8ab495b
+merged_at: 2026-11-09T14:54:50+0100

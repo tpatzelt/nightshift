@@ -1,0 +1,58 @@
+depends_on:
+- T-0077
+new_tests_required: true
+attempts: 0
+notes:
+- 'Workflow triggers: push to master and pull_request. Job ''test'': actions/checkout
+  pinned to a major version, astral-sh/setup-uv pinned to a major version, then ''uv
+  sync'' and ''uv run pytest -q''. Job ''publish'': needs test, runs only on push
+  to master, permissions contents: read and packages: write, logs in to ghcr.io with
+  secrets.GITHUB_TOKEN (no other secrets), and builds and pushes with docker/build-push-action,
+  tagging ghcr.io/tpatzelt/berlin-bike-data:latest and ghcr.io/tpatzelt/berlin-bike-data:sha-<first
+  7 chars of github.sha> (computed in a step, or via docker/metadata-action type=sha,prefix=sha-,format=short).'
+- 'tests/test_workflow.py loads the file with yaml.safe_load (pyyaml is a dev dependency
+  from T-0077). Note that PyYAML parses the key ''on'' as True, so handle both. It
+  asserts: the test job runs ''uv run pytest -q''; publish needs test; both tag forms
+  appear; the only secret referenced is GITHUB_TOKEN; packages: write is set on publish.
+  Offline only.'
+created: 2026-10-03T19:16:44+0200
+max_diff_lines: 200
+timeout_min: 30
+max_turns: 40
+status: ready
+id: T-0078
+project: berlin-bike-data
+charter_goal: G5
+roadmap_ref: M5
+title: 'GitHub Actions workflow: run uv tests, then publish ghcr.io/tpatzelt/berlin-bike-data:latest
+  and sha-<short>, validated as YAML offline'
+why: G5 requires a GitHub Actions workflow that runs the tests and publishes the image
+  as :latest and :sha-<short>, and the definition of done requires the workflow file
+  to be valid YAML.
+acceptance:
+- test -f .github/workflows/ci.yml
+- uv run pytest -q tests/test_workflow.py
+- uv run pytest -q
+allowed_paths:
+- .github/workflows/ci.yml
+- tests/test_workflow.py
+protected_paths:
+- docs/CHARTER.md
+- LICENSE
+- README.md
+- tests/fixtures/**
+- tests/synthetic.py
+- tests/conftest.py
+- pyproject.toml
+- uv.lock
+- '*.sql'
+- '*.sh'
+- '*.rb'
+- analysis/**
+- nyct2010_15b/**
+- taxi_zones/**
+- data/**
+- src/**
+- deploy/**
+- Dockerfile
+rank: 11

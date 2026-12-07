@@ -1,0 +1,50 @@
+depends_on:
+- T-0184
+new_tests_required: false
+attempts: 0
+notes:
+- 'tests/test_web_recent_alerts.py: move the per-language reason strings into _STRINGS.
+  Make _lis() search only inside the single recent-alerts <ul> returned by _entries()
+  (assert exactly one list, with a message). Give every assert a failure message that
+  names the lang and the field, e.g. the line-span and data-status checks.'
+- 'tests/test_visual_pages.py test_today_alerts_lists_are_scoped_to_the_cards_with_alerts:
+  guard the recent-alerts search with `is not None` and a message before .group(0).
+  Count rows with a pattern that tolerates attributes, e.g. r''<li[\s>]''. Count the
+  heading per card and assert [1, 1, 0].'
+- Find tests by name (lesson 12). Make them stricter, never looser.
+created: 2026-11-10T10:07:12+0100
+max_diff_lines: 250
+timeout_min: 40
+max_turns: 60
+status: done
+id: T-0185
+project: mein-pendel
+charter_goal: G4
+roadmap_ref: M4
+title: 'Tighten the recent-alerts tests: reasons in _STRINGS, alert rows scoped to
+  the recent-alerts list, failure messages, a guard before .group(0), and per-card
+  heading counts'
+why: T-0179 and T-0180 reviewers found that the recent-alert tests check less than
+  they claim. Reasons are picked with an inline ternary. _entries() is unused, so
+  _lis() counts any <li> in the card. Several asserts have no message. test_visual_pages
+  calls .group(0) without a guard, counts the literal '<li>', and counts the heading
+  across the whole page.
+acceptance:
+- uv run pytest -q tests/test_web_recent_alerts.py
+- uv run pytest -q tests/test_visual_pages.py -k test_today_alerts_lists_are_scoped_to_the_cards_with_alerts
+- uv run pytest -q
+allowed_paths:
+- tests/test_web_recent_alerts.py
+- tests/test_visual_pages.py
+protected_paths:
+- src/**
+- deploy/**
+- Dockerfile
+- docs/CHARTER.md
+- pyproject.toml
+- uv.lock
+- tests/test_design.py
+- tests/test_web_a11y.py
+rank: 8
+merged_sha: 278aa1d
+merged_at: 2026-11-10T11:14:11+0100

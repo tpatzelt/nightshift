@@ -1,0 +1,50 @@
+depends_on: []
+new_tests_required: true
+attempts: 0
+notes:
+- In tests/test_site_contrast.py, count the `--series-\d+` declarations separately
+  in the raw :root block text and in the raw dark block text, and assert that each
+  count equals SERIES_COLOR_COUNT. Assert that both blocks were found first (lesson
+  13).
+- Merge the two separate glob loops in _used_tokens into one, if that does not change
+  what the function returns.
+- 'In charts.py, change only docstrings and comments: replace the literal ''--series-1..--series-7''
+  with wording that names SERIES_COLOR_COUNT. Change no code.'
+- This is not a visual task, so no screenshots are needed.
+created: 2026-10-12T03:57:35+0200
+max_diff_lines: 80
+timeout_min: 60
+max_turns: 40
+status: done
+id: T-0048
+project: berlin-bike-data
+charter_goal: G5
+roadmap_ref: M5
+title: Contrast test counts the --series-N tokens in the raw dark block, and the charts.py
+  docstrings refer to SERIES_COLOR_COUNT
+why: G5's done-check covers every series color in both modes. test_series_token_count_matches_charts_constant
+  reads MODES['dark'], which merges the light tokens into the dark ones. If the dark
+  block dropped a --series-N token, the count would stay 7 and the dark color would
+  go unchecked. T-0042's reviewer flagged this. The worker and reviewer also both
+  noted that the charts.py docstrings still spell out --series-1..--series-7.
+acceptance:
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_contrast.py tests/test_site_charts.py
+- test -z "$(git status --porcelain)"
+allowed_paths:
+- tests/test_site_contrast.py
+- src/berlinbikes/site/charts.py
+protected_paths:
+- src/berlinbikes/site/static/**
+- src/berlinbikes/site/templates/**
+- src/berlinbikes/analysis/**
+- src/berlinbikes/collector.py
+- deploy/**
+- Dockerfile
+- .github/**
+- pyproject.toml
+- uv.lock
+- '**/__pycache__/**'
+- '**/*.pyc'
+rank: 3
+merged_sha: 815563f
+merged_at: 2026-10-12T04:16:07+0200

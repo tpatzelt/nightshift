@@ -1,0 +1,59 @@
+depends_on: []
+new_tests_required: true
+attempts: 0
+notes:
+- In methodology.html, the cell is `{{ source.name }} (<span class="source-url">{{
+  source.url }}</span>)`. Check what source.url holds in sources.py. If the URL value
+  itself contains prose such as '(Geoportal Berlin, ALKIS Bezirke and Ortsteile)',
+  split it so that only the bare URL is inside the span and the prose sits outside
+  it. Change only how the value is displayed, not what the data is.
+- Add a test asserting that the text of every .source-url span on both language pages
+  contains no spaces, so that it is a bare URL. Assert first that at least one span
+  exists (lesson 13).
+- 'Rewrite test_page_outline_is_h1_then_one_sources_h2_before_the_table so it collects
+  headings with an HTMLParser, like the _PageParser already in this file, and does
+  not depend on substrings such as ''<h2>''. Parametrise the expected h2 text per
+  page: ''Datenquellen'' for methodology.html and ''Data sources'' for methodology.en.html.
+  Take the strings from i18n.STRINGS rather than copying literals.'
+- Screenshot methodology.html and methodology.en.html at 360px and 1280px, light and
+  dark, into site-out/shots/ (lesson 5). Open every PNG and list them in the commit
+  body.
+created: 2026-10-12T03:57:35+0200
+max_diff_lines: 150
+timeout_min: 90
+max_turns: 50
+status: done
+id: T-0045
+project: berlin-bike-data
+charter_goal: G5
+roadmap_ref: M5
+title: 'Methodology sources table: only the URL inside .source-url, and per-language
+  heading checks via HTMLParser'
+why: G5 asks for the methodology page to get the same typographic care as the article.
+  The parenthetical around each source URL currently sits inside the .source-url span,
+  so with break-all the prose breaks mid-word ('AL/KIS', 'Orts/teile'). T-0040's worker
+  and reviewer both flagged this. T-0043's reviewer also noted that the heading test
+  accepts either language's heading on either page, and that it counts headings by
+  substring.
+acceptance:
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_methodology.py
+- test -z "$(git status --porcelain)"
+allowed_paths:
+- src/berlinbikes/site/templates/methodology.html
+- src/berlinbikes/site/sources.py
+- tests/test_site_methodology.py
+protected_paths:
+- src/berlinbikes/site/templates/base.html
+- src/berlinbikes/site/static/**
+- src/berlinbikes/analysis/**
+- src/berlinbikes/collector.py
+- deploy/**
+- Dockerfile
+- .github/**
+- pyproject.toml
+- uv.lock
+- '**/__pycache__/**'
+- '**/*.pyc'
+rank: 1
+merged_sha: fc5ac82
+merged_at: 2026-10-12T04:09:48+0200

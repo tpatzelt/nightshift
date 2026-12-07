@@ -1,0 +1,62 @@
+depends_on:
+- T-0103
+new_tests_required: true
+attempts: 0
+notes:
+- 'Add a <section id="plan" aria-live="polite"> inside .map-detail with an element
+  id="plan-odds" (the sentence with the percentage, weekday and hour) and a list id="plan-alternatives"
+  (each item: station label and distance in m), or a ''no nearby station usually has
+  a bike'' line, or a ''usually has a bike'' line when likely. Fill it from site.plan.plan_ride
+  for map_default, weekday 0, MAP_DEFAULT_HOUR.'
+- Every new string goes in i18n.STRINGS with de and en values (keys under map.plan.*).
+  Tests compare rendered text against STRINGS[key][lang] for the page's language,
+  parse HTML with html.parser and must fail if the languages are swapped.
+- Below the 14-day guard the section must not render; the existing not-enough-data
+  macro stays the only state. Test both built_empty_site and built_synthetic_site.
+- Use only existing CSS tokens (no new colours or fixed widths). Long German compounds
+  must wrap at 360px.
+- 'Visual check: build both data states into BIKES_SITE_DIR, run ns-screenshot on
+  map.html and map.en.html at --width 360 and --width 1280, with and without --dark,
+  and report what you saw. Do not commit screenshots.'
+created: 2026-11-10T15:26:20+0100
+max_diff_lines: 350
+timeout_min: 50
+max_turns: 60
+status: done
+id: T-0104
+project: berlin-bike-data
+charter_goal: G1
+roadmap_ref: M7
+title: 'Ride planner part 3: server-rendered ''chance of a bike'' panel with alternatives
+  on map.html and map.en.html'
+why: Need 1 must be answerable on the page itself in German and English. Rendering
+  the default selection (first station, Monday, MAP_DEFAULT_HOUR) on the server makes
+  it work without JS and makes it testable with pytest.
+acceptance:
+- uv run pytest -q tests/test_site_plan.py
+- uv run pytest -q tests/test_site_map.py tests/test_site_i18n.py tests/test_site_layout.py
+  tests/test_site_meta.py tests/test_site_contrast.py
+allowed_paths:
+- src/berlinbikes/site/templates/map.html
+- src/berlinbikes/site/builder.py
+- src/berlinbikes/site/i18n.py
+- src/berlinbikes/site/static/site.css
+- tests/test_site_plan.py
+protected_paths:
+- src/berlinbikes/site/templates/impressum.html
+- src/berlinbikes/site/templates/datenschutz.html
+- src/berlinbikes/site/static/map.js
+- src/berlinbikes/analysis/**
+- src/berlinbikes/collector.py
+- tests/synthetic.py
+- tests/conftest.py
+- pyproject.toml
+- uv.lock
+- Dockerfile
+- deploy/**
+- .github/**
+- docs/CHARTER.md
+- upstream-nyc/**
+rank: 3
+merged_sha: e1e094a
+merged_at: 2026-11-10T15:53:18+0100

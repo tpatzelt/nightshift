@@ -1,0 +1,70 @@
+depends_on:
+- T-0015
+new_tests_required: true
+attempts: 1
+notes:
+- Add <a class="skip-link" href="#main"> as the first element in <body>, with text
+  in DE and EN (i18n.py), and give <main> id="main". Hide it visually until it is
+  focused, without display:none.
+- Add a global :focus-visible outline using --color-accent with an outline-offset.
+  Cover links, buttons, inputs, .result-link and .chip.
+- 'Add @media (prefers-reduced-motion: reduce) that turns transitions and animations
+  off. If you add any transition, keep it short (≤200ms) and limit it to color/background/border
+  on interactive controls.'
+- 'Add a skip_link test in test_web_a11y.py. It renders /, /today, /stops, /commutes,
+  /commutes/new, /notifications, /about, /impressum and /datenschutz in DE and EN,
+  and asserts that the first link in <body> targets #main and that an element with
+  id="main" exists. Add focus_visible and reduced_motion tests in test_design.py.'
+- Check / and /today with ns-screenshot at --width 360 and --width 1280, with and
+  without --dark. Write the PNGs inside /work, view them, delete them before committing.
+- 'attempt 1: reviewer produced no usable JSON'
+- 'attempt 1 handoff from the worker:
+
+  T-0016 done: skip link, focus-visible, reduced-motion + tests. Screenshots not taken.'
+created: 2026-10-12T14:42:25+0200
+max_diff_lines: 250
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0016
+project: mein-pendel
+charter_goal: G5
+roadmap_ref: M5
+title: Skip link, visible :focus-visible styles and prefers-reduced-motion
+why: 'G5: every page needs a skip link, visible :focus-visible styles, and respect
+  for prefers-reduced-motion. base.html has no skip link and <main> has no id. The
+  only :focus-visible rule in style.css is the one for chips, and there is no reduced-motion
+  block.'
+acceptance:
+- uv run pytest -q tests/test_web_a11y.py -k skip_link
+- uv run pytest -q tests/test_design.py -k "focus_visible or reduced_motion"
+- uv run pytest -q
+allowed_paths:
+- src/pendel/templates/base.html
+- src/pendel/static/css/style.css
+- src/pendel/i18n.py
+- tests/test_web_a11y.py
+- tests/test_design.py
+protected_paths:
+- src/pendel/engine.py
+- src/pendel/scheduler.py
+- src/pendel/runner.py
+- src/pendel/tracker.py
+- src/pendel/alternatives.py
+- src/pendel/db.py
+- src/pendel/commute.py
+- src/pendel/hafas/**
+- src/pendel/notify/**
+- src/pendel/telegram_link.py
+- src/pendel/telegram_poll.py
+- src/pendel/migrations/**
+- tests/fixtures/**
+- Dockerfile
+- deploy/**
+- docs/**
+- pyproject.toml
+- uv.lock
+rank: 7
+saved_attempt: d126b9a
+merged_sha: 5ed72b7
+merged_at: 2026-10-12T16:45:35+0200

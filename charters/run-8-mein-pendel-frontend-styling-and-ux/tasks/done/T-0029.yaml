@@ -1,0 +1,46 @@
+depends_on:
+- T-0028
+new_tests_required: false
+attempts: 0
+notes:
+- '_THEME_COLOR_RE: replace `\bname="theme-color"` with `(?<![\w-])name="theme-color"`
+  (or `\sname=`) so data-name= no longer matches.'
+- 'Nav flex check: accept `flex: auto` or `flex: 1 1 auto` followed by `\s*(?:;|$)`.
+  Keep the `1 1 0` rejection.'
+- 'Hard-coded size check: also reject a px/em/rem size inside a `font:` shorthand
+  outside :root and the dark block. style.css currently has no `font:` declarations,
+  so this must pass as is. Do not edit style.css.'
+- 'Compact badge test: assert that `.card [class^="status-"]` occurs exactly once
+  in _CSS before you compare offsets, and give a clear message.'
+- Tighten only. Never loosen an existing assertion. In the commit body, name one mutated
+  input per new check that the check now catches (lesson 13).
+created: 2026-10-12T17:50:41+0200
+max_diff_lines: 100
+timeout_min: 30
+max_turns: 40
+status: done
+id: T-0029
+project: mein-pendel
+charter_goal: G5
+roadmap_ref: M5
+title: 'Harden test_design: exact name= match for theme-color, semicolon-free last
+  flex declaration, font shorthand sizes, single generic card badge rule'
+why: G5 idle work (tests). The T-0024 and T-0026 reviewers found four gaps in tests/test_design.py.
+  _THEME_COLOR_RE also matches data-name=. The nav flex check rejects a valid last
+  declaration that has no semicolon. The hard-coded font-size check misses the `font:`
+  shorthand. The order check for the compact paused badge would quietly pass if a
+  second generic `.card [class^="status-"]` rule were added later.
+acceptance:
+- uv run pytest -q tests/test_design.py
+- uv run pytest -q
+allowed_paths:
+- tests/test_design.py
+protected_paths:
+- src/pendel/**
+- tests/test_web_a11y.py
+- tests/test_web_shell.py
+- Dockerfile
+- deploy/**
+- docs/CHARTER.md
+merged_sha: e37c8ed
+merged_at: 2026-10-12T17:53:06+0200

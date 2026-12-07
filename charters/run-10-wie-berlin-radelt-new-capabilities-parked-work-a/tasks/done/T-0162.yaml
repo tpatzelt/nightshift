@@ -1,0 +1,49 @@
+depends_on:
+- T-0161
+new_tests_required: false
+attempts: 0
+notes:
+- 'Before shooting, in the built copies under site-out/ only (never in src/), replace
+  the tile URL ''https://tile.openstreetmap.org/{z}/{x}/{y}.png'' in map.js with an
+  empty data: URL, so Chromium never contacts the tile server. The map shows grey
+  tiles, which is expected and not a defect. If you cannot prevent tile requests,
+  report blocked.'
+- 'Serve each build with python -m http.server on localhost. On d28 use #station=S-EMPTY-0800&wd=0&h=8
+  and --wait-ms 1500.'
+- Append 16 rows to the table in docs/visual-qa.md. Take viewport shots (--height
+  800) of the plan panel and the tables at 360px as well. Open every PNG.
+- Do not fix anything. Report each defect as a followup naming the page, width, mode,
+  language, data state and defect.
+created: 2026-11-11T02:15:42+0100
+max_diff_lines: 150
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0162
+project: berlin-bike-data
+charter_goal: G3
+roadmap_ref: M3
+title: 'Visual QA record: map.html and map.en.html, 360px and 1280px, light and dark,
+  both data states, with no tile requests (16 rows in docs/visual-qa.md)'
+why: G3 needs the map page in all eight combinations and both data states, including
+  the plan panel, the reliability table and the download links. The charter forbids
+  live calls to the tile server, so the served copy must not request tiles.
+acceptance:
+- test -f docs/visual-qa.md
+- test "$(grep -E '^[|] map(\.en)?\.html [|] (360|1280) [|] (light|dark) [|] (d28|d7)
+  [|]' docs/visual-qa.md | cut -d'|' -f2-5 | sort -u | wc -l)" -eq 16
+allowed_paths:
+- docs/visual-qa.md
+protected_paths:
+- src/**
+- tests/**
+- pyproject.toml
+- uv.lock
+- Dockerfile
+- deploy/**
+- .github/**
+- docs/CHARTER.md
+- '**/*.pyc'
+rank: 6
+merged_sha: 2f40d13
+merged_at: 2026-11-11T05:53:57+0100

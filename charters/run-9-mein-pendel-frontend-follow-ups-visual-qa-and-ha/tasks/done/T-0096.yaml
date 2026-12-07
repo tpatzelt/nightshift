@@ -1,0 +1,45 @@
+depends_on: []
+new_tests_required: false
+attempts: 0
+notes:
+- Assert the footer nav's aria-label inside the `<footer` … `</footer>` slice, with
+  a message naming the path and lang.
+- In test_skip_link_is_first_link_and_targets_main, use _focusables_before_skip_link
+  and give every assert (the skip-link text and the id=main count) a message naming
+  the path and lang.
+- Match the full message 'no skip link in document' in test_missing_skip_link_fails_explicitly.
+- Do not reformat lines that this task does not otherwise change.
+created: 2026-11-09T14:44:23+0100
+max_diff_lines: 120
+timeout_min: 25
+max_turns: 40
+status: done
+id: T-0096
+project: mein-pendel
+charter_goal: G4
+roadmap_ref: M4
+title: 'Tighten tests/test_web_shell.py: footer label scoped to <footer>, skip-link
+  messages via the shared helper, full missing-skip-link message'
+why: 'G4: test_header_has_name_nav_and_language_switch finds the footer aria-label
+  anywhere in the page, and its footer assert has no message. test_skip_link_is_first_link_and_targets_main
+  builds its own parser instead of calling _focusables_before_skip_link, and its asserts
+  lack path and lang messages. test_missing_skip_link_fails_explicitly matches only
+  part of the message.'
+acceptance:
+- uv run pytest -q
+- uv run pytest -q tests/test_web_shell.py
+allowed_paths:
+- tests/test_web_shell.py
+protected_paths:
+- docs/CHARTER.md
+- src/**
+- tests/test_design.py
+- tests/test_web_a11y.py
+- deploy/**
+- Dockerfile
+- .github/**
+- pyproject.toml
+- uv.lock
+rank: 18
+merged_sha: 866dbe9
+merged_at: 2026-11-09T19:46:59+0100

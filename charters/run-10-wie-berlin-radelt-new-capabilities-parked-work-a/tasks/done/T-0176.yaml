@@ -1,0 +1,34 @@
+depends_on: []
+new_tests_required: false
+attempts: 0
+notes:
+- '_assert_clear: collisions = _collisions(...); assert not collisions, ''\n''.join(collisions)
+  or an equivalent message. The module docstring should say that availability_chart
+  and map_profile_chart draw only the headline, and that the bezirk and flow checks
+  compare only the headline''s two lines.'
+created: 2026-11-11T04:07:03+0100
+max_diff_lines: 80
+timeout_min: 25
+max_turns: 30
+status: done
+id: T-0176
+project: berlin-bike-data
+charter_goal: G5
+roadmap_ref: M5
+title: 'tests/test_site_label_boxes.py: explicit failure message in _assert_clear,
+  docstring on single-headline charts, drop the tautological text_box width test,
+  _fmt and the redundant assert labels'
+why: T-0163's reviewer found that the collision test lacks an explicit message, overstates
+  its coverage for single-label charts, and has a near-tautological test.
+acceptance:
+- PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_label_boxes.py
+allowed_paths:
+- tests/test_site_label_boxes.py
+protected_paths:
+- src/**
+- deploy/**
+- Dockerfile
+- .github/**
+rank: 12
+merged_sha: 41fed9f
+merged_at: 2026-11-11T04:17:43+0100

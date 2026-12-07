@@ -1,0 +1,39 @@
+depends_on: []
+new_tests_required: true
+attempts: 0
+notes:
+- 'Change only the commute_new_error strings. de: ''… mindestens ein Wochentag, gültige
+  Uhrzeiten und ein Name mit höchstens 40 Zeichen.'' en: ''… at least one weekday,
+  valid times and a name of at most 40 characters.'''
+- tests/test_web_commutes.py pins the old banner text. Update it to the new exact
+  string for each language and do not loosen it to a substring. Leave docs/visual-qa
+  as a historical record.
+created: 2026-11-10T05:40:25+0100
+max_diff_lines: 80
+timeout_min: 30
+max_turns: 40
+status: done
+id: T-0169
+project: mein-pendel
+charter_goal: G6
+roadmap_ref: M11
+title: The commute form's general error banner mentions the name limit, de and en
+why: When the name is the only invalid field, the banner on commute-new-label-error
+  lists stops, lines, weekdays and times but not the name, so the rider is pointed
+  at the wrong fields (T-0161 worker and reviewer, T-0163).
+acceptance:
+- uv run pytest -q
+- uv run pytest -q tests/test_web_labels.py -k test_label_error_banner_mentions_the_name
+allowed_paths:
+- src/pendel/i18n.py
+- tests/test_web_labels.py
+- tests/test_web_commutes.py
+protected_paths:
+- tests/test_web_a11y.py
+- tests/test_design.py
+- docs/visual-qa/**
+- deploy/**
+- Dockerfile
+rank: 1
+merged_sha: 2100e1b
+merged_at: 2026-11-10T06:09:31+0100

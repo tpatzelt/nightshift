@@ -1,0 +1,48 @@
+depends_on:
+- T-0136
+new_tests_required: true
+attempts: 0
+notes:
+- 'map.html line 140: add ''and map_reliability.rank is not none'' to the existing
+  conditional expression. Keep one element with that id (lesson 15).'
+- 'map.js appendReliability: let known also require typeof r.rank === ''number''.'
+- 'Tests: monkeypatch profiles_payload with a hand-built payload whose default station
+  has am and pm numbers and a null rank. Assert with html.parser that #plan-reliability
+  equals STRINGS[''map.plan.reliability_unknown''][lang] on both pages (lessons 5,
+  6, 12). Add a structural map.js check that appendReliability reads r.rank''s type,
+  kept minimal as the T-0130 reviewer advised.'
+created: 2026-11-10T21:59:02+0100
+max_diff_lines: 100
+timeout_min: 40
+max_turns: 50
+status: done
+id: T-0137
+project: berlin-bike-data
+charter_goal: G1
+roadmap_ref: M10
+title: 'Plan panel: #plan-reliability shows the unknown sentence when rank is null,
+  server-side and in map.js'
+why: Reviewers of T-0129 and T-0130 both noted that am and pm values with a null rank
+  would print 'Platz None' (template) or 'null' (map.js). Requiring a numeric rank
+  keeps the client and server in step and makes the M10 sentence safe.
+acceptance:
+- PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_plan.py
+allowed_paths:
+- src/berlinbikes/site/templates/map.html
+- src/berlinbikes/site/static/map.js
+- tests/test_site_plan.py
+protected_paths:
+- src/berlinbikes/collector.py
+- src/berlinbikes/analysis/**
+- src/berlinbikes/site/*.py
+- tests/synthetic.py
+- tests/__pycache__/**
+- tests/helpers/__pycache__/**
+- '**/*.pyc'
+- pyproject.toml
+- uv.lock
+- Dockerfile
+- deploy/**
+- .github/**
+merged_sha: 424dd5c
+merged_at: 2026-11-10T22:28:33+0100

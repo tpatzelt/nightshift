@@ -1,0 +1,63 @@
+depends_on: []
+new_tests_required: true
+attempts: 0
+notes:
+- T-0105 has no saved commits, so start from agent/integration.
+- 'Add a ''plan'' object to the #map-i18n JSON in templates/map.html. It holds the
+  map.plan.* strings with their {placeholders} for the page''s own language, plus
+  likely_pct and alternatives_shown taken from berlinbikes.site.plan.LIKELY_PCT and
+  ALTERNATIVES_SHOWN, not hard-coded. Extend the expected key set in tests/test_site_map.py::test_map_i18n_json_is_per_language_and_complete
+  with ''plan''. Extend it; never drop an existing key.'
+- 'In map.js, mirror plan_ride: read odds[weekday][hour] and nearby distances precomputed
+  from profiles.json. Do not recompute them with Math.round, because Python rounds
+  half to even. Update #plan-odds, the likely/alternatives/none lines and #plan-alternatives
+  on every station, weekday, hour and hash change. Hide #plan while an Ortsteil is
+  selected.'
+- 'Keep the no-JS default render exactly as T-0104 left it. Below the 14-day guard
+  there is no #plan panel, and map.js must not fail when it is absent.'
+- map.js must contain no literal user-visible strings. test_map_js_has_no_inline_bilingual_strings
+  must keep passing.
+- 'Tests: for each page, compare every plan string in #map-i18n against STRINGS[key][lang]
+  for that page''s language, and check likely_pct and alternatives_shown against the
+  site.plan constants. Use html.parser and json.loads, not substring checks.'
+- Run ns-screenshot on map.html and map.en.html at 360px and 1280px, light and dark.
+  Report what you saw, or say plainly that you could not view the images.
+created: 2026-11-10T15:54:41+0100
+max_diff_lines: 400
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0108
+project: berlin-bike-data
+charter_goal: G1
+roadmap_ref: M7
+title: 'Ride planner part 4 (re-issue of T-0105): map.js updates the plan panel on
+  station, weekday, hour and hash changes'
+why: 'M7''s exit criteria say the selection updates with JS and the URL hash. Right
+  now the server-rendered #plan panel stays fixed to the default station, Monday and
+  MAP_DEFAULT_HOUR, so it contradicts the profile chart above it as soon as the rider
+  picks something else. T-0105 blocked only because tests/test_site_map.py, which
+  pins the exact #map-i18n key set, was outside its allowed paths. That file is now
+  in scope.'
+acceptance:
+- PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_plan.py tests/test_site_map.py
+- PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_methodology.py tests/test_site_i18n.py
+allowed_paths:
+- src/berlinbikes/site/static/map.js
+- src/berlinbikes/site/templates/map.html
+- src/berlinbikes/site/builder.py
+- src/berlinbikes/site/i18n.py
+- tests/test_site_plan.py
+- tests/test_site_map.py
+protected_paths:
+- src/berlinbikes/collector.py
+- src/berlinbikes/analysis/**
+- src/berlinbikes/site/plan.py
+- tests/synthetic.py
+- deploy/**
+- Dockerfile
+- '**/__pycache__/**'
+- '**/*.pyc'
+rank: 1
+merged_sha: 51775c4
+merged_at: 2026-11-10T16:07:01+0100

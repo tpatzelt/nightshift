@@ -1,0 +1,51 @@
+depends_on: []
+new_tests_required: false
+attempts: 1
+notes:
+- T-0111's saved commits already contain the report. The only blocker was the old
+  PNG acceptance command, which counted the tracked icons src/pendel/static/icons/icon-192.png
+  and icon-512.png. The new command excludes them.
+- Check that the report rows from T-0111 cover commute-return-new (heading 'Rückfahrt
+  speichern'/'Save the return trip', hint line, pre-filled delay) and every commutes-list
+  card, at 360 and 1280, light and dark, de and en. Re-render and open a shot only
+  if a row is missing, following lessons 1 to 3.
+- Never commit screenshots. .shots/ must stay untracked.
+- "attempt 1: gate failures:\n  - tests/test_visual_pages.py is outside allowed_paths"
+- 'attempt 1 handoff from the worker:
+
+  T-0117: verified all acceptance commands pass; no changes needed beyond T-0111 commits.'
+created: 2026-11-09T19:16:20+0100
+max_diff_lines: 300
+timeout_min: 45
+max_turns: 70
+status: done
+id: T-0117
+project: mein-pendel
+charter_goal: G6
+roadmap_ref: M7
+title: 'Finish T-0111: complete the return-trip visual check report, with a PNG check
+  that ignores the tracked app icons'
+why: M7's exit criteria require the return-trip pages to be screenshotted in all eight
+  combinations. T-0111 did the by-eye report, but it was parked only because its acceptance
+  command flagged the two tracked app icons under src/pendel/static/icons/. Those
+  icons are legitimate assets, not screenshots.
+acceptance:
+- uv run pytest -q
+- test -z "$(git ls-files | grep -E '\.png$' | grep -v '^src/pendel/static/icons/')"
+- grep -q 'commute-return-new' docs/visual-qa/commutes.md
+- grep -q 'commutes-list' docs/visual-qa/commutes.md
+allowed_paths:
+- docs/visual-qa/commutes.md
+- tests/visual_pages.py
+protected_paths:
+- src/**
+- tests/test_design.py
+- tests/test_web_a11y.py
+- docs/CHARTER.md
+- Dockerfile
+- deploy/**
+continue_from: T-0111
+rank: 0
+saved_attempt: a0e6d12
+merged_sha: 2f9002c
+merged_at: 2026-11-09T19:22:14+0100

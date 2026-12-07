@@ -1,0 +1,41 @@
+depends_on: []
+new_tests_required: true
+attempts: 0
+notes:
+- 'Docstring suggestion: "Collects tabindex, role and caption of each outermost <table>
+  inside a <details>."'
+- Add test_details_table_parser_records_no_role_for_a_roleless_table. It feeds '<details><table><caption>c</caption></table></details>'
+  and asserts a single entry whose role is None.
+- Match the style of the three existing test_details_table_parser_* unit tests.
+created: 2026-10-12T13:09:26+0200
+max_diff_lines: 40
+timeout_min: 20
+max_turns: 30
+status: done
+id: T-0087
+project: berlin-bike-data
+charter_goal: G2
+roadmap_ref: M2
+title: 'Layout tests: shorten the _DetailsTableParser docstring under 100 chars and
+  add a unit case for a roleless table inside <details>'
+why: 'G2 requires that chart table fallbacks stay present. The T-0081 reviewer noted
+  two things: the _DetailsTableParser docstring line is exactly 100 characters, which
+  breaks lesson 15, and no unit test feeds a table without role, so the parser''s
+  None path is unpinned.'
+acceptance:
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_layout.py -k details_table_parser
+allowed_paths:
+- tests/test_site_layout.py
+protected_paths:
+- src/**
+- tests/conftest.py
+- tests/helpers/**
+- '**/__pycache__/**'
+- '**/*.pyc'
+- pyproject.toml
+- uv.lock
+- Dockerfile
+- deploy/**
+rank: 2
+merged_sha: a24d47a
+merged_at: 2026-10-12T13:36:17+0200

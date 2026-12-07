@@ -1,0 +1,46 @@
+depends_on: []
+new_tests_required: true
+attempts: 0
+notes:
+- 'The root cause is `.button-secondary { border-color: var(--color-border); }` in
+  style.css. Switch it to var(--color-control-border) (T-0188 introduced that token,
+  at 3:1 or more against --color-bg).'
+- 'Extend tests/test_design.py, never weakening it: assert that the .button-secondary
+  rule uses var(--color-control-border), and that --color-control-border has a contrast
+  of 3.0 or more against --color-surface in both light and dark mode. That pins the
+  thin chip-fill margin the T-0188 reviewer measured (about 3.09:1).'
+- Before and after the fix, screenshot commutes-list at 360 and 1280, light and dark,
+  de and en, with explicit .shots/ paths, and open each shot (lessons 1, 2, 10). Add
+  the defect row to defects.md, with the root cause and the test name.
+created: 2026-11-10T11:17:46+0100
+max_diff_lines: 200
+timeout_min: 45
+max_turns: 70
+status: ready
+id: T-0205
+project: mein-pendel
+charter_goal: G1
+roadmap_ref: M1
+title: 'Fix: the .button-secondary border uses --color-border (light #ccc on --color-surface,
+  dark #444), below 3:1 non-text contrast, on commutes-list and notifications-linked,
+  360px and 1280px, light and dark, de and en'
+why: The T-0188 worker and reviewer both found that borders acting as controls still
+  use --color-border, which is below WCAG AA 3:1 non-text contrast. The charter requires
+  AA contrast in both modes.
+acceptance:
+- uv run pytest -q tests/test_design.py
+- uv run pytest -q
+allowed_paths:
+- src/pendel/static/css/style.css
+- tests/test_design.py
+- docs/visual-qa/defects.md
+- docs/visual-qa/commutes.md
+protected_paths:
+- src/pendel/templates/**
+- tests/test_web_a11y.py
+- docs/CHARTER.md
+- Dockerfile
+- deploy/**
+- pyproject.toml
+- uv.lock
+rank: 6

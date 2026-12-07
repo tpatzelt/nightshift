@@ -1,0 +1,123 @@
+depends_on: []
+new_tests_required: true
+attempts: 2
+notes:
+- 'Add a `.lead-text` rule to site.css. Use only tokens: font-size var(--step-1),
+  a slightly larger line-height, and a margin from the --space-* tokens. Use no color
+  literal, because test_no_color_literal_outside_root_blocks must stay green.'
+- 'In `.sources-table th, .sources-table td`, replace `overflow-wrap: anywhere` with
+  `hyphens: auto; overflow-wrap: break-word`. Keep `overflow-wrap: anywhere; word-break:
+  break-all` only on `.sources-table .source-url`, and drop that rule''s duplicate
+  overflow-wrap only if it would otherwise repeat the cell rule.'
+- 'In tests/test_site_methodology.py test_sources_table_css_left_aligns_and_wraps,
+  remove the dead `static/` branch. Locate site.css with rglob, assert that it exists
+  first (lesson 13), and update the wrap assertions to the new rule: cells hyphenate,
+  and the URL span breaks anywhere.'
+- Add a test asserting that a `.lead-text` rule exists in site.css and uses var(--step-...)
+  for font-size. Reuse the session fixtures (lesson 11).
+- 'Do not touch templates: both pages already carry class="lead-text".'
+- 'Budget: two earlier attempts timed out before taking a turn. Do not start with
+  the full suite (lesson 4). Run only the targeted files above, then take screenshots
+  per lesson 5 (index.html and methodology.html, 360px and 1280px, light and dark).'
+- 'attempt 1: reviewer produced no usable JSON'
+- "attempt 2: reviewer said revise: The diff is small, stays within allowed_paths\
+  \ and does exactly what the task asks. It adds a token-only .lead-text rule with\
+  \ no color literal. Table cells now hyphenate and only the .source-url span keeps\
+  \ break-anywhere. The dead `static/` branch is gone, and the lookup now asserts\
+  \ that site.css exists (lesson 13). The tests would fail if the change were reverted:\
+  \ the old cell rule contained 'anywhere', and .lead-text had no rule. The CSS cascade\
+  \ looks fine: the h1 is main's first child, so `main > :first-child` does not override\
+  \ the lead's margin-block. It is blocked only because the worker skipped the charter's\
+  \ required visual check. As the reviewer I built the site and generated the screenshots\
+  \ under /tmp/shots, but the guard blocks reading files outside /work, and /work\
+  \ is read-only for me. I could not view them and did not try to get around that.\
+  \ I deleted the temporary files afterwards, and the tree is clean.\nBlocking, fix\
+  \ all of these:\n  1. Visual check missing (charter Constraints: 'Every visual task\
+  \ checks its pages at 360px and 1280px, in light and dark mode'; lesson 5). Commit\
+  \ 0eacc3a changes how src/berlinbikes/site/static/site.css renders the lead paragraph\
+  \ and the sources-table on index.html and methodology.html. The worker's own summary\
+  \ says no screenshots were taken and none were attempted. So nobody has checked\
+  \ whether the larger .lead-text, or the change in the sources-table from `overflow-wrap:\
+  \ anywhere` to `hyphens: auto; overflow-wrap: break-word`, makes the table overflow\
+  \ at 360px. A long German compound that does not hyphenate can do that. To fix:\
+  \ build an empty-data site and a synthetic-data site into site-out/ inside the work\
+  \ tree. Run ns-screenshot on index.html and methodology.html at --width 360 and\
+  \ --width 1280, each with and without --dark, writing to site-out/shots/. Open every\
+  \ PNG with Read and confirm there is no horizontal overflow and the lead reads as\
+  \ a lead. If the guard still blocks viewing them, say so explicitly in the commit\
+  \ body, as lesson 5 allows. No code change is needed unless the shots show a defect."
+created: 2026-10-12T01:53:23+0200
+max_diff_lines: 200
+timeout_min: 90
+max_turns: 50
+status: parked
+id: T-0039
+project: berlin-bike-data
+charter_goal: G3
+roadmap_ref: M3
+title: Style the shared .lead-text paragraph with type tokens, and let sources-table
+  text cells hyphenate while only the URL span breaks anywhere
+why: 'G3 asks for a real type hierarchy with a lead paragraph at the top of the article,
+  and G5 asks the methodology page to get the same typographic care. index.html and
+  methodology.html both open with <p class="lead-text">, but site.css has no rule
+  for .lead-text, so the lead looks like body copy. Also, `.sources-table th, .sources-table
+  td` sets `overflow-wrap: anywhere`, which breaks German compounds mid-word at 360px.
+  Only the URL span needs that. This re-issues T-0038 from scratch: T-0038 timed out
+  twice with zero turns, and no saved commits exist.'
+acceptance:
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_methodology.py tests/test_site_layout.py
+  tests/test_site_article.py
+- git diff --quiet
+allowed_paths:
+- src/berlinbikes/site/static/site.css
+- tests/test_site_methodology.py
+- tests/test_site_layout.py
+protected_paths:
+- src/berlinbikes/analysis/**
+- src/berlinbikes/collector.py
+- src/berlinbikes/gbfs.py
+- src/berlinbikes/weather.py
+- src/berlinbikes/storage.py
+- src/berlinbikes/cells.py
+- deploy/**
+- Dockerfile
+- pyproject.toml
+- uv.lock
+- '**/__pycache__/**'
+- '**/*.pyc'
+rank: 0
+saved_attempt: 0eacc3a
+prior_blocking:
+- 'Visual check missing (charter Constraints: ''Every visual task checks its pages
+  at 360px and 1280px, in light and dark mode''; lesson 5). Commit 0eacc3a changes
+  how src/berlinbikes/site/static/site.css renders the lead paragraph and the sources-table
+  on index.html and methodology.html. The worker''s own summary says no screenshots
+  were taken and none were attempted. So nobody has checked whether the larger .lead-text,
+  or the change in the sources-table from `overflow-wrap: anywhere` to `hyphens: auto;
+  overflow-wrap: break-word`, makes the table overflow at 360px. A long German compound
+  that does not hyphenate can do that. To fix: build an empty-data site and a synthetic-data
+  site into site-out/ inside the work tree. Run ns-screenshot on index.html and methodology.html
+  at --width 360 and --width 1280, each with and without --dark, writing to site-out/shots/.
+  Open every PNG with Read and confirm there is no horizontal overflow and the lead
+  reads as a lead. If the guard still blocks viewing them, say so explicitly in the
+  commit body, as lesson 5 allows. No code change is needed unless the shots show
+  a defect.'
+park_reason: "reviewer said revise: The diff is small, stays within allowed_paths\
+  \ and does exactly what the task asks. It adds a token-only .lead-text rule with\
+  \ no color literal. Table cells now hyphenate and only the .source-url span keeps\
+  \ break-anywhere. The dead `static/` branch is gone, and the lookup now asserts\
+  \ that site.css exists (lesson 13). The tests would fail if the change were reverted:\
+  \ the old cell rule contained 'anywhere', and .lead-text had no rule. The CSS cascade\
+  \ looks fine: the h1 is main's first child, so `main > :first-child` does not override\
+  \ the lead's margin-block. It is blocked onl\n  […clipped…]\nsources-table on index.html\
+  \ and methodology.html. The worker's own summary says no screenshots were taken\
+  \ and none were attempted. So nobody has checked whether the larger .lead-text,\
+  \ or the change in the sources-table from `overflow-wrap: anywhere` to `hyphens:\
+  \ auto; overflow-wrap: break-word`, makes the table overflow at 360px. A long German\
+  \ compound that does not hyphenate can do that. To fix: build an empty-data site\
+  \ and a synthetic-data site into site-out/ inside the work tree. Run ns-screenshot\
+  \ on index.html and methodology.html at --width 360 and --width 1280, each with\
+  \ and without --dark, writing to site-out/shots/. Open every PNG with Read and confirm\
+  \ there is no horizontal overflow and the lead reads as a lead. If the guard still\
+  \ blocks viewing them, say so explicitly in the commit body, as lesson 5 allows.\
+  \ No code change is needed unless the shots show a defect."

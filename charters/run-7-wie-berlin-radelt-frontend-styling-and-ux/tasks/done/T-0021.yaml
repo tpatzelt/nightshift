@@ -1,0 +1,59 @@
+depends_on:
+- T-0014
+new_tests_required: true
+attempts: 0
+notes:
+- Precompute the formatted weather headline values (locale decimal comma for de) in
+  charts.py or builder.py using WEATHER_HEADLINE_HOUR, and pass them to the template.
+  Do not change what is computed.
+- Point the shortage CSS check at src/berlinbikes/site/static/site.css (or the built
+  tmp_path/'site'/'site.css') and assert the file exists, so the check can no longer
+  pass vacuously.
+- Read the font-size from the svg whose class list contains 'bars' (extend tests/helpers/svg.py
+  with a helper if needed) instead of rewriting the class string.
+- Run this after T-0014 so the shared helpers in tests/helpers/svg.py are settled
+  first.
+created: 2026-10-11T07:02:34+0200
+max_diff_lines: 250
+timeout_min: 75
+max_turns: 60
+status: done
+id: T-0021
+project: berlin-bike-data
+charter_goal: G2
+roadmap_ref: M2
+title: 'G2 tidy-up: weather headline hour from charts.py, a real CSS check in the
+  shortage legibility test, and no class-rewrite hack'
+why: 'G2 says the headline value of each chart is called out in the chart, and its
+  tests may be extended but never weakened. Three findings from T-0010 and T-0020
+  are open. index.html hard-codes bucket.hours[8], so a headline-hour change would
+  silently desync the text from the chart. The ''no font-size: 10px'' assertion in
+  test_site_shortage.py reads site/static/site.css, which never exists, so the check
+  is vacuous. The same test rewrites class="chart bars" to class="chart" before root_font_size,
+  which is fragile.'
+acceptance:
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_shortage.py tests/test_site_weather.py
+- sh -c '! grep -n "hours\[8\]" src/berlinbikes/site/templates/index.html'
+- sh -c '! grep -n "replace(.class=\"chart bars\"" tests/test_site_shortage.py'
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q
+allowed_paths:
+- src/berlinbikes/site/charts.py
+- src/berlinbikes/site/builder.py
+- src/berlinbikes/site/templates/index.html
+- tests/test_site_shortage.py
+- tests/test_site_weather.py
+- tests/helpers/svg.py
+protected_paths:
+- src/berlinbikes/analysis/**
+- src/berlinbikes/collector.py
+- src/berlinbikes/gbfs.py
+- src/berlinbikes/weather.py
+- src/berlinbikes/storage.py
+- src/berlinbikes/cells.py
+- deploy/**
+- Dockerfile
+- '**/__pycache__/**'
+- '**/*.pyc'
+rank: 1
+merged_sha: 56e9ce6
+merged_at: 2026-10-11T08:57:58+0200

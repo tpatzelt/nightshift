@@ -1,0 +1,78 @@
+depends_on:
+- T-0074
+new_tests_required: true
+attempts: 0
+notes:
+- 'Follow the existing pattern in src/berlinbikes/site/charts.py (availability_chart,
+  shortage_chart): a frozen dataclass with status/full_days/message/view_box plus
+  pre-scaled points or bars. builder.py adds it to the template context, and index.html
+  renders a new DE/EN <article> with an inline <svg viewBox=... role=''img'' aria-label=...>
+  inside a <figure> with a <figcaption> that says ''based on N full days'', followed
+  by <details><table> holding the same values.'
+- Colours only through CSS custom properties that already exist in static/site.css
+  (--series-1..--series-7, --accent, etc.). If you need a new token, define it for
+  both light and dark themes. No fixed px widths, no JS, no new dependencies.
+- If the metric status is not 'ok', render the metric's message with full_days/min_full_days
+  in a <p class='not-enough-data'>, as the existing sections do, and no svg for this
+  section.
+- Reuse the HTML parsing helpers from tests/test_site_article.py (_parse, _find_all,
+  _text, _preorder, _ancestors) by importing them, as tests/test_site_shortage.py
+  does. Never write into the session-scoped synthetic_data_dir. If a test needs extra
+  files, shutil.copytree it into tmp_path first.
+- Do not edit src/berlinbikes/analysis/**. If a metric is wrong, report it as a followup
+  instead.
+- 'net_flow_by_bezirk(connect(data_dir)) rows are (day_type, local_hour, bezirk, gains_total,
+  losses_total, net_total), summed over full days. Show day_type=''weekday'' only,
+  as net bikes per day: net_total divided by the number of weekday dates in berlinbikes.analysis.coverage.full_days(con).
+  Draw one polyline per Bezirk across hours 0-23 around a visible zero baseline, labelled
+  ''gewonnen/verloren'' and ''gained/lost''.'
+- Hours missing from the rows are 0, not gaps in the line.
+- 'tests/test_site_flow.py: build from synthetic_data_dir. Assert the flow table has
+  one row per Bezirk and 24 hour cells matching values computed in the test from net_flow_by_bezirk
+  rows and the weekday full-day count. Assert that every BZ-C cell renders as zero
+  (tests.synthetic scripts BZ-C net zero). Assert that BZ-A is negative at at least
+  one morning hour (7 or 8) and positive at at least one evening hour (17 or 18),
+  mirroring the synthetic flow script. Also cover figure, figcaption and table order,
+  and the empty-data-dir message.'
+created: 2026-10-03T18:19:18+0200
+max_diff_lines: 350
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0062
+project: berlin-bike-data
+charter_goal: G4
+roadmap_ref: M4
+title: 'Article page: net flow between Bezirke by local hour (weekday mean per day),
+  plain SVG with a zero line and a table fallback'
+why: G3's net flow metric (net_flow_by_bezirk) shows how the daily rhythm moves bikes
+  around the city. G4 requires it on the article page with a table fallback.
+acceptance:
+- uv run pytest -q tests/test_site_flow.py
+- uv run pytest -q
+allowed_paths:
+- src/berlinbikes/site/**
+- tests/test_site_flow.py
+protected_paths:
+- docs/CHARTER.md
+- LICENSE
+- README.md
+- tests/fixtures/**
+- tests/synthetic.py
+- tests/conftest.py
+- pyproject.toml
+- uv.lock
+- '*.sql'
+- '*.sh'
+- '*.rb'
+- analysis/**
+- nyct2010_15b/**
+- taxi_zones/**
+- data/**
+- src/berlinbikes/analysis/**
+- src/berlinbikes/collector.py
+- src/berlinbikes/storage.py
+- src/berlinbikes/schemas.py
+rank: 1
+merged_sha: d2732e1
+merged_at: 2026-10-03T19:55:01+0200

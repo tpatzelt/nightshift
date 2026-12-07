@@ -1,0 +1,53 @@
+depends_on:
+- T-0030
+new_tests_required: false
+attempts: 0
+notes:
+- Use the source_name fixture and the make_source helper that T-0030 adds in tests/conftest.py
+  and tests/helpers. Do not redefine them.
+- Replace SOURCE_NAME = 'nextbike_bn' and any nextbike-specific values with values
+  derived from load_fixture(source_name, ...). Keep every existing assertion, including
+  the collector_down/no-collision caplog checks. Each test now runs once per source.
+- Test-only task. If a dott_berlin case exposes a real collector bug, do not edit
+  src/. Mark only that case xfail(strict=True) with the reason and report a followup.
+created: 2026-10-02T22:04:25+0200
+max_diff_lines: 300
+timeout_min: 40
+max_turns: 50
+status: parked
+id: T-0031
+project: berlin-bike-data
+charter_goal: G1
+roadmap_ref: M1
+title: 'Dott source part 3 (rework of parked T-0009): run test_restart and test_restart_gaps
+  for both sources via the shared source fixture'
+why: G1's definition of done requires the restart (no duplicates, no gap) and outage
+  tests to pass for the Dott source behind the same interface. test_restart.py and
+  test_restart_gaps.py are still hard-wired to nextbike_bn.
+acceptance:
+- uv run pytest -q tests/test_restart.py tests/test_restart_gaps.py
+- uv run pytest -q tests/test_restart.py tests/test_restart_gaps.py -k dott_berlin
+- uv run pytest -q
+allowed_paths:
+- tests/test_restart.py
+- tests/test_restart_gaps.py
+- tests/helpers/__init__.py
+protected_paths:
+- docs/CHARTER.md
+- LICENSE
+- README.md
+- tests/fixtures/**
+- tests/conftest.py
+- src/**
+- '*.sql'
+- '*.sh'
+- '*.rb'
+- analysis/**
+- nyct2010_15b/**
+- taxi_zones/**
+- data/**
+rank: 2
+park_reason: 'Superseded before any attempt: it depended on parked T-0030 and bundled
+  two restart test files. T-0030 failed twice at the turn limit on the same multi-file
+  pattern. Split into T-0036 (test_restart.py) and T-0037 (test_restart_gaps.py),
+  which depend on T-0033.'

@@ -1,0 +1,64 @@
+depends_on: []
+new_tests_required: true
+attempts: 2
+notes:
+- 'Article ids equal the heading key prefixes: availability, shortage, bezirke, flow,
+  weather, footprint -> STRINGS[''<id>.heading''].'
+- Extend the existing _ArticleLangs parser, or add a small depth-tracking collector,
+  to record the text of the <h2> in each <article>. The <h2> also holds an anchor
+  '#' link, so exclude the <a class="anchor"> text or strip a trailing '#'.
+- For the synthetic build, assert for all six articles that the h2 text equals STRINGS[key][page
+  lang] and that the other language's heading does not appear in any h2 on the page.
+  Drop the hard-coded marker/other/headings literals.
+- Do not change the empty-data branch or the fixtures.
+- Break the code once locally, for example by swapping lang in the expected lookup,
+  confirm the test fails, and say so in the commit body (lesson 13).
+- "attempt 1: gate failures:\n  - acceptance command failed (128): git diff --exit-code\
+  \ main -- src/"
+- 'attempt 1 gate output:
+
+  $ git diff --exit-code main -- src/   (exit 128)
+
+  fatal: bad revision ''main'''
+- "attempt 2: gate failures:\n  - acceptance command failed (128): git diff --exit-code\
+  \ main -- src/"
+- 'attempt 2 gate output:
+
+  $ git diff --exit-code main -- src/   (exit 128)
+
+  fatal: bad revision ''main'''
+created: 2026-10-12T13:09:26+0200
+max_diff_lines: 120
+timeout_min: 30
+max_turns: 40
+status: parked
+id: T-0084
+project: berlin-bike-data
+charter_goal: G1
+roadmap_ref: M1
+title: 'i18n article test: check each article''s <h2> against STRINGS[''<article>.heading''][lang]
+  with an HTMLParser instead of hard-coded German/English heading literals'
+why: G1 requires that no translation goes missing and that nothing falls back silently
+  to the other language. test_all_six_articles_are_single_language in tests/test_site_i18n.py
+  (lines 184-197) still hard-codes four headings in both languages ('Verfügbarkeit
+  in Berlin', 'Netto-Fluss zwischen Bezirken', ...) and matches them by substring.
+  If the catalog copy changes, the test drifts from it, and it covers only 4 of the
+  6 articles. Lesson 15 asks for parser-based comparison against i18n.STRINGS.
+acceptance:
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_i18n.py -k single_language
+- git diff --exit-code main -- src/
+allowed_paths:
+- tests/test_site_i18n.py
+protected_paths:
+- src/**
+- tests/conftest.py
+- tests/helpers/**
+- '**/__pycache__/**'
+- '**/*.pyc'
+- pyproject.toml
+- uv.lock
+- Dockerfile
+- deploy/**
+saved_attempt: c0e3749
+park_reason: "gate failures:\n  - acceptance command failed (128): git diff --exit-code\
+  \ main -- src/"

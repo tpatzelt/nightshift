@@ -1,0 +1,64 @@
+depends_on:
+- T-0130
+- T-0135
+new_tests_required: false
+attempts: 0
+notes:
+- 'Append rows in the existing table format. One line each:'
+- 'T-0131 commute_update docstring: done, T-0136.'
+- 'T-0133 scope marker test to the card: done, T-0142. T-0133 today.md 1280 light
+  wording: declined, the reviewer accepted it and each row has its own detail. T-0133
+  oversized badge: done, T-0132.'
+- 'T-0132 today-board compact marker: declined, the /today card shows skipped as inactive
+  card text, not a badge. T-0132 status-skipped modifier: declined, a refactor that
+  would need new tokens, no defect. T-0132 regex failure hint: done, T-0142. T-0132
+  badge-width box: done, T-0142.'
+- 'T-0045 unopened or unrendered shots and missing before shots: declined, superseded
+  by the T-0082 eight-combination re-check of today-board and index. T-0045 horizontal
+  44px footer width: declined, the G2 rule is a 44px minimum target height and T-0060
+  pins it. T-0045 more languages: declined, the product is de and en only. T-0045
+  .group() guard, stripped selector parts, exact `footer nav`: done, T-0143.'
+- 'T-0047 unrendered stops scenarios and 360px/English: done, covered in docs/visual-qa/setup-flow.md
+  (stops-step1, -results, -no-results, -error, step2-results). T-0047 360px layout
+  case: declined, the global 360px layout test already covers /stops. T-0047 German
+  1280 wrap from run-8 audit T-0035: declined, it was not reproducible after the T-0047
+  grid fix. T-0047 whitespace regexes, parsed-selector lookup, min-width test: done,
+  T-0143.'
+- 'T-0082 skipped-today rows wording, outdated pre-fix defect rows, 448 vs 480px,
+  measuring method: declined, the documentation-only rows are mapped to their fixes
+  by the T-0084 ledger in docs/visual-qa/defects.md.'
+- 'T-0083 reviewer cannot view shots: declined, a harness limit outside this repo.
+  T-0083 content vs border box and the per-scenario count wording: declined, documentation-only.'
+- 'T-0084 task-id convention, dedicated re-check sections for T-0048/T-0050/T-0054,
+  row source note, 480 vs 448px: declined, documentation-only. The underlying fixes
+  are pinned by tests (e.g. test_header_main_footer_same_max_width).'
+created: 2026-11-10T00:51:46+0100
+max_diff_lines: 120
+timeout_min: 20
+max_turns: 30
+status: ready
+id: T-0144
+project: mein-pendel
+charter_goal: G5
+roadmap_ref: M5
+title: Record one-line decisions for the T-0131, T-0132, T-0133, T-0045, T-0047, T-0082,
+  T-0083 and T-0084 followups
+why: 'G5: every followup raised in this run needs a done or declined decision, and
+  these have none in docs/followup-decisions.md.'
+acceptance:
+- uv run pytest -q
+- grep -q '^| T-0131' docs/followup-decisions.md
+- grep -q '^| T-0132' docs/followup-decisions.md
+- grep -q '^| T-0133' docs/followup-decisions.md
+- grep -q '^| T-0045' docs/followup-decisions.md
+- grep -q '^| T-0047' docs/followup-decisions.md
+- grep -q '^| T-0082' docs/followup-decisions.md
+- grep -q '^| T-0083' docs/followup-decisions.md
+- grep -q '^| T-0084' docs/followup-decisions.md
+allowed_paths:
+- docs/followup-decisions.md
+protected_paths:
+- docs/CHARTER.md
+- src/**
+- tests/**
+rank: 30

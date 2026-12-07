@@ -1,0 +1,39 @@
+depends_on: []
+new_tests_required: true
+attempts: 0
+notes:
+- In commute_delete_confirm (app.py, around line 1113), format commute_delete_confirm_text
+  with `commute.label or _commute_title(commute, t)`, the same title rule _commute_list_item
+  uses. No new i18n string is needed.
+- Parametrize the test over de and en. Assert that the name appears in that language's
+  sentence exactly, and that an unnamed commute still shows 'origin → destination'.
+  Lesson 7 applies.
+created: 2026-11-10T05:40:25+0100
+max_diff_lines: 120
+timeout_min: 30
+max_turns: 50
+status: done
+id: T-0168
+project: mein-pendel
+charter_goal: G6
+roadmap_ref: M11
+title: Delete-confirm page /commutes/<id>/delete names a named commute by its name,
+  de and en
+why: M11 lets riders tell a commute and its return trip apart by name. The delete-confirm
+  text still uses only the route, so a rider deleting 'Arbeit' or 'Nach Hause' cannot
+  see which of the two they are about to delete (followups from T-0159).
+acceptance:
+- uv run pytest -q
+- uv run pytest -q tests/test_web_labels.py -k test_delete_confirm_uses_the_commute_name
+allowed_paths:
+- src/pendel/app.py
+- tests/test_web_labels.py
+protected_paths:
+- tests/test_web_a11y.py
+- tests/test_design.py
+- src/pendel/migrations/**
+- deploy/**
+- Dockerfile
+rank: 0
+merged_sha: 8daafe2
+merged_at: 2026-11-10T06:06:38+0100

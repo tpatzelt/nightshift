@@ -1,0 +1,156 @@
+depends_on:
+- T-0038
+new_tests_required: true
+attempts: 1
+notes:
+- This is a fresh rework of parked T-0039. No branch survives, so start from the current
+  code. Write tables with pyarrow against berlinbikes.schemas.SCHEMAS, and write only
+  through berlinbikes.storage.Storage.write. Storage.write is O(1) since T-0038.
+- 'Signature: build_dataset(data_dir, *, seed=0, start_date, days, n_stations=30,
+  n_bikes=None, snapshots_per_day=96, source=''nextbike_bn'', gap=True). The output
+  must be deterministic for a given seed. n_stations >= 6 is an acceptable restriction.
+  Write station_information and vehicle_types once per local day. Write station_status,
+  free_bike_cells and gaps per snapshot.'
+- 'Snapshots: for each Europe/Berlin local date, start at local midnight and step
+  by 24h/snapshots_per_day of real elapsed time until the next local midnight. Store
+  them as UTC. At 96/day: 92 snapshots on 2026-03-29, 96 on a normal day, 100 on 2026-10-25.
+  At 720/day the step is 2 minutes.'
+- 'Areas: write {data_dir}/areas/station_areas.parquet with string columns source,
+  station_id, bezirk, ortsteil, one row per station (ADR-0003). Use Bezirke BZ-A,
+  BZ-B and BZ-C, each with at least two Ortsteile (OT-A1, OT-A2, ...).'
+- All scripted rules below use the local wall-clock time t and the local weekday,
+  and apply only Mon-Fri. Express each rule as a module-level constant, not as a hand-tuned
+  number.
+- 'Empty station: EMPTY_STATION_ID=''S-EMPTY-0800'' in BZ-C, with EMPTY_STATION_BIKES
+  pedal bikes at baseline. EMPTY_WINDOW_LOCAL=(time(7,45), time(8,30)) is half-open.
+  For t in the window the station has 0 bikes, and its bikes sit at EMPTY_BUDDY_ID
+  (also in BZ-C). At 96/day that makes 07:45, 08:00 and 08:15 zero. No other station
+  ever reports 0 bikes.'
+- 'Flow (CUMULATIVE, this is what T-0039 got wrong): FLOW_STATION_A in BZ-A and FLOW_STATION_B
+  in BZ-B, with FLOW_PER_HOUR=F pedal bikes. Each step happens at the h:30 local snapshot.
+  offset_A(t) = -F*([t>=07:30]+[t>=08:30]) + F*([t>=17:30]+[t>=18:30]), and offset_B
+  = -offset_A. So BZ-A is 0 before 07:30, -F during 07:30-08:15, -2F during 08:30-17:15,
+  -F during 17:30-18:15, and 0 from 18:30. Baselines must keep FLOW_STATION_A >= 1
+  at all times. Deltas are attributed to the hour of the later snapshot (T-0015''s
+  convention), so net flow per weekday is BZ-A -F in hours 7 and 8 and +F in hours
+  17 and 18, and BZ-B is the mirror. Expose this as EXPECTED_WEEKDAY_NET_BY_HOUR:
+  dict[(bezirk, hour)] -> net bikes. Hours not listed are 0. BZ-C is 0 in every hour,
+  because the empty-station move happens inside BZ-C.'
+- Every other station has a constant count. The n_bikes remainder goes to the first
+  k background stations. Capacity per station = its maximum scripted count + 5, and
+  num_docks_available = capacity - bikes. is_installed, is_renting and is_returning
+  are all true.
+- 'Vehicle types: VEHICLE_TYPE_EBIKE (propulsion_type ''electric_assist'') and VEHICLE_TYPE_PEDAL
+  (''human''), both form_factor ''bicycle''. Each station keeps a constant e-bike
+  count. Only pedal bikes move, so citywide station e-bike and pedal totals stay constant
+  in every snapshot. num_bikes_available equals the sum of vehicle_types_available.'
+- 'Free-floating: when n_bikes is given, n_free = n_bikes // 20 bikes (275 at 5,500)
+  go to free_bike_cells rows with at_station false. Spread them over min(n_free, 150)
+  distinct valid H3 cells at berlinbikes.cells.H3_RESOLUTION, derived from Berlin-area
+  lat/lon via h3.latlng_to_cell. Per-cell, per-type counts are constant. Stations
+  plus free-floating must equal n_bikes exactly in every snapshot. Without n_bikes,
+  use the defaults and expose expected_totals(n_stations, n_bikes) -> dict(stations_ebike,
+  stations_pedal, free_floating).'
+- 'Gap: when gap=True and days > GAP_DAY_OFFSET (e.g. 2), write exactly one gaps row:
+  reason ''fetch_error'', feed ''station_status'', from GAP_LOCAL_START=time(2,0)
+  for GAP_DURATION=timedelta(minutes=90) on gap_date(start_date). gap_date(start_date)
+  returns the local date. Drop the station_status snapshots in [gap_start, gap_end).
+  When gap=False, write no gaps rows. T-0012 needs gap=False so that a 14-day build
+  has 14 full days.'
+- 'tests/conftest.py: add a session-scoped synthetic_data_dir fixture built with tmp_path_factory:
+  start_date=date(2026,10,12), days=28, defaults otherwise. That span covers 2026-10-25.
+  Leave block_network and source_name unchanged.'
+- 'tests/test_synthetic.py should cover structure only, on small builds (2-3 days,
+  6 stations) in tmp_path: determinism (same seed gives equal tables), the 92/96/100
+  counts, station_areas shape, exactly one gaps row with the snapshots inside it dropped
+  (and none when gap=False), and conservation with n_bikes=200. One test uses synthetic_data_dir
+  to assert 100 station_status snapshots on 2026-10-25 and 28 local days. T-0042 adds
+  the literal known-answer tests, so keep them out of this task.'
+- Do not write the 50 MB budget test (T-0040). build_dataset(days=1, n_stations=1050,
+  n_bikes=5500, snapshots_per_day=720) must still finish in reasonable time (the prior
+  attempt took about 14 s). Keep the module docstring short to stay within the diff
+  budget.
+- Iterate with `uv run pytest -q tests/test_synthetic.py` and run the full suite once
+  at the end. If the session fixture takes over about 90 s, report it in a followup.
+  Do not shrink the 28-day span.
+- 'attempt 1: reviewer said revise: The builder mostly matches the spec. I checked
+  the cumulative flow offsets, EXPECTED_WEEKDAY_NET_BY_HOUR under the later-snapshot
+  hour rule, the half-open empty window, capacity = max scripted bikes + 5, DST snapshot
+  generation, seeding, and that num_bikes_available equals the sum of vehicle_types_available.
+  Three things need fixing before approval.
+
+
+  (1) Spec deviation in tests/synthetic.py build_dataset: inside the gap window the
+  loop `continue`s past both _write_station_status and _write_free_bike_cells. The
+  spec says to drop only the station_status snapshots, and the one gaps row is feed=''station_status''.
+  Dropping free_bike_cells as well creates a free_bike_status outage with no gap row,
+  which is exactly what G1 forbids and would skew later free-floating and footprint
+  metrics for any build with n_bikes. Keep writing free_bike_cells for ts inside the
+  gap; skip only station_status.
+
+
+  (2) Tautological assertion in test_gap_row_written_and_snapshots_dropped: `assert
+  gap_end - gap_start > timedelta(0)` does not check what its comment claims. Replace
+  it with real checks: the station_status snapshot count on gap_date(start) is 96
+  - 6 = 90 (or derive it from GAP_DURATION and the step), gap_start in Europe/Berlin
+  local time equals GAP_LOCAL_START, and gap_end - gap_start == GAP_DURATION. As written,
+  the test would still pass if the gap window held no snapshots at all.
+
+
+  (3) Tautological loop in test_station_areas_shape: `for bezirk, ortsteile in ORTSTEILE.items():
+  assert len(set(ortsteile)) >= 2` checks a module constant, not the written file.
+  Assert on the parquet data instead: all three Bezirke appear; each Bezirk has at
+  least 2 distinct ortsteil values in the data (n_stations=8 should give this, so
+  check it); all four columns are string type; source equals ''nextbike_bn''.
+
+
+  Optional: the determinism test could also compare station_areas and free_bike_cells
+  (with n_bikes set).
+
+
+  The diff is at 498 of 500 lines, so make these changes by replacing the weak assertions
+  rather than adding new ones. The rest of the work is in scope: tests/ only, no new
+  dependencies, offline, no secrets.'
+created: 2026-10-03T04:31:29+0200
+max_diff_lines: 500
+timeout_min: 60
+max_turns: 80
+status: done
+id: T-0041
+project: berlin-bike-data
+charter_goal: G3
+roadmap_ref: M3
+title: 'Synthetic dataset builder core (rework of parked T-0039, part 1): seeded build_dataset,
+  DST-aligned snapshots, cumulative flow script, optional gap row, station_areas,
+  session fixture'
+why: The G3 analysis tests must run on a synthetic multi-week Parquet dataset from
+  a seeded fixture builder with known answers. T-0039 was parked twice. Its attempts
+  nearly passed, but the spec left the flow-step convention open, and too many tests
+  were bundled into one task. This task builds the module with every scripted rule
+  fully specified, plus structural tests. Literal known-answer tests come in T-0042.
+acceptance:
+- uv run pytest -q tests/test_synthetic.py
+- uv run python -c "import tests.synthetic as s; assert s.EMPTY_STATION_ID == 'S-EMPTY-0800';
+  assert s.FLOW_PER_HOUR > 0; assert callable(s.gap_date)"
+- uv run pytest -q
+allowed_paths:
+- tests/synthetic.py
+- tests/test_synthetic.py
+- tests/conftest.py
+protected_paths:
+- docs/CHARTER.md
+- LICENSE
+- README.md
+- src/**
+- tests/fixtures/**
+- tests/helpers/**
+- '*.sql'
+- '*.sh'
+- '*.rb'
+- analysis/**
+- nyct2010_15b/**
+- taxi_zones/**
+- data/**
+rank: 0
+merged_sha: b3712ec
+merged_at: 2026-10-03T05:09:54+0200

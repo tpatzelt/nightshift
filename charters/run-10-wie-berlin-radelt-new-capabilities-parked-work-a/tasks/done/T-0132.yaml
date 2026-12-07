@@ -1,0 +1,54 @@
+depends_on:
+- T-0127
+new_tests_required: true
+attempts: 0
+notes:
+- Add methodology.p.reliability in DE and EN and render it after methodology.p.ebike.
+  State that it uses full days only, Monday to Friday, installed snapshots, Europe/Berlin
+  local time, the half-open windows 07:00–09:00 and 16:00–19:00, the share of snapshots
+  with 0 bikes, and the ranking by the pooled share of both windows. If you use placeholders
+  for the window bounds, take them from analysis.reliability.COMMUTE_WINDOWS.
+- Model the test on test_defines_ebike_chance. Compare the rendered paragraph against
+  STRINGS['methodology.p.reliability'][lang] for each page's own language (lessons
+  5 and 6), with a message naming page and language (lesson 7).
+- 'Visual check (lesson 8): screenshot methodology.html and methodology.en.html at
+  360px and 1280px, light and dark, into site-out/shots/. Report which PNGs you opened.'
+created: 2026-11-10T20:17:04+0100
+max_diff_lines: 120
+timeout_min: 30
+max_turns: 45
+status: done
+id: T-0132
+project: berlin-bike-data
+charter_goal: G1
+roadmap_ref: M10
+title: 'Commute reliability part 6: the methodology page defines the commute reliability
+  score in DE and EN'
+why: M10's exit criteria require the methodology page to define the score. It covers
+  weekday full days, installed snapshots, the local windows [07,09) and [16,19), the
+  share with 0 bikes, and the ranking by the pooled share. The existing morning-shortage
+  metric keeps its own definition.
+acceptance:
+- PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_methodology.py
+allowed_paths:
+- src/berlinbikes/site/templates/methodology.html
+- src/berlinbikes/site/i18n.py
+- tests/test_site_methodology.py
+protected_paths:
+- src/berlinbikes/collector.py
+- src/berlinbikes/analysis/**
+- src/berlinbikes/site/static/**
+- src/berlinbikes/site/plan.py
+- src/berlinbikes/site/profiles.py
+- tests/synthetic.py
+- tests/__pycache__/**
+- tests/helpers/__pycache__/**
+- '**/*.pyc'
+- pyproject.toml
+- uv.lock
+- Dockerfile
+- deploy/**
+- .github/**
+rank: 5
+merged_sha: 9b3c559
+merged_at: 2026-11-10T21:18:23+0100

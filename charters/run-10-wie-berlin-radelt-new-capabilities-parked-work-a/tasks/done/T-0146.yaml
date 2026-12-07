@@ -1,0 +1,50 @@
+depends_on:
+- T-0138
+new_tests_required: true
+attempts: 0
+notes:
+- 'Scope min-width: 12ch to #pick-station and #pick-ortsteil. Keep max-width: 100%
+  and font: inherit on all .map-controls select and input elements.'
+- Update the T-0134 test to look for the scoped selector. Use re.search(r"max-width\s*:\s*100%",
+  body) instead of a substring search (T-0134 reviewer), and the fixture the module's
+  other CSS-rule tests use.
+- 'Visual check (lesson 8): map pages at 1280px and 360px, light and dark, DE and
+  EN, on d7 and d28. Report that the d7 selects still do not collapse, and which PNGs
+  you opened.'
+created: 2026-11-10T21:59:02+0100
+max_diff_lines: 80
+timeout_min: 40
+max_turns: 50
+status: done
+id: T-0146
+project: berlin-bike-data
+charter_goal: G3
+roadmap_ref: M3
+title: 'map.html and map.en.html, 1280px, light and dark: the 12ch min-width on every
+  map control pushes the ''Uhrzeit'' select onto its own row'
+why: The T-0134 worker and reviewer saw that the min-width meant for the empty Station
+  and Ortsteil selects also widens the Wochentag and Uhrzeit selects and inputs, which
+  leaves a ragged control row at 1280px.
+acceptance:
+- PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_layout.py
+allowed_paths:
+- src/berlinbikes/site/static/site.css
+- tests/test_site_layout.py
+protected_paths:
+- src/berlinbikes/collector.py
+- src/berlinbikes/analysis/**
+- src/berlinbikes/site/*.py
+- src/berlinbikes/site/templates/**
+- src/berlinbikes/site/static/map.js
+- tests/synthetic.py
+- tests/__pycache__/**
+- tests/helpers/__pycache__/**
+- '**/*.pyc'
+- pyproject.toml
+- uv.lock
+- Dockerfile
+- deploy/**
+- .github/**
+rank: 4
+merged_sha: 937a57b
+merged_at: 2026-11-11T00:09:04+0100

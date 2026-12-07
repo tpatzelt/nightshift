@@ -1,0 +1,54 @@
+depends_on: []
+new_tests_required: false
+attempts: 0
+notes:
+- This is an audit. Do not fix anything (lesson 7). File each new defect as a followup
+  that names the page, viewport, mode, language and defect.
+- 'Render and open today-board (the harness scenario with all five statuses) and index,
+  each at 360/1280 × light/dark × de/en: 16 shots. Open every one you render (lesson
+  3).'
+- 'For today-board, check: ''+N Min.'' / ''+N min'' on one line; the ''Gleis N statt
+  M'' / ''Platform N instead of M'' box on one line and inside 360px; the inactive
+  badge aligned and styled, and distinguishable from paused by icon and label in dark
+  mode; the wrapped h1 line-height; the refresh button font.'
+- For index, check the button font and the row layout in en and de.
+- Judge font weight from the CSS, not from the screenshots (lesson 10).
+- Append a 'Re-check after fixes (T-0075)' section to docs/visual-qa/today.md (today-board)
+  and docs/visual-qa/static-pages.md (index). If index is recorded in a different
+  docs/visual-qa file, say so in the report and write the section to static-pages.md
+  anyway.
+created: 2026-11-09T13:14:14+0100
+max_diff_lines: 200
+timeout_min: 45
+max_turns: 70
+status: done
+id: T-0075
+project: mein-pendel
+charter_goal: G1
+roadmap_ref: M1
+title: 'Visual re-check: today-board and index in all eight combinations after the
+  T-0048 to T-0051 fixes'
+why: G1 requires every defect to have a merged fix that has been looked at. The fixes
+  in T-0048 (button font), T-0049 (inactive badge), T-0050 (delay and platform wrapping)
+  and T-0051 (h1 line-height) were merged with only part of their matrix opened. The
+  unopened parts were the de 360px 'Gleis N statt M' box, the dark 1280px today-board,
+  the today page buttons, and the en index page.
+acceptance:
+- uv run pytest -q
+- grep -q 'T-0075' docs/visual-qa/today.md
+- grep -q 'T-0075' docs/visual-qa/static-pages.md
+allowed_paths:
+- docs/visual-qa/today.md
+- docs/visual-qa/static-pages.md
+protected_paths:
+- src/**
+- tests/**
+- docs/CHARTER.md
+- deploy/**
+- Dockerfile
+- .github/**
+- pyproject.toml
+- uv.lock
+rank: 3
+merged_sha: b43735c
+merged_at: 2026-11-09T13:35:27+0100

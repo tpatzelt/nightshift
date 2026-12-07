@@ -1,0 +1,68 @@
+depends_on:
+- T-0044
+- T-0012
+new_tests_required: true
+attempts: 0
+notes:
+- In analysis/db.py connect(), add a 'weather' view over {data_dir}/weather/date=*/*.parquet
+  (hive_partitioning=true). When no file exists, fall back to an empty view with WEATHER_SCHEMA
+  plus a date column, exactly like the existing datasets. Change nothing else in db.py.
+- 'analysis/weather_join.py: create_snapshot_weather_view(con) creates a view snapshot_weather
+  that LEFT JOINs station_status to weather ON date_trunc(''hour'', snapshot_ts) =
+  hour_ts. The join is on UTC hours, never on local time. The view exposes local_ts
+  (snapshot_ts AT TIME ZONE ''Europe/Berlin''), precipitation_mm, temperature_c, condition
+  and a weather_missing boolean.'
+- 'Test data: build station_status with tests.synthetic.build_dataset (do not edit
+  it) for a few days around 2026-03-29 and 2026-10-25 with gap=False. Write weather
+  Parquet files directly with pyarrow at the T-0044 layout, using WEATHER_SCHEMA.
+  Give every UTC hour a distinct temperature (for example, the hour index since a
+  reference time).'
+- 'Assertions: (a) every snapshot row joins exactly one weather row (the row count
+  is unchanged and weather_missing is false), (b) on 2026-10-25 the two local 02:xx
+  hours get two different temperatures that equal their own UTC hours, (c) on 2026-03-29
+  no snapshot has a local 02:xx time and no snapshot is unmatched, (d) a deleted weather
+  file makes exactly that UTC day''s snapshots weather_missing=true, with no row dropped.'
+- Do not edit tests/synthetic.py or tests/conftest.py.
+created: 2026-10-03T07:44:43+0200
+max_diff_lines: 350
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0045
+project: berlin-bike-data
+charter_goal: G2
+roadmap_ref: M2
+title: Weather view in analysis.db and a DST-safe snapshot-to-weather-hour join, tested
+  on both DST days
+why: 'G2''s definition of done: ''Weather joins are correct across a DST boundary
+  (tested).'' G3''s rain-vs-dry and cold-vs-warm metric needs a joined view of availability
+  snapshots and hourly weather. Joining on local wall-clock hours would double-match
+  or drop an hour on the 25-hour and 23-hour days.'
+acceptance:
+- uv run pytest -q tests/test_weather_join.py
+- uv run pytest -q
+allowed_paths:
+- src/berlinbikes/analysis/db.py
+- src/berlinbikes/analysis/weather_join.py
+- tests/test_weather_join.py
+protected_paths:
+- docs/CHARTER.md
+- LICENSE
+- README.md
+- tests/fixtures/**
+- tests/synthetic.py
+- tests/conftest.py
+- '*.sql'
+- '*.sh'
+- '*.rb'
+- analysis/**
+- nyct2010_15b/**
+- taxi_zones/**
+- data/**
+- src/berlinbikes/collector.py
+- src/berlinbikes/storage.py
+- src/berlinbikes/gbfs.py
+- src/berlinbikes/weather.py
+rank: 6
+merged_sha: 3dc9bbd
+merged_at: 2026-10-03T08:15:44+0200

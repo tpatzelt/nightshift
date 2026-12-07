@@ -1,0 +1,53 @@
+depends_on: []
+new_tests_required: true
+attempts: 0
+notes:
+- 'test_db.py: add failure messages to test_label_round_trips_through_add_get_list_and_update
+  and to the `commute.label == ''''` assert in test_migration_0007_keeps_old_rows_unnamed.'
+- 'test_scheduler.py, test_scheduler_row_carries_the_commute_label: move the _commute_from_row
+  import to module level and split the long Scheduler(...) line.'
+- 'test_web_labels.py: parametrize test_named_card_aria_labels_use_name over the edit,
+  delete, skip, resume and pause aria keys, and add test_label_with_html_characters_is_escaped_on_rerender
+  for ''<b>&"''. Rename test_new_form_has_label_field_first_with_hint, or tighten
+  it so the name matches what it asserts.'
+- 'test_tracker.py: rename _named_commute_texts to a neutral name such as _disruption_and_resolved_texts,
+  and assert ''→'' is absent from the named commute''s messages. In src/pendel/tracker.py,
+  change only the format_disruption_message docstring so it says commute_name can
+  be the user''s label.'
+- 'test_visual_pages.py, test_label_scenarios_name_exactly_one_card: end the last
+  card''s chunk at its owning </ul> (lesson 13).'
+created: 2026-11-10T05:40:25+0100
+max_diff_lines: 250
+timeout_min: 45
+max_turns: 60
+status: ready
+id: T-0171
+project: mein-pendel
+charter_goal: G4
+roadmap_ref: M4
+title: 'Tighten the commute-name tests: failure messages in test_db, module-level
+  import and a split line in test_scheduler, all aria keys in test_named_card_aria_labels_use_name,
+  no ''→'' in named messages, a neutral helper name and an HTML-escape test'
+why: Reviewers on T-0157, T-0158, T-0159, T-0160 and T-0161 found that the label tests
+  check less than their names claim, or lack failure messages. G4 says tests are only
+  ever made stricter.
+acceptance:
+- uv run pytest -q
+- uv run pytest -q tests/test_web_labels.py -k test_label_with_html_characters_is_escaped_on_rerender
+- uv run pytest -q tests/test_tracker.py tests/test_db.py tests/test_scheduler.py
+  tests/test_visual_pages.py
+allowed_paths:
+- tests/test_db.py
+- tests/test_scheduler.py
+- tests/test_web_labels.py
+- tests/test_tracker.py
+- tests/test_visual_pages.py
+- src/pendel/tracker.py
+protected_paths:
+- tests/test_web_a11y.py
+- tests/test_design.py
+- src/pendel/app.py
+- src/pendel/templates/**
+- deploy/**
+- Dockerfile
+rank: 21

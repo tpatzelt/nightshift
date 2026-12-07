@@ -1,0 +1,61 @@
+depends_on:
+- T-0129
+new_tests_required: true
+attempts: 0
+notes:
+- 'Inside the {% if map_chart %} branch of map.html, after the #plan section, add
+  <details open class="map-table" id="reliability-ortsteile"> with a summary, and
+  a table that has tabindex="0", role="table", a caption, scoped th headers (Ortsteil,
+  morning %, evening %) and one row per entry of map_payload.reliability_ortsteile.
+  Show a null value as ''–''. Below the 14-day guard the table must not render, because
+  the existing not-enough-data state shows instead.'
+- Add i18n keys map.reliability.summary, map.reliability.caption, map.reliability.ortsteil,
+  map.reliability.am and map.reliability.pm in DE and EN (lesson 4).
+- 'Tests (html.parser, lesson 5): on the synthetic site the table has at most 10 body
+  rows and the first row equals reliability_ortsteile[0] from data/profiles.json.
+  The caption equals STRINGS[''map.reliability.caption''][lang] for each page''s own
+  language (lesson 6). On the empty site the table is absent. A hand-built payload
+  covers the ''–'' null cell (lesson 12). Messages name page and language (lesson
+  7).'
+- test_site_layout's details-table tests must keep passing, so the new table must
+  be a focusable, named scroll region.
+created: 2026-11-10T20:17:04+0100
+max_diff_lines: 180
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0131
+project: berlin-bike-data
+charter_goal: G1
+roadmap_ref: M10
+title: 'Commute reliability part 5: server-rendered table of the 10 least reliable
+  Ortsteile on map.html and map.en.html'
+why: Need 4 asks which stations or Ortsteile fail riders most, so that riders and
+  the city can see them. M10's exit criteria require a server-rendered table of the
+  10 least reliable Ortsteile with both commute percentages. T-0128 ships them as
+  reliability_ortsteile.
+acceptance:
+- PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_map.py
+- PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_layout.py
+allowed_paths:
+- src/berlinbikes/site/templates/map.html
+- src/berlinbikes/site/i18n.py
+- tests/test_site_map.py
+protected_paths:
+- src/berlinbikes/collector.py
+- src/berlinbikes/analysis/**
+- src/berlinbikes/site/static/**
+- src/berlinbikes/site/plan.py
+- src/berlinbikes/site/profiles.py
+- tests/synthetic.py
+- tests/__pycache__/**
+- tests/helpers/__pycache__/**
+- '**/*.pyc'
+- pyproject.toml
+- uv.lock
+- Dockerfile
+- deploy/**
+- .github/**
+rank: 4
+merged_sha: 1f93c74
+merged_at: 2026-11-10T21:16:46+0100

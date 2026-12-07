@@ -1,0 +1,51 @@
+depends_on:
+- T-0113
+new_tests_required: true
+attempts: 0
+notes:
+- In today(), treat a commute whose skipped_on equals today's Berlin date like an
+  out-of-window one. Leave it out of windows_by_stop, and append _status_item(...,
+  'inactive', t('today_skipped')) with de 'Heute ausgesetzt' / en 'Skipped today'.
+  Reuse the existing 'inactive' status, so no new CSS, contrast token or sort rank
+  is needed and the five-status sort test stays valid. This is a deliberate assumption.
+- 'Tests in tests/test_web_skip_today.py, parametrized over lang, each assert with
+  a message: a skipped commute''s card has status inactive and that lang''s skipped
+  text; a user whose only active commute is skipped makes zero HAFAS departures calls
+  (record calls on the fake client); a skipped and an unskipped commute from the same
+  origin produce exactly one fetch and one ok/disrupted card; a skip dated yesterday
+  renders normally.'
+created: 2026-11-09T19:04:07+0100
+max_diff_lines: 250
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0114
+project: mein-pendel
+charter_goal: G6
+roadmap_ref: M8
+title: /today shows a commute skipped today as not active today with 'Heute ausgesetzt'
+  / 'Skipped today' and makes no HAFAS call for it
+why: 'G6 feature M8, step 3. The today board must agree with the skip: no fetch for
+  that commute, and a card that says in words why it is quiet today.'
+acceptance:
+- uv run pytest -q tests/test_web_skip_today.py tests/test_web_today.py
+- uv run pytest -q
+allowed_paths:
+- src/pendel/app.py
+- src/pendel/i18n.py
+- tests/test_web_skip_today.py
+protected_paths:
+- src/pendel/migrations/**
+- src/pendel/db.py
+- src/pendel/scheduler.py
+- src/pendel/static/**
+- tests/fixtures/**
+- tests/test_web_a11y.py
+- tests/test_design.py
+- tests/test_web_today.py
+- Dockerfile
+- deploy/**
+- docs/CHARTER.md
+rank: 2
+merged_sha: ee4ca04
+merged_at: 2026-11-09T23:55:00+0100

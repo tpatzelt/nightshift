@@ -1,0 +1,56 @@
+depends_on:
+- T-0011
+- T-0002
+- T-0017
+new_tests_required: true
+attempts: 0
+notes:
+- Add the h3 (v4) dependency. The charter allows it for G1. Justify it in the commit
+  message. If h3 cannot be installed for the project's Python, stop and report blocked;
+  do not substitute a different grid.
+- aggregate_free_bikes(payload, snapshot_ts, fetched_at, source) -> pyarrow.Table
+  matching schemas.free_bike_cells. It groups by (H3 res-8 cell, vehicle_type_id,
+  at_station), where at_station = station_id present. It counts num_bikes, num_disabled
+  (is_disabled) and num_reserved (is_reserved).
+- Use the input bike_id only to drop duplicates within a single payload, if at all.
+  It must not appear in the returned table, in exceptions or in log records.
+- Tests use the recorded fixture. The sum of num_bikes must equal the number of bikes
+  in the fixture, and the result columns must equal the schema exactly. A sentinel
+  bike_id must not appear in the table's string columns or in captured logs (use caplog).
+created: 2026-10-01T21:22:57+0200
+max_diff_lines: 350
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0005
+project: berlin-bike-data
+charter_goal: G1
+roadmap_ref: M1
+title: Aggregate free_bike_status to H3 res-8 cell counts in memory; bike_id never
+  leaves the function
+why: G1 requires free_bike_status to be aggregated on the fly into counts per grid
+  cell. The ADR in this batch picks H3 resolution 8. The non-goals forbid bike_id
+  from ever reaching disk or logs or serving as a join key.
+acceptance:
+- uv run pytest -q tests/test_cells.py
+- uv run pytest -q
+allowed_paths:
+- src/berlinbikes/cells.py
+- tests/test_cells.py
+- pyproject.toml
+- uv.lock
+protected_paths:
+- docs/CHARTER.md
+- LICENSE
+- README.md
+- tests/fixtures/**
+- '*.sql'
+- '*.sh'
+- '*.rb'
+- analysis/**
+- nyct2010_15b/**
+- taxi_zones/**
+- data/**
+rank: 2
+merged_sha: 94485ec
+merged_at: 2026-10-02T12:05:28+0200

@@ -1,0 +1,98 @@
+depends_on: []
+new_tests_required: true
+attempts: 1
+notes:
+- Declare a heading line-height token in :root, for example --line-height-heading,
+  and use it on h1. Do not edit impressum.html or datenschutz.html.
+- Add test_heading_line_height_uses_token to tests/test_design.py.
+- Screenshot today-empty, today-board and impressum into .shots/ at 360 and 1280px,
+  light and dark, de and en. Report the result.
+- "attempt 1: reviewer said revise: The CSS change is correct and minimal. It adds\
+  \ a shared :root token and one top-level h1 rule, a base fix as lesson 8 asks. style.css\
+  \ has no other h1 rule that would override it. It stays within allowed_paths and\
+  \ the diff is 18 lines. The new test would fail if the change were reverted. Two\
+  \ things block the merge. First, the visual check the charter requires for every\
+  \ visual task was mostly skipped: 2 of about 24 required views, and no before-state.\
+  \ Second, the test misses the lesson-5 None guard. Assumption: the planner may accept\
+  \ 1.2 as the heading ratio, and the worker measured about 39px between lines, which\
+  \ is consistent with 1.2 × 32px.\nBlocking, fix all of these:\n  1. Visual verification\
+  \ is incomplete, which breaks the charter constraint 'Every visual task checks its\
+  \ pages at 360px and 1280px, in light and dark mode, and says in its report what\
+  \ it saw', the task notes and lesson 9. The notes asked for today-empty, today-board\
+  \ and impressum at 360px and 1280px, in light and dark, in de and en. The worker\
+  \ opened 2 screenshots: impressum at 360px, de, light, and today at 360px, de, dark.\
+  \ They did not look at the defect before the fix either, so the cited case 'impressum\
+  \ 1280px en' was never checked. Render and open the missing combinations into .shots/\
+  \ as lesson 1 describes. At minimum that is today-empty, today-board and impressum\
+  \ at 360 and 1280, light and dark, de and en. Also take at least one before-fix\
+  \ screenshot, for example impressum at 360px, de, rendered with the h1 rule temporarily\
+  \ reverted, to confirm the ~48px spacing. Report one line per opened file and the\
+  \ opened vs rendered count (lesson 3).\n  2. tests/test_design.py, test_heading_line_height_uses_token:\
+  \ the inner `re.search(r\"--line-height:\\s*([\\d.]+)\\s*;\", _root_block()).group(1)`\
+  \ calls .group() without an `is not None` guard, which breaks lesson 5. If `--line-height`\
+  \ is ever renamed or changed to a non-numeric value, the test crashes with AttributeError\
+  \ on None and gives no helpful message. Bind it to a variable and assert `body_match\
+  \ is not None, \":root must declare a numeric --line-height\"` before calling .group(1)."
+- 'attempt 1 handoff from the worker:
+
+  T-0051 done: h1 line-height token committed, tests pass.'
+created: 2026-11-09T09:42:34+0100
+max_diff_lines: 120
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0051
+project: mein-pendel
+charter_goal: G1
+roadmap_ref: M1
+title: 'Fix: wrapped h1 has too loose a line-height on today (360px de) and impressum
+  (360px de/en, 1280px en), light and dark'
+why: Audits T-0042 and T-0037 found that when an h1 wraps (today at 360px in German,
+  impressum at 360px in de and en and at 1280px in English, light and dark), the lines
+  sit about 48px apart for a heading of about 32px. h1 inherits the body's line-height
+  of 1.5. Only the layout changes; the placeholder text stays as it is.
+acceptance:
+- uv run pytest -q tests/test_design.py -k heading_line_height
+- uv run pytest -q
+allowed_paths:
+- src/pendel/static/css/style.css
+- tests/test_design.py
+protected_paths:
+- docs/CHARTER.md
+- Dockerfile
+- deploy/**
+- .github/**
+- pyproject.toml
+- uv.lock
+- src/pendel/migrations/**
+- src/pendel/hafas/**
+- src/pendel/notify/**
+- src/pendel/engine.py
+- src/pendel/scheduler.py
+- src/pendel/templates/impressum.html
+- src/pendel/templates/datenschutz.html
+- tests/fixtures/**
+- tests/test_web_a11y.py
+rank: 7
+prior_blocking:
+- 'Visual verification is incomplete, which breaks the charter constraint ''Every
+  visual task checks its pages at 360px and 1280px, in light and dark mode, and says
+  in its report what it saw'', the task notes and lesson 9. The notes asked for today-empty,
+  today-board and impressum at 360px and 1280px, in light and dark, in de and en.
+  The worker opened 2 screenshots: impressum at 360px, de, light, and today at 360px,
+  de, dark. They did not look at the defect before the fix either, so the cited case
+  ''impressum 1280px en'' was never checked. Render and open the missing combinations
+  into .shots/ as lesson 1 describes. At minimum that is today-empty, today-board
+  and impressum at 360 and 1280, light and dark, de and en. Also take at least one
+  before-fix screenshot, for example impressum at 360px, de, rendered with the h1
+  rule temporarily reverted, to confirm the ~48px spacing. Report one line per opened
+  file and the opened vs rendered count (lesson 3).'
+- 'tests/test_design.py, test_heading_line_height_uses_token: the inner `re.search(r"--line-height:\s*([\d.]+)\s*;",
+  _root_block()).group(1)` calls .group() without an `is not None` guard, which breaks
+  lesson 5. If `--line-height` is ever renamed or changed to a non-numeric value,
+  the test crashes with AttributeError on None and gives no helpful message. Bind
+  it to a variable and assert `body_match is not None, ":root must declare a numeric
+  --line-height"` before calling .group(1).'
+saved_attempt: ffca860
+merged_sha: 2458a14
+merged_at: 2026-11-09T10:47:35+0100

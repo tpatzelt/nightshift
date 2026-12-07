@@ -1,0 +1,78 @@
+depends_on:
+- T-0184
+new_tests_required: true
+attempts: 0
+notes:
+- 'New module src/pendel/planned_works.py, no I/O. `@dataclass(frozen=True) class
+  PlannedWork: key: str, line: str, kind: str (''replacement_service'' or ''construction''),
+  valid_from: dt.datetime, valid_until: dt.datetime | None, reason_de: str, reason_en:
+  str`.'
+- '`find_planned_works(commute: Commute, departures_json: dict, day: dt.date, today:
+  dt.date) -> list[PlannedWork]`: `day` is the later Berlin date whose window was
+  fetched. Keep a remark only if: its departure''s line is ridden (compare like engine._line_key),
+  its type is ''warning'', engine._classify_remark gives ''replacement_service'' or
+  ''construction'' (generic ''warning'' kind is ignored), it has a parseable ISO validFrom
+  whose Berlin date is after `today`, and [validFrom, validUntil or open end] overlaps
+  commute.window_bounds(day). Dedupe by key, and sort by valid_from then line.'
+- Reuse engine's private helpers (_classify_remark, _clean, _shorten, _is_generic_summary,
+  _line_key, _remark_key) by import and do not edit engine.py. The key is f"planned:{kind}:{line}:{remark_key}".
+- 'Date text, no locale module: de ''Mo 16.11.'' (Mo Di Mi Do Fr Sa So), en ''Mon
+  16 Nov''. Reasons: replacement_service de ''Ersatzverkehr auf {line} vom {from}
+  bis {until}.'' or ''Ersatzverkehr auf {line} ab {from}.'', en ''Replacement service
+  on {line} from {from} to {until}.'' or ''Replacement service on {line} from {from}.'';
+  construction de ''Bauarbeiten auf {line} vom {from} bis {until}: {detail}'' or ''…
+  ab {from}: {detail}'', en ''Construction on {line} from {from} to {until}: {detail}''
+  or ''… from {from}: {detail}''. Build {detail} the way engine.py does (summary,
+  or the shortened text when the summary is generic). Dates are Berlin dates of validFrom/validUntil.'
+- 'The fixture tests/fixtures/hafas/planned/departures_planned_works.json is written
+  by hand in the shape of the existing recorded departures files ({"departures": [...]}
+  with line.name, tripId, plannedWhen and remarks), plus validFrom/validUntil on remarks
+  as the v6 REST API returns them. Make no live call. Cover: an S3 Ersatzverkehr warning
+  with both dates in the future (kept), a construction warning without validUntil
+  (kept, ''ab'' wording), a warning already valid since yesterday (dropped), a future
+  hint and a future status remark (dropped), a future ''Störung.'' warning (dropped),
+  a future warning on an unridden line (dropped), a warning without validFrom (dropped),
+  one valid only outside the commute''s window on that day (dropped), and the same
+  remark on two departures (kept once).'
+- Tests in tests/test_planned_works.py assert the exact list of keys, and the exact
+  reason_de and reason_en for each kept work, each assert with a message (lessons
+  5-7). Parametrize the date formatting over all seven weekdays in both languages.
+created: 2026-11-10T10:27:37+0100
+max_diff_lines: 400
+timeout_min: 45
+max_turns: 70
+status: done
+id: T-0192
+project: mein-pendel
+charter_goal: G6
+roadmap_ref: M14
+title: 'Planned works finder: a pure function that picks the construction and Ersatzverkehr
+  remarks starting after today on a commute''s ridden lines from a departures response,
+  with de/en reasons naming the dates'
+why: Researched need 1 (planned works ahead) needs to know which HAFAS warnings are
+  announced works that will hit a saved commute on a later day. The engine only judges
+  the current window and ignores remark validity dates. This pure step can be tested
+  offline, and the scheduler and /today tasks build on it.
+acceptance:
+- test -f src/pendel/planned_works.py
+- uv run python -c "import json; json.load(open('tests/fixtures/hafas/planned/departures_planned_works.json'))"
+- uv run pytest -q tests/test_planned_works.py
+- uv run pytest -q
+allowed_paths:
+- src/pendel/planned_works.py
+- tests/test_planned_works.py
+- tests/fixtures/hafas/planned/*.json
+protected_paths:
+- src/pendel/engine.py
+- src/pendel/migrations/**
+- deploy/**
+- Dockerfile
+- docs/CHARTER.md
+- pyproject.toml
+- uv.lock
+- tests/test_design.py
+- tests/test_web_a11y.py
+- tests/fixtures/hafas/recorded/**
+rank: 1
+merged_sha: 01e0fce
+merged_at: 2026-11-10T10:41:00+0100

@@ -1,0 +1,48 @@
+depends_on: []
+new_tests_required: true
+attempts: 0
+notes:
+- 'Add one declaration `color-scheme: light dark;` to the light :root block. Do not
+  add a --token, and leave the dark block''s token set unchanged: test_dark_block_redefines_exactly_the_color_tokens
+  must keep passing unmodified.'
+- Add a test in tests/test_site_layout.py that uses _css_blocks(_site_css(empty_site))
+  and asserts that the light :root body declares color-scheme with both 'light' and
+  'dark'. Parse the declaration with a regex scoped to that body, and give the assertion
+  a failure message.
+- Shoot map.html at 360px and 1280px with --dark over http (python -m http.server
+  in the built site dir), open the shots and report what you saw. The native popup
+  may not appear in a screenshot; if so, say that it does not.
+created: 2026-11-11T08:05:40+0100
+max_diff_lines: 80
+timeout_min: 30
+max_turns: 40
+status: done
+id: T-0191
+project: berlin-bike-data
+charter_goal: G3
+roadmap_ref: M3
+title: 'map.html and map.en.html, 360px and 1280px, dark, both data states: native
+  select popups and scrollbars stay light; declare color-scheme: light dark on :root
+  in site.css'
+why: 'G3 contrast in dark mode: T-0181 gave the map controls theme-token colours,
+  but site.css never declares color-scheme. The browser therefore draws the native
+  select dropdowns and the scrollbars in light colours on the dark theme (T-0181 worker
+  and reviewer followups).'
+acceptance:
+- uv run pytest -q tests/test_site_layout.py
+allowed_paths:
+- src/berlinbikes/site/static/site.css
+- tests/test_site_layout.py
+protected_paths:
+- tests/__pycache__/**
+- tests/helpers/__pycache__/**
+- deploy/**
+- Dockerfile
+- .github/**
+- pyproject.toml
+- uv.lock
+- docs/CHARTER.md
+- src/berlinbikes/collector.py
+rank: 0
+merged_sha: 7191f3d
+merged_at: 2026-11-11T08:14:11+0100

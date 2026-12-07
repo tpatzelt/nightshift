@@ -1,0 +1,49 @@
+depends_on:
+- T-0158
+new_tests_required: true
+attempts: 0
+notes:
+- In app.py, keep _commute_title for the route. Add the name to the commutes-list
+  item and the /today item. When a name is set, the <h2> shows it, a <p class="commute-route">
+  below shows 'origin → destination', and the aria-labels built from the title use
+  the name. When no name is set, the output is unchanged.
+- 'Style .commute-route with existing tokens only (secondary text colour and a small
+  size that keeps AA contrast in both modes). Long German stop names must wrap (overflow-wrap:
+  anywhere).'
+- 'Tests in tests/test_web_labels.py, scoped to the card by data-commute-id (lesson
+  13): a named card''s h2 is the name and its .commute-route is the route, on both
+  /commutes and /today; an unnamed card has no .commute-route and the h2 is the route;
+  the pause button''s aria-label contains the name.'
+created: 2026-11-10T04:47:50+0100
+max_diff_lines: 300
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0159
+project: mein-pendel
+charter_goal: G6
+roadmap_ref: M11
+title: 'Named commutes on /commutes and /today: the name is the card heading with
+  ''origin → destination'' below, and the action aria-labels use the name, de and
+  en'
+why: 'M11: the name exists so riders can tell their commutes apart at a glance, so
+  both card lists must show it. Unnamed cards must stay exactly as before.'
+acceptance:
+- uv run pytest -q
+- uv run pytest -q tests/test_web_labels.py tests/test_web_commutes.py tests/test_web_today.py
+allowed_paths:
+- src/pendel/app.py
+- src/pendel/templates/commutes.html
+- src/pendel/templates/today.html
+- src/pendel/static/css/style.css
+- tests/test_web_labels.py
+protected_paths:
+- src/pendel/migrations/**
+- tests/test_design.py
+- tests/test_web_a11y.py
+- docs/CHARTER.md
+- Dockerfile
+- deploy/**
+rank: 2
+merged_sha: '1547871'
+merged_at: 2026-11-10T05:11:50+0100

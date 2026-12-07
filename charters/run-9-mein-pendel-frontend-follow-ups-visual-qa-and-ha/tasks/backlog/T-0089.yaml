@@ -1,0 +1,44 @@
+depends_on:
+- T-0086
+new_tests_required: true
+attempts: 0
+notes:
+- In commute_new.html use `{% set step = 3 %}` and `step == N`, as stops.html does.
+  Normalize stops.html to `step == N`. The rendered markup must not change; the existing
+  step-indicator tests must pass unchanged.
+- Add test_steps_current_step_is_marked_by_more_than_color. Locate the `.steps li[aria-current="step"]`
+  rule (lesson 13) and assert font-weight bold, text-decoration underline and a colour
+  token, with messages.
+created: 2026-11-09T14:11:25+0100
+max_diff_lines: 100
+timeout_min: 30
+max_turns: 45
+status: ready
+id: T-0089
+project: mein-pendel
+charter_goal: G3
+roadmap_ref: M3
+title: Pin the step-indicator styling in a CSS test and tidy the step comparisons
+  in commute_new.html and stops.html
+why: G3 makes the setup step indicator an <ol> with aria-current="step". The T-0063
+  worker and reviewer asked for a CSS test proving the current step is not marked
+  by colour alone (bold plus underline). They also flagged that commute_new.html compares
+  literals (`3==1`) instead of a `step` variable, and that stops.html has inconsistent
+  spacing (`step ==1`).
+acceptance:
+- uv run pytest -q
+- uv run pytest -q tests/test_design.py -k steps_current_step
+- '! grep -q ''3=='' src/pendel/templates/commute_new.html'
+- '! grep -q ''step ==[0-9]'' src/pendel/templates/stops.html'
+allowed_paths:
+- tests/test_design.py
+- src/pendel/templates/commute_new.html
+- src/pendel/templates/stops.html
+protected_paths:
+- docs/CHARTER.md
+- src/pendel/app.py
+- src/pendel/i18n.py
+- src/pendel/static/**
+- tests/fixtures/**
+- tests/test_web_a11y.py
+rank: 26

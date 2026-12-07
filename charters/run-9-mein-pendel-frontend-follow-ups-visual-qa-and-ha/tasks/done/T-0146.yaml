@@ -1,0 +1,100 @@
+depends_on:
+- T-0145
+new_tests_required: true
+attempts: 1
+notes:
+- 'Migration 0006: `ALTER TABLE commutes ADD COLUMN skip_holidays INTEGER NOT NULL
+  DEFAULT 0;`, with a comment header in the style of 0005.'
+- 'Commute gets `skip_holidays: bool = False` and `is_off_on(day)`, which returns
+  `self.is_skipped_on(day) or (self.skip_holidays and berlin_holiday(day) is not None)`.
+  Leave is_skipped_on unchanged, because /commutes uses it for the manual skip badge
+  and the undo button.'
+- 'db.py: write and read skip_holidays in insert, list, get and update. The edit route
+  in app.py is outside this task: update_commute must take the value from the Commute
+  it is given.'
+- 'scheduler.py: read skip_holidays in the due-query SELECT and in _commute_from_row,
+  and replace is_skipped_on(candidate_date) with is_off_on(candidate_date). The off
+  day is the Berlin date the window starts on, so a 23:30–00:30 window that starts
+  on 24 Dec is still checked after midnight on 25 Dec.'
+- 'Tests: a migrated old database keeps its rows with skip_holidays 0; a round-trip
+  with True; a scheduler test that a flagged commute makes no fetch and sends no notification
+  on 2026-12-25; the same commute without the flag is fetched; and the crossing-midnight
+  case. Use the injected clock and the fake client and channel. Nothing may touch
+  the network.'
+- "attempt 1: reviewer said revise: Everything else is correct and stays within the\
+  \ task. Migration 0006 is additive (INTEGER NOT NULL DEFAULT 0) and follows the\
+  \ header style of 0005. Commute.is_off_on matches the spec exactly, and is_skipped_on\
+  \ is unchanged. db.py writes and reads the column in add, list, get and update.\
+  \ The scheduler adds the column to its due-query SELECT and its row mapper, and\
+  \ calls is_off_on on the window's start date. I checked the scheduler tests and\
+  \ they would fail if the change were reverted. The flagged commute on 2026-12-25\
+  \ makes no fetch and sends no notification. On 26 Dec at 00:10, the 'yesterday'\
+  \ candidate is Fri 25 Dec, which uses weekday 4 = Friday. The unflagged control\
+  \ and the normal-day control are both fetched. The migration test builds a real\
+  \ 0001–0005 database, so it genuinely exercises the upgrade. Everything is offline,\
+  \ using the MockTransport and the fake channel. There are no new dependencies, and\
+  \ every file is inside allowed_paths. I'm asking for a revision for one reason only:\
+  \ a crossing-midnight test whose name contradicts its assertion.\nBlocking, fix\
+  \ all of these:\n  1. tests/test_scheduler.py: the test `test_skip_holidays_crossing_window_started_on_a_holiday_stays_off_after_midnight`\
+  \ is named for the opposite of what it checks. Its window starts on Thu 24 Dec,\
+  \ which is not a holiday (its own comment says so), and it asserts `len(calls) ==\
+  \ 1`, meaning the window is still checked. Its name is also almost the same as the\
+  \ next test, `..._started_on_a_holiday_is_off_after_midnight`, which really does\
+  \ cover the holiday-start case. Anyone reading a failure from this test will be\
+  \ misled, and that is the precision problem G4 and lessons 5 and 6 exist to stop.\
+  \ Rename it to something like `test_skip_holidays_crossing_window_started_on_24_dec_is_still_checked_after_midnight_on_25_dec`.\
+  \ The test body can stay as it is."
+- 'attempt 1 handoff from the worker:
+
+  T-0146 done; all tests pass'
+created: 2026-11-10T01:29:14+0100
+max_diff_lines: 400
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0146
+project: mein-pendel
+charter_goal: G6
+roadmap_ref: M10
+title: 'Holiday-skip storage: additive skip_holidays column, Commute.is_off_on(day),
+  and the scheduler neither fetches nor notifies on a Berlin holiday'
+why: 'M10: a commute that opts in must not be checked on a Berlin public holiday.
+  Existing databases and commutes must keep working unchanged.'
+acceptance:
+- test -f src/pendel/migrations/0006_commute_skip_holidays.sql
+- uv run python -c "import datetime as d; from pendel.commute import Commute; c=Commute('a','b',frozenset({'S1'}),frozenset(range(7)),d.time(8),d.time(9),skip_holidays=True);
+  assert c.is_off_on(d.date(2026,12,25)); assert not c.is_off_on(d.date(2026,12,23));
+  assert not Commute('a','b',frozenset({'S1'}),frozenset(range(7)),d.time(8),d.time(9)).is_off_on(d.date(2026,12,25))"
+- uv run pytest -q tests/test_db.py tests/test_scheduler.py tests/test_commute.py
+- uv run pytest -q
+allowed_paths:
+- src/pendel/migrations/0006_commute_skip_holidays.sql
+- src/pendel/commute.py
+- src/pendel/db.py
+- src/pendel/scheduler.py
+- tests/test_commute.py
+- tests/test_db.py
+- tests/test_scheduler.py
+protected_paths:
+- docs/CHARTER.md
+- src/pendel/migrations/0001_initial.sql
+- src/pendel/migrations/0002_commute_stop_names.sql
+- src/pendel/migrations/0003_commute_paused.sql
+- src/pendel/migrations/0004_commute_skipped_on.sql
+- src/pendel/migrations/0005_commute_skipped_until.sql
+- Dockerfile
+- deploy/**
+- pyproject.toml
+- uv.lock
+prior_blocking:
+- 'tests/test_scheduler.py: the test `test_skip_holidays_crossing_window_started_on_a_holiday_stays_off_after_midnight`
+  is named for the opposite of what it checks. Its window starts on Thu 24 Dec, which
+  is not a holiday (its own comment says so), and it asserts `len(calls) == 1`, meaning
+  the window is still checked. Its name is also almost the same as the next test,
+  `..._started_on_a_holiday_is_off_after_midnight`, which really does cover the holiday-start
+  case. Anyone reading a failure from this test will be misled, and that is the precision
+  problem G4 and lessons 5 and 6 exist to stop. Rename it to something like `test_skip_holidays_crossing_window_started_on_24_dec_is_still_checked_after_midnight_on_25_dec`.
+  The test body can stay as it is.'
+saved_attempt: c3463d4
+merged_sha: 3207c33
+merged_at: 2026-11-10T01:38:48+0100

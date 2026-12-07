@@ -1,0 +1,169 @@
+depends_on:
+- T-0025
+new_tests_required: true
+attempts: 2
+notes:
+- Builds on the collector from T-0023 (poll step), T-0024 (run loop/CLI) and T-0025
+  (gap rows). T-0006 was parked and split into these three. Reuse the tests/helpers
+  fixture-replay transport.
+- On startup, read latest_snapshot per (source, dataset) and the last daily fetch
+  of station_information and vehicle_types. Do not refetch the daily feeds if today's
+  (Europe/Berlin day) snapshot already exists.
+- 'Interpretation (assumption): ''without gaps'' means a quick restart within one
+  poll interval produces a continuous series. If the process was down longer than
+  2x the poll interval, write one gaps row with reason collector_down between the
+  last stored snapshot and the first new one.'
+- 'Test 1: run a simulated morning, stop mid-day, and start a new collector on the
+  same data dir at once while the feed replays the same last_updated. Assert no duplicate
+  (source, snapshot_ts, station_id) rows and no gaps row.'
+- 'Test 2: the same, but restart after 30 simulated minutes. Assert exactly one collector_down
+  gap row with correct bounds.'
+- 'Test 3: a crash during a write (exception after the temp file) leaves no partial
+  part file, and the next run fills that snapshot normally.'
+- 'attempt 1: reviewer said revise: The change serves G1/M1, stays inside allowed_paths
+  and adds no dependencies. I''m asking for a revision because there is one correctness
+  hole and two tests are weaker than the task asks for.
+
+
+  (1) Silent hole on restart after an outage or stale period. Gap rows are keyed by
+  (feed, gap_start) in storage.py (_snapshot_key_and_date). _resume() writes the collector_down
+  row with gap_start = storage.latest_snapshot(...) for the data dataset. Suppose
+  the previous process shut down during a fetch_error outage: _flush_open_outages
+  has already written a fetch_error gap with gap_start equal to that same last snapshot.
+  The same happens if _check_stale already wrote a stale_feed gap at last_ts. In both
+  cases the collector_down write raises DuplicateSnapshotError, _write_gap logs a
+  warning and skips it, and the real downtime (from shutdown to restart) goes unrecorded.
+  That is exactly the ''never a silent hole'' the task forbids, and it repeats the
+  collision problem T-0025 solved. Fix: start collector_down at max(latest snapshot,
+  latest gap_end already stored for that feed), or apply the T-0025 collision-safe
+  strategy. Add a test: an outage is open at shutdown, the restart comes 30 min later,
+  and the test asserts both the fetch_error row and a collector_down row covering
+  the downtime exist and don''t overlap.
+
+
+  (2) Test 3 doesn''t do what the task asked. The task says ''a crash during a write
+  (exception after the temp file)''. The test only plants a hand-made ''.tmp-crashed.partial''
+  file, so it re-tests storage cleanup that already existed rather than a crash. Inject
+  the failure in the real write path instead, e.g. monkeypatch os.link or pq.write_table
+  to raise after the temp file is created during Collector.poll_feed/run. Then assert
+  no part file and no partial file remain, and that a fresh Collector on the same
+  dir writes that snapshot normally.
+
+
+  (3) Test 1 passes with the collector.py change reverted. The worker reports that
+  only 2 of the 4 tests fail without it, because storage''s DuplicateSnapshotError
+  dedupe hides the difference. Keep the row-count assertion, but also assert something
+  that depends on resume: for example that the restarted collector''s poll returns
+  PollResult.UNCHANGED (not DUPLICATE), meaning _last_written was restored, or that
+  the restarted collector''s _last_written equals the stored snapshot.
+
+
+  (4) Minor: the task says the gap ends at ''the first new one'' (the first new snapshot),
+  but the code uses resume-time now. These are equal in test 2 only because the replay
+  sets last_updated = clock.now(). Either use the first new snapshot as the end, or
+  record that interpretation as an assumption and test a case where the two differ.
+
+
+  Nothing else to flag: _resume_due is harmless once it is in the past, and the daily-feed
+  skip logic and its test look correct.'
+- 'attempt 2: reviewer said revise: Attempt 2 fixes most of the attempt-1 notes. The
+  collector_down start is now clamped by Storage.latest_gap_end. Test 3 injects the
+  failure in the real os.link publish path. Test 1 now asserts UNCHANGED, so it depends
+  on resume. The gap now ends at the first new snapshot, and the new test makes that
+  snapshot differ from the resume time. The work stays inside allowed_paths, adds
+  no dependencies and no network access, and the gates are green. Two things still
+  block approval.
+
+
+  (1) The daily-feed skip has no test. The task says: ''Do not refetch the daily feeds
+  if today''s (Europe/Berlin day) snapshot already exists.'' The code for this is
+  in collector.py: _resume_due, DAILY_INTERVAL_FLOOR_S and _next_berlin_midnight_utc.
+  But tests/test_restart.py uses a StubSource with only station_status, and no other
+  test file refers to resume. If that branch were deleted or got the wrong day (for
+  example a UTC date compared with a Berlin date), every test would still pass. The
+  attempt-1 review praised a daily-skip test that no longer exists. Add a table-driven
+  test with a source that has station_information (or vehicle_types). Cover three
+  cases: (a) a snapshot from today in Berlin time leads to no fetch on restart (check
+  the transport call count) and the feed''s next due time is the next Berlin midnight;
+  (b) a snapshot from yesterday in Berlin time leads to a fetch; (c) one case near
+  midnight where the UTC date and the Berlin date differ, e.g. a snapshot at 22:30
+  UTC.
+
+
+  (2) A collector_down gap can still be dropped silently. After a downtime longer
+  than 2x the interval, if the first poll returns UNCHANGED (the feed''s last_updated
+  has not moved, e.g. the feed itself stalled while the collector was down), run()
+  calls _handle_poll_success. That pops the collector_down outage, sees gap_end ==
+  outage_start and logs ''skipping zero-length collector_down gap''. In the common
+  case _check_stale then writes a stale_feed row instead, so the downtime is mislabelled
+  but still recorded. But if the previous process had flushed a fetch_error gap with
+  gap_start == last_ts (exactly the test-3 scenario, followed by an UNCHANGED feed
+  on restart), the stale_feed write collides on (feed, last_ts) and is skipped too.
+  Nothing records the downtime. This is the ''silent hole'' case again. Fix: in _handle_poll_success,
+  keep an open outage (at least a collector_down one) open while _last_written <=
+  outage_start, so it closes at the first genuinely new snapshot, or is flushed at
+  shutdown. Also make sure _check_stale cannot reuse a key that is already taken.
+  Add a test: open outage at shutdown, restart 30 min later, feed still returns the
+  old last_updated, then advances. Assert the downtime is covered by non-overlapping
+  gap rows and none of them is skipped.
+
+
+  Minor, no change needed: putting _resume in run() rather than __init__ is reasonable
+  given allowed_paths and the existing DUPLICATE test, and the assumption is recorded.
+  The diff is at 386 of 400 lines, so the new tests may need trimming elsewhere, for
+  example by sharing helpers with tests/helpers.'
+created: 2026-10-01T21:22:57+0200
+max_diff_lines: 400
+timeout_min: 45
+max_turns: 60
+status: parked
+id: T-0007
+project: berlin-bike-data
+charter_goal: G1
+roadmap_ref: M1
+title: 'Restart resume: no duplicate rows and downtime recorded as a collector_down
+  gap'
+why: The G1 definition of done requires a test that simulates a restart mid-day and
+  proves there are no duplicates and no gap. On start, the collector must resume from
+  what is already on disk. Downtime that it could not observe must become an explicit
+  gap row, never a silent hole.
+acceptance:
+- uv run pytest -q tests/test_restart.py
+- uv run pytest -q
+allowed_paths:
+- src/berlinbikes/collector.py
+- src/berlinbikes/storage.py
+- tests/test_restart.py
+- tests/helpers/**
+protected_paths:
+- docs/CHARTER.md
+- LICENSE
+- README.md
+- tests/fixtures/**
+- '*.sql'
+- '*.sh'
+- '*.rb'
+- analysis/**
+- nyct2010_15b/**
+- taxi_zones/**
+- data/**
+rank: 2
+park_reason: "reviewer said revise: Attempt 2 fixes most of the attempt-1 notes. The\
+  \ collector_down start is now clamped by Storage.latest_gap_end. Test 3 injects\
+  \ the failure in the real os.link publish path. Test 1 now asserts UNCHANGED, so\
+  \ it depends on resume. The gap now ends at the first new snapshot, and the new\
+  \ test makes that snapshot differ from the resume time. The work stays inside allowed_paths,\
+  \ adds no dependencies and no network access, and the gates are green. Two things\
+  \ still block approval.\n\n(1) The daily-feed skip has no test. The task says: 'Do\
+  \ not refetch the daily feeds if today's (Euro\n  […clipped…]\ndes on (feed, last_ts)\
+  \ and is skipped too. Nothing records the downtime. This is the 'silent hole' case\
+  \ again. Fix: in _handle_poll_success, keep an open outage (at least a collector_down\
+  \ one) open while _last_written <= outage_start, so it closes at the first genuinely\
+  \ new snapshot, or is flushed at shutdown. Also make sure _check_stale cannot reuse\
+  \ a key that is already taken. Add a test: open outage at shutdown, restart 30 min\
+  \ later, feed still returns the old last_updated, then advances. Assert the downtime\
+  \ is covered by non-overlapping gap rows and none of them is skipped.\n\nMinor,\
+  \ no change needed: putting _resume in run() rather than __init__ is reasonable\
+  \ given allowed_paths and the existing DUPLICATE test, and the assumption is recorded.\
+  \ The diff is at 386 of 400 lines, so the new tests may need trimming elsewhere,\
+  \ for example by sharing helpers with tests/helpers."

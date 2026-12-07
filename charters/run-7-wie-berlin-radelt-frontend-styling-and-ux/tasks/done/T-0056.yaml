@@ -1,0 +1,48 @@
+depends_on:
+- T-0055
+new_tests_required: false
+attempts: 0
+notes:
+- 'Parametrize the series-count test over the mode names (''light'', ''dark'') and
+  pick the block with a dict built from `light, dark = css_raw_token_blocks(CSS)`,
+  or something equally explicit. Keep the assertion the same strength: the count must
+  equal SERIES_COLOR_COUNT in each raw block.'
+- In css_raw_token_blocks, assert each match separately, with a message naming the
+  block and the pattern that failed to match.
+- Do not change what any test checks. This is a readability change only, and the tests
+  may not be weakened.
+- No visual change, so no screenshots are needed. Say so in the commit body.
+created: 2026-10-12T05:15:40+0200
+max_diff_lines: 80
+timeout_min: 50
+max_turns: 40
+status: done
+id: T-0056
+project: berlin-bike-data
+charter_goal: G5
+roadmap_ref: M5
+title: 'Contrast test readability: unpack the light and dark raw blocks by name, and
+  give css_raw_token_blocks a failure message'
+why: G5's definition of done rests on the contrast test, so the test should be easy
+  to read and easy to diagnose. In tests/test_site_contrast.py, test_series_token_count_matches_charts_constant
+  is parametrized over range(2) and indexes into a tuple, which is opaque. In tests/helpers/svg.py,
+  css_raw_token_blocks uses a bare `assert root and dark`, so when the stylesheet's
+  structure changes the failure does not say which block went missing.
+acceptance:
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_contrast.py tests/test_site_layout.py
+- test -z "$(git status --porcelain)"
+allowed_paths:
+- tests/test_site_contrast.py
+- tests/helpers/svg.py
+protected_paths:
+- src/**
+- tests/conftest.py
+- tests/__pycache__/**
+- tests/helpers/__pycache__/**
+- pyproject.toml
+- uv.lock
+- deploy/**
+- Dockerfile
+rank: 2
+merged_sha: 4460a96
+merged_at: 2026-10-12T05:18:20+0200

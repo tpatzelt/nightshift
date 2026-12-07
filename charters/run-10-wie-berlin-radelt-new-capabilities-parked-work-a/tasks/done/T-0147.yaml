@@ -1,0 +1,48 @@
+depends_on: []
+new_tests_required: true
+attempts: 0
+notes:
+- 'Collect scope=col headers per table id with html.parser (lesson 5). Then assert
+  #profile-table == [STRINGS[''map.table.hour''][lang], STRINGS[''map.table.bikes''][lang]]
+  and #reliability-ortsteile == [STRINGS[''map.reliability.ortsteil''][lang], STRINGS[''map.reliability.am''][lang],
+  STRINGS[''map.reliability.pm''][lang]] on the synthetic build, and give each assertion
+  a failure message naming the page and the table (lesson 7).'
+- Keep the catalog-membership loop for every header on every page. Do not drop or
+  loosen any existing assertion.
+- 'Below the guard (built_empty_site), #reliability-ortsteile is not rendered. Assert
+  that it is absent there instead of skipping it.'
+- If the test already passes on your checkout, still make the per-table change, and
+  say so in your report.
+- Do not edit templates. If a header really is missing from the catalog, stop and
+  report it (lesson 3).
+created: 2026-11-10T23:38:41+0100
+max_diff_lines: 150
+timeout_min: 40
+max_turns: 50
+status: done
+id: T-0147
+project: berlin-bike-data
+charter_goal: G6
+roadmap_ref: M6
+title: 'tests/test_site_i18n.py: scope the map pages'' exact column-header check to
+  #profile-table and pin the #reliability-ortsteile headers exactly'
+why: 'The T-0142 worker reported that test_column_headers_come_from_catalog fails
+  for map.html and map.en.html. Since T-0131, map.html renders a second table, #reliability-ortsteile,
+  whose headers are Ortsteil, am and pm. The test still compares every scope=col header
+  on the page against the two profile-table headers. This failure blocks the remaining
+  open data tasks (M11). The test has to become more precise, not weaker: each table''s
+  headers should be pinned exactly, in the page''s own language.'
+acceptance:
+- PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_i18n.py
+allowed_paths:
+- tests/test_site_i18n.py
+protected_paths:
+- src/**
+- tests/conftest.py
+- tests/synthetic.py
+- deploy/**
+- Dockerfile
+- .github/**
+rank: 0
+merged_sha: 53a6fb8
+merged_at: 2026-11-11T00:12:57+0100

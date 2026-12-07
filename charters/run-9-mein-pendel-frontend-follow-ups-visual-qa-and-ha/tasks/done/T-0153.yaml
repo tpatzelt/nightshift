@@ -1,0 +1,114 @@
+depends_on: []
+new_tests_required: false
+attempts: 1
+notes:
+- 'Render today-board at 1280 and 360, light and dark, de and en. Measure the gaps
+  between the visible nav labels and say whether they are content-box or border-box
+  (lesson 11). `.primary-nav a { flex: 1 1 auto }` gives every item equal extra space,
+  so the gaps may already be equal, and the current-page background may only make
+  them look uneven.'
+- If it is a real defect, name the selector and property, fix it in style.css, and
+  make sure 'Benachrichtigungen' still fits at 360 de. Add a test for the rule you
+  change. If it is not a defect, record a decision row in defects.md with the measured
+  gaps. Either way, add one defects.md row citing T-0153.
+- "attempt 1: reviewer said revise: The decision itself is sound. `.primary-nav a\
+  \ { flex: 1 1 auto; text-align: center }` with a uniform `gap` gives the label texts\
+  \ equal gaps by construction, so the perceived unevenness comes from the background\
+  \ and border-bottom of `[aria-current=\"page\"]`. Making no CSS change and adding\
+  \ no test is acceptable for a decision outcome. All gates pass, there are no PNGs\
+  \ in the diff, and the diff stays within allowed_paths. The record is incomplete\
+  \ and partly wrong, though: half of the named combinations are missing, including\
+  \ 1280 dark en from the title, the en gap count and size contradict the worker's\
+  \ own box measurements, and one row breaks lesson 3. I could not check the screenshots\
+  \ by eye myself, because the guard blocks reading PNGs outside /work and this reviewer\
+  \ is read-only. Per lesson 1 I did not try another path. The verdict rests on the\
+  \ CSS and on the internal consistency of the recorded numbers.\nBlocking, fix all\
+  \ of these:\n  1. docs/visual-qa/today.md and docs/visual-qa/defects.md: the task\
+  \ asks for today-board at 1280 and 360, in light and dark, in de and en, which is\
+  \ 8 combinations. The task title itself names '1280px, light and dark, de and en'.\
+  \ The worker rendered only 4 and skipped 1280 dark en, 360 dark de/en and 360 light\
+  \ en. Lesson 2 says to cover every viewport, mode and language the task names, and\
+  \ to list each skip as a followup. These skips are mentioned only in the summary\
+  \ and docs, not in `followups`. Render and open the 4 missing shots (with an explicit\
+  \ output path under the worktree, per lesson 1) and add one row for each to the\
+  \ 'Nav spacing decision (T-0153)' table. At the very least 1280 dark en must be\
+  \ added, because the title names it, and any remaining skip must go into followups.\n\
+  \  2. docs/visual-qa/defects.md (T-0153 row) and docs/visual-qa/today.md (1280 light\
+  \ en row): the en measurement is wrong and contradicts itself. defects.md says '1280\
+  \ en 4 gaps equal', but the nav has three labels, so there are 2 gaps. The en gap\
+  \ is given as 'about 40px, read from the image' while de is 60px. With `.primary-nav\
+  \ a { flex: 1 1 auto; text-align: center }`, shorter English labels leave more free\
+  \ space per item, so the en gaps should be larger than the de ones, not smaller.\
+  \ The worker's own figures agree: the en 'Today' tab box (x=416 to 528, 112px) is\
+  \ wider than the de 'Heute' box (x=416 to 513, 97px), which means more extra space\
+  \ per item in en. Measure the en label text extents the same way as de (start and\
+  \ end x of each label, content box), record the 2 measured gaps, and correct '4\
+  \ gaps' to 2.\n  3. docs/visual-qa/today.md, 1280 dark de row: the row starts 'same\
+  \ label positions as light'. Lesson 3 forbids 'same' and copying a row across combinations,\
+  \ and asks for each row to be written from its own shot. Rewrite it with the label\
+  \ extents and gaps measured in the dark shot itself, plus a dark-specific detail.\
+  \ Also replace '#1f1f1f-ish' with the colour actually observed, or with the token\
+  \ from the CSS."
+created: 2026-11-10T01:29:14+0100
+max_diff_lines: 200
+timeout_min: 45
+max_turns: 70
+status: done
+id: T-0153
+project: mein-pendel
+charter_goal: G1
+roadmap_ref: M1
+title: 'Decide or fix: primary nav items look unevenly spaced in the header at 1280px,
+  light and dark, de and en (reported again by T-0141 on today-board)'
+why: The ledger records the header width fix (T-0054), but T-0141 still sees uneven
+  spacing between Heute / Meine Pendel / Benachrichtigungen at 1280px. It must end
+  in a merged fix or a recorded decision, once.
+acceptance:
+- uv run pytest -q tests/test_design.py
+- grep -q 'T-0153' docs/visual-qa/defects.md
+- test -z "$(git ls-files | grep -E '\.png$' | grep -v '^src/pendel/static/icons/')"
+- uv run pytest -q
+allowed_paths:
+- src/pendel/static/css/style.css
+- tests/test_design.py
+- docs/visual-qa/today.md
+- docs/visual-qa/defects.md
+protected_paths:
+- docs/CHARTER.md
+- src/pendel/templates/**
+- src/pendel/migrations/**
+- Dockerfile
+- deploy/**
+- pyproject.toml
+- uv.lock
+rank: 5
+prior_blocking:
+- 'docs/visual-qa/today.md and docs/visual-qa/defects.md: the task asks for today-board
+  at 1280 and 360, in light and dark, in de and en, which is 8 combinations. The task
+  title itself names ''1280px, light and dark, de and en''. The worker rendered only
+  4 and skipped 1280 dark en, 360 dark de/en and 360 light en. Lesson 2 says to cover
+  every viewport, mode and language the task names, and to list each skip as a followup.
+  These skips are mentioned only in the summary and docs, not in `followups`. Render
+  and open the 4 missing shots (with an explicit output path under the worktree, per
+  lesson 1) and add one row for each to the ''Nav spacing decision (T-0153)'' table.
+  At the very least 1280 dark en must be added, because the title names it, and any
+  remaining skip must go into followups.'
+- 'docs/visual-qa/defects.md (T-0153 row) and docs/visual-qa/today.md (1280 light
+  en row): the en measurement is wrong and contradicts itself. defects.md says ''1280
+  en 4 gaps equal'', but the nav has three labels, so there are 2 gaps. The en gap
+  is given as ''about 40px, read from the image'' while de is 60px. With `.primary-nav
+  a { flex: 1 1 auto; text-align: center }`, shorter English labels leave more free
+  space per item, so the en gaps should be larger than the de ones, not smaller. The
+  worker''s own figures agree: the en ''Today'' tab box (x=416 to 528, 112px) is wider
+  than the de ''Heute'' box (x=416 to 513, 97px), which means more extra space per
+  item in en. Measure the en label text extents the same way as de (start and end
+  x of each label, content box), record the 2 measured gaps, and correct ''4 gaps''
+  to 2.'
+- 'docs/visual-qa/today.md, 1280 dark de row: the row starts ''same label positions
+  as light''. Lesson 3 forbids ''same'' and copying a row across combinations, and
+  asks for each row to be written from its own shot. Rewrite it with the label extents
+  and gaps measured in the dark shot itself, plus a dark-specific detail. Also replace
+  ''#1f1f1f-ish'' with the colour actually observed, or with the token from the CSS.'
+saved_attempt: f748653
+merged_sha: 6028ea7
+merged_at: 2026-11-10T09:54:37+0100

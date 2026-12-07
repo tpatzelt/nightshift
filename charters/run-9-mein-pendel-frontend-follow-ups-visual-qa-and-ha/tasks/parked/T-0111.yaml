@@ -1,0 +1,59 @@
+depends_on:
+- T-0110
+new_tests_required: true
+attempts: 2
+notes:
+- In tests/visual_pages.py, seed the outward commute for the return scenario with
+  delay_threshold_min=10. Pick the return link by its class or aria-label, not as
+  the first /commutes/new? link.
+- 'In tests/test_visual_pages.py test_commute_return_new_is_swapped_and_prechecked:
+  assert the delay input''s value is 10 and that the return heading is present for
+  the page''s lang. Replace `page.count(" checked>") == 2` with a regex over checked
+  <input> tags that still asserts the exact count.'
+- Render with `uv run python tests/visual_pages.py .shots/pages`. Shoot commute-return-new
+  and commutes-list full-page at 360 and 1280, light and dark, de and en (16 shots).
+  Open every one. Add one row per shot to docs/visual-qa/commutes.md, each with a
+  detail specific to that shot (lessons 1-3, 14).
+- File defects as followups. Do not fix them here (lesson 8). The known German 'Löschen'
+  wrap and the en step-indicator wrap are already tracked. Mention them only if they
+  change.
+- "attempt 1: gate failures:\n  - worker reported status='blocked', not 'done'"
+- 'attempt 1 handoff from the worker:
+
+  T-0111: code+tests+docs committed; all but PNG acceptance pass (icons tracked since
+  T-0047, outside allowed paths).'
+- "attempt 2: gate failures:\n  - worker reported status='blocked', not 'done'"
+created: 2026-11-09T19:04:07+0100
+max_diff_lines: 250
+timeout_min: 60
+max_turns: 80
+status: parked
+id: T-0111
+project: mein-pendel
+charter_goal: G6
+roadmap_ref: M7
+title: Visual check of the return-trip heading and the pre-filled delay on commute-return-new,
+  and of every card on commutes-list, 360px and 1280px, light and dark, de and en
+why: G6 feature M7 requires both pages to be screenshotted in all eight combinations
+  after the feature is complete. The T-0105 reviewer found that the seeded return
+  commute used the default delay of 5, so the scenario could not show the carried
+  delay, and that the commutes-list shots covered only the first two cards.
+acceptance:
+- uv run pytest -q tests/test_visual_pages.py
+- uv run pytest -q
+- bash -c '! git ls-files | grep -E "\.png$"'
+allowed_paths:
+- tests/visual_pages.py
+- tests/test_visual_pages.py
+- docs/visual-qa/commutes.md
+protected_paths:
+- src/**
+- tests/fixtures/**
+- tests/test_web_a11y.py
+- tests/test_design.py
+- Dockerfile
+- deploy/**
+- docs/CHARTER.md
+rank: 2
+saved_attempt: a0e6d12
+park_reason: "gate failures:\n  - worker reported status='blocked', not 'done'"

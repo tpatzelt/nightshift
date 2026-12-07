@@ -1,0 +1,36 @@
+depends_on:
+- T-0154
+new_tests_required: false
+attempts: 0
+notes:
+- Merge into `from berlinbikes.site import build_site, opendata`.
+- The file runs for about 8 minutes. Run it in the background (lesson 2).
+created: 2026-11-11T08:05:40+0100
+max_diff_lines: 60
+timeout_min: 45
+max_turns: 40
+status: ready
+id: T-0195
+project: berlin-bike-data
+charter_goal: G5
+roadmap_ref: M5
+title: 'tests/test_site_opendata.py: one combined site import, the guard test''s message
+  names the data dir and below_guard, and the close check asserts closed == [True]'
+why: 'T-0153 reviewer: `assert closed` passes for any number of close() calls, and
+  the parametrized guard assertion has no failure message naming its input (G5, lesson
+  6).'
+acceptance:
+- uv run pytest -q tests/test_site_opendata.py
+allowed_paths:
+- tests/test_site_opendata.py
+protected_paths:
+- tests/__pycache__/**
+- tests/helpers/__pycache__/**
+- deploy/**
+- Dockerfile
+- .github/**
+- pyproject.toml
+- uv.lock
+- docs/CHARTER.md
+- src/**
+rank: 14

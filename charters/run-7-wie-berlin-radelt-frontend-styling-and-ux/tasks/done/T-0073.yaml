@@ -1,0 +1,64 @@
+depends_on: []
+new_tests_required: true
+attempts: 0
+notes:
+- Tests only. Do not change src/ and do not touch _SourcesTable or _DetailsTableParser
+  themselves.
+- 'tests/test_site_methodology.py test_sources_table_collector_survives_a_nested_table
+  (around line 327): replace `''after'' in table.cells` with an exact equality on
+  table.cells. Run the test first to see what the collector produces for this input.
+  The outer <td> opens an empty cell, so the list is probably ['''', ''inner'', ''after''].
+  Pin whatever the current behaviour is, and add a short comment explaining why the
+  outer cell is empty. Keep ''outside'' not in table.cells.'
+- 'tests/test_site_layout.py test_details_table_parser_ignores_nested_tables_and_tables_outside_details
+  (around line 346): split the single feed into three cases, each with its own parser
+  and its own assert. Case 1: a table outside <details> is ignored. Case 2: a nested
+  table inside a details table does not create a second entry. Case 3: a <caption>
+  that comes after the nested table is still credited to the outer table. Keep ''details_table_parser''
+  in every test name, so the acceptance -k selector matches (parametrize or write
+  separate functions).'
+- Keep each new line under 100 characters (lesson 15).
+- No visual change, so no screenshots are needed. Say so in the commit body.
+- Break each assertion once locally to confirm it can fail (lesson 13), and say so
+  in the commit body.
+- 'Full suite: see lesson 4. Do not try to run it inside a tool call. State in the
+  commit body that it was skipped because it exceeds the 10-minute tool limit, and
+  that the gate runs it.'
+created: 2026-10-12T08:59:31+0200
+max_diff_lines: 80
+timeout_min: 45
+max_turns: 30
+status: done
+id: T-0073
+project: berlin-bike-data
+charter_goal: G5
+roadmap_ref: M5
+title: 'Test hardening: pin the nested cell in the _SourcesTable unit test, and split
+  the _DetailsTableParser unit test into one feed per case'
+why: Idle work (tests) from the T-0071 and T-0072 reviewer followups. The methodology
+  collector test checks only that collection continues after a nested table. It does
+  not pin what happens to the nested cell itself. The layout parser unit test packs
+  three cases into one feed, so a failure does not say which case broke. Both tests
+  guard the G5 accessibility tests on the sources table and the details tables.
+acceptance:
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_methodology.py -k
+  collector_survives
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_layout.py -k details_table_parser
+allowed_paths:
+- tests/test_site_methodology.py
+- tests/test_site_layout.py
+protected_paths:
+- src/**
+- tests/__pycache__/**
+- tests/helpers/__pycache__/**
+- tests/helpers/**
+- tests/conftest.py
+- tests/synthetic.py
+- tests/fixtures/**
+- pyproject.toml
+- uv.lock
+- Dockerfile
+- deploy/**
+- .github/**
+merged_sha: 0664fba
+merged_at: 2026-10-12T09:00:45+0200

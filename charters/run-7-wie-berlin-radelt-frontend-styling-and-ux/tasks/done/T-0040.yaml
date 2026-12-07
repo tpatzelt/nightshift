@@ -1,0 +1,60 @@
+depends_on: []
+new_tests_required: false
+attempts: 0
+notes:
+- The code from T-0039 (saved commit 0eacc3a) was already approved by review. The
+  only open item is the visual check, so do not rewrite the CSS unless the screenshots
+  show a defect.
+- Build an empty-data site and a synthetic-data site into site-out/ inside the work
+  tree. Run ns-screenshot on index.html and methodology.html at --width 360 and --width
+  1280, each with and without --dark, writing to site-out/shots/. Open every PNG with
+  Read.
+- 'Confirm three things: there is no horizontal overflow at 360px, the sources-table
+  has no mid-word breaks outside the URL span, and the lead reads as a lead. If you
+  fix anything, re-shoot the affected page.'
+- If the guard still blocks viewing the PNGs, say so explicitly in the commit body
+  (lesson 5) and report done. Do not loop on it.
+- Do not run the full suite first (lesson 4). Run the acceptance tests, commit, then
+  run the full suite once with the timeout command from lesson 4.
+created: 2026-10-12T02:09:39+0200
+max_diff_lines: 200
+timeout_min: 60
+max_turns: 50
+status: done
+id: T-0040
+project: berlin-bike-data
+charter_goal: G3
+roadmap_ref: M3
+title: 'Finish T-0039: screenshot-check the .lead-text style and the hyphenating sources-table
+  at 360px and 1280px, light and dark, then land it'
+why: 'G3 asks for a real type hierarchy with a lead paragraph. T-0039''s code was
+  approved, and its only open item is the missing visual check. The reviewer wants
+  proof that the larger .lead-text reads as a lead, and that switching the sources-table
+  cells to hyphens:auto with overflow-wrap:break-word does not cause horizontal overflow
+  at 360px (Constraints: every page must pass at 360px, and every visual task checks
+  360px and 1280px in light and dark).'
+acceptance:
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_methodology.py tests/test_site_layout.py
+- test -z "$(git status --porcelain)"
+allowed_paths:
+- src/berlinbikes/site/static/site.css
+- tests/test_site_methodology.py
+- tests/test_site_layout.py
+protected_paths:
+- src/berlinbikes/analysis/**
+- src/berlinbikes/collector.py
+- src/berlinbikes/gbfs.py
+- src/berlinbikes/weather.py
+- src/berlinbikes/storage.py
+- src/berlinbikes/cells.py
+- deploy/**
+- Dockerfile
+- .github/**
+- pyproject.toml
+- uv.lock
+- '**/__pycache__/**'
+- '**/*.pyc'
+continue_from: T-0039
+rank: 0
+merged_sha: 78be58b
+merged_at: 2026-10-12T02:13:40+0200

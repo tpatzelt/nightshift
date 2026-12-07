@@ -1,0 +1,50 @@
+depends_on: []
+new_tests_required: true
+attempts: 0
+notes:
+- Extend test_commute_return_new_is_swapped_and_prechecked; find it by name. Make
+  it stricter, never looser.
+- Assert that the delay input with id="delay_threshold_min" has value="10" exactly,
+  with a message naming commute-return-new and the lang.
+- Assert that the <h1> text equals translate('commute_return_heading', lang) from
+  pendel.i18n ('Rückfahrt speichern' / 'Save the return trip'), for that lang only
+  (lesson 7).
+- Replace the `page.count(" checked>") == 2` check with a count that parses each <input
+  ...> tag with a regex and counts the tags carrying a standalone `checked` attribute.
+  Expect exactly 2 (Sat and Sun), with a message.
+- Guard every re.search with an `is not None` assert that has a message, before calling
+  .group() (lesson 6).
+created: 2026-11-09T19:50:58+0100
+max_diff_lines: 120
+timeout_min: 30
+max_turns: 40
+status: done
+id: T-0120
+project: mein-pendel
+charter_goal: G6
+roadmap_ref: M7
+title: Pin the return-trip form's carried delay of 10, its own heading and an exact
+  parsed checked-input count in tests/test_visual_pages.py
+why: M7 says the return-trip form pre-selects the outward commute's delay threshold.
+  tests/visual_pages.py seeds delay_threshold_min=10 for the commute-return-new scenario,
+  but test_commute_return_new_is_swapped_and_prechecked never asserts it. T-0117 dropped
+  the stricter T-0111 assertions because the file was outside its allowed_paths, so
+  nothing guards the seed or the return-trip heading.
+acceptance:
+- uv run pytest -q tests/test_visual_pages.py
+- uv run pytest -q
+- grep -q 'delay_threshold_min' tests/test_visual_pages.py
+- grep -q 'commute_return_heading' tests/test_visual_pages.py
+allowed_paths:
+- tests/test_visual_pages.py
+protected_paths:
+- src/**
+- tests/visual_pages.py
+- tests/test_design.py
+- tests/test_web_a11y.py
+- docs/CHARTER.md
+- Dockerfile
+- deploy/**
+rank: 0
+merged_sha: d267cbf
+merged_at: 2026-11-09T19:57:58+0100

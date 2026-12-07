@@ -1,0 +1,113 @@
+depends_on: []
+new_tests_required: true
+attempts: 1
+notes:
+- 'Root cause: the shared `button` rule and `.button-danger` in style.css set no font-family,
+  so native <button> elements use the UA form font. Add `font: inherit` or `font-family:
+  inherit` once in the shared rule.'
+- 'Check every page with native buttons: index (delete), setup forms, commutes, notifications
+  actions, stops search.'
+- Also check the T-0036 claim that the 'In Telegram öffnen' / 'Open in Telegram' link
+  on notifications-telegram-pending looks lighter than the other primary buttons.
+  `.button-primary` already sets bold, so the difference is probably the font family
+  on the neighbouring <button>s. Confirm by eye after the fix and report it. Do not
+  add a weight rule unless the defect is still there.
+- 'Write screenshots with an explicit path: `ns-screenshot <target> .shots/<name>.png`.'
+- "attempt 1: reviewer said revise: The CSS fix is minimal and correct. It adds `font-family:\
+  \ inherit` to the shared `.button, button, input[type=\"submit\"]` rule and to the\
+  \ text, search, time, number and select input rule. `.button-danger`, `.button-primary`\
+  \ and `.button-secondary` are all <button>s, so the shared rule covers them. The\
+  \ test is meaningful: before this commit no rule set `font-family: inherit`, so\
+  \ it would fail with the change reverted, and it checks the exact selectors. The\
+  \ scope stays within the allowed paths. The blocker is process: this is a G1 visual-fix\
+  \ task, and the required by-eye check (before and after, both widths, both modes,\
+  \ the real pages, and the Telegram weight question) was not done. The worker reported\
+  \ this honestly in its assumptions. Once the screenshots are taken and reported,\
+  \ this should be approvable without code changes.\nBlocking, fix all of these:\n\
+  \  1. Visual verification required by the charter and Lessons 1, 2 and 7 is missing.\
+  \ The charter says every visual task checks its pages at 360px and 1280px, in light\
+  \ and dark mode, and reports what it saw. Lesson 7 asks for the defect to be confirmed\
+  \ by eye before and after the fix. The worker took one 360px light screenshot of\
+  \ a static test page and no before shot. The real pages were never checked: index\
+  \ ('Meine Daten löschen' / 'Delete my data'), confirm, stops ('Suchen'), commute_new\
+  \ submit and time/number inputs, commutes (pause/delete) and notifications (unlink/test/ntfy/Telegram).\
+  \ Keep the CSS and the test as they are. Render the affected real pages with `ns-screenshot\
+  \ [--width 360|1280] [--dark] <target> .shots/<name>.png`, before (with the two\
+  \ `font-family: inherit` lines removed locally) and after, in light and dark, de\
+  \ and en. Report for each one that the button and input text now matches the body\
+  \ system-ui font.\n  2. The task's explicit check on notifications-telegram-pending\
+  \ was not done. The note asks to confirm by eye after the fix whether 'In Telegram\
+  \ öffnen' / 'Open in Telegram' still looks lighter than the neighbouring primary\
+  \ buttons. The worker checked only a static test page and says the bold check was\
+  \ inconclusive because the font did not render bold. Screenshot the real notifications\
+  \ page in the Telegram-pending state at 360px and 1280px, light and dark. State\
+  \ plainly whether the weight difference is gone. If it is still there, file it as\
+  \ a followup naming the page, viewport, mode and language, rather than leaving it\
+  \ unconfirmed."
+- 'attempt 1 handoff from the worker:
+
+  T-0048 done: font-family: inherit added to shared button rule and input rule; test
+  added.'
+created: 2026-11-09T09:42:34+0100
+max_diff_lines: 150
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0048
+project: mein-pendel
+charter_goal: G1
+roadmap_ref: M1
+title: 'Fix: native buttons render in the browser default font on index, setup, commutes
+  and notifications pages, 360px and 1280px, light and dark'
+why: Audit T-0037 found that on index, at 360 and 1280px in light and dark, de and
+  en, 'Meine Daten löschen' / 'Delete my data' renders in the browser's default font.
+  The shared `button` rule sets no font-family, and form controls do not inherit it.
+  Every native `<button>` is affected (stops 'Suchen', the commute-new submit, notification
+  actions, delete confirm). The reviewer of T-0036 suspects the same cause behind
+  the 'In Telegram öffnen' weight difference on notifications-telegram-pending.
+acceptance:
+- uv run pytest -q tests/test_design.py -k form_controls_inherit_font
+- uv run pytest -q
+allowed_paths:
+- src/pendel/static/css/style.css
+- tests/test_design.py
+protected_paths:
+- docs/CHARTER.md
+- Dockerfile
+- deploy/**
+- .github/**
+- pyproject.toml
+- uv.lock
+- src/pendel/migrations/**
+- src/pendel/hafas/**
+- src/pendel/notify/**
+- src/pendel/engine.py
+- src/pendel/scheduler.py
+- src/pendel/templates/impressum.html
+- src/pendel/templates/datenschutz.html
+- tests/fixtures/**
+- tests/test_web_a11y.py
+rank: 2
+prior_blocking:
+- 'Visual verification required by the charter and Lessons 1, 2 and 7 is missing.
+  The charter says every visual task checks its pages at 360px and 1280px, in light
+  and dark mode, and reports what it saw. Lesson 7 asks for the defect to be confirmed
+  by eye before and after the fix. The worker took one 360px light screenshot of a
+  static test page and no before shot. The real pages were never checked: index (''Meine
+  Daten löschen'' / ''Delete my data''), confirm, stops (''Suchen''), commute_new
+  submit and time/number inputs, commutes (pause/delete) and notifications (unlink/test/ntfy/Telegram).
+  Keep the CSS and the test as they are. Render the affected real pages with `ns-screenshot
+  [--width 360|1280] [--dark] <target> .shots/<name>.png`, before (with the two `font-family:
+  inherit` lines removed locally) and after, in light and dark, de and en. Report
+  for each one that the button and input text now matches the body system-ui font.'
+- The task's explicit check on notifications-telegram-pending was not done. The note
+  asks to confirm by eye after the fix whether 'In Telegram öffnen' / 'Open in Telegram'
+  still looks lighter than the neighbouring primary buttons. The worker checked only
+  a static test page and says the bold check was inconclusive because the font did
+  not render bold. Screenshot the real notifications page in the Telegram-pending
+  state at 360px and 1280px, light and dark. State plainly whether the weight difference
+  is gone. If it is still there, file it as a followup naming the page, viewport,
+  mode and language, rather than leaving it unconfirmed.
+saved_attempt: d85d086
+merged_sha: 1764bf5
+merged_at: 2026-11-09T10:10:55+0100

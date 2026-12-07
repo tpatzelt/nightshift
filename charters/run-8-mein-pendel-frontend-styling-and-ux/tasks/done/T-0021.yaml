@@ -1,0 +1,74 @@
+depends_on: []
+new_tests_required: true
+attempts: 0
+notes:
+- Python changes are limited to template plumbing in the notifications routes of app.py.
+  On success, the test route redirects to `/notifications?test=sent&channel={id}`,
+  and the page passes that channel id to the template. On ChannelSendError, pass `test_error_channel_id`
+  along with test_error. Do not change the send logic, the notify package or the DB.
+- 'Make each channel a `<li class="card channel-card" data-channel-kind=...>` with
+  an <h2> showing the kind label. Add a badge with icon and text: `channel-linked`
+  with ✓ and ''Verknüpft''/''Linked'' plus the masked target, or `channel-unlinked`
+  with a distinct icon and ''Nicht verknüpft''/''Not linked''. Add the unlinked label
+  as a new i18n key in DE and EN, and colour the badges only through existing tokens.'
+- 'Render the test result (role=status for success, role=alert for an error) inside
+  the card of the channel it belongs to, and nowhere else. Update the tests that pin
+  `location == ''/notifications?test=sent''` and ''Telegram: Ausstehend'' to the new
+  behaviour. Add DE and EN tests, using the fake channel, that slice the page by channel
+  card and assert the result appears only in that card. Keep data-channel-kind and
+  the unlink GET form with button-danger, because test_design pins them.'
+- Never contact Telegram or ntfy. Use only the existing fake channels.
+- Screenshot /notifications with one linked and one unlinked channel at 360px and
+  1280px in light and dark mode. Use a static render if the cookie blocks ns-screenshot.
+  Save the PNGs under /work, open them, record what you checked in the commit body,
+  and delete them.
+created: 2026-10-12T16:47:24+0200
+max_diff_lines: 300
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0021
+project: mein-pendel
+charter_goal: G4
+roadmap_ref: M4
+title: 'Notifications: channel cards with a linked/unlinked badge and the test-message
+  result inline in its card'
+why: 'G4: each channel must show its linked or unlinked state at a glance, and ''send
+  test message'' must report its result inline. Today a channel is a plain line such
+  as ''Telegram: Ausstehend'', and the result of a test is shown once above the whole
+  list instead of in the channel it was sent through.'
+acceptance:
+- uv run pytest -q tests/test_web_notifications.py tests/test_notification_flow.py
+  tests/test_design.py
+- uv run pytest -q
+allowed_paths:
+- src/pendel/templates/notifications.html
+- src/pendel/static/css/style.css
+- src/pendel/i18n.py
+- src/pendel/app.py
+- tests/test_web_notifications.py
+- tests/test_notification_flow.py
+- tests/test_design.py
+protected_paths:
+- src/pendel/engine.py
+- src/pendel/scheduler.py
+- src/pendel/runner.py
+- src/pendel/tracker.py
+- src/pendel/alternatives.py
+- src/pendel/db.py
+- src/pendel/commute.py
+- src/pendel/hafas/**
+- src/pendel/notify/**
+- src/pendel/telegram_link.py
+- src/pendel/telegram_poll.py
+- src/pendel/migrations/**
+- src/pendel/static/icons/**
+- tests/fixtures/**
+- Dockerfile
+- deploy/**
+- docs/**
+- pyproject.toml
+- uv.lock
+rank: 4
+merged_sha: 23622a2
+merged_at: 2026-10-12T16:55:10+0200

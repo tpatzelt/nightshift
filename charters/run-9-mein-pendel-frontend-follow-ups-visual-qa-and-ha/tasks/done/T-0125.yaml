@@ -1,0 +1,50 @@
+depends_on:
+- T-0079
+new_tests_required: false
+attempts: 0
+notes:
+- 'Write one line per followup: source task, a short summary, and the decision (adopted
+  by T-0126, or declined with a reason).'
+- 'T-0099: the regex whitespace between <li> and <a> is declined, because the exact
+  equality check already catches any mismatch. The extra lang=en Traceback check is
+  accepted as it is, since it is stricter. The parametrization is adopted by T-0126.'
+- 'T-0120: the G4 label note is acknowledged with no change. The h1 text comparison
+  is adopted by T-0126. The checked-regex-in-attribute note is declined as unlikely.'
+- 'T-0122: the class-tolerant return-hint regex is declined, because a failure names
+  itself clearly. The _hidden_inputs attribute-order note is declined: it matches
+  the current templates.'
+- 'T-0123: long lines are declined, since the project sets no line-length limit. Nested
+  parentheses are declined as cosmetic. A positive no-lines marker for edit-no-lines
+  is declined: the 503 status plus the absence of name="lines" is enough for a nav-marking
+  test.'
+- Append to the file in its existing format. Do not rewrite other entries.
+created: 2026-11-09T23:12:52+0100
+max_diff_lines: 80
+timeout_min: 20
+max_turns: 30
+status: done
+id: T-0125
+project: mein-pendel
+charter_goal: G5
+roadmap_ref: M5
+title: Record one-line decisions for the T-0099, T-0120, T-0122 and T-0123 followups
+  not adopted by T-0126
+why: G5 requires a done or declined decision for every followup raised in this run.
+  T-0126 adopts the T-0099 de/en parametrization and the T-0120 heading-text followup.
+  The rest need a recorded one-line decision.
+acceptance:
+- test -f docs/followup-decisions.md
+- grep -q 'T-0099' docs/followup-decisions.md
+- grep -q 'T-0120' docs/followup-decisions.md
+- grep -q 'T-0122' docs/followup-decisions.md
+- grep -q 'T-0123' docs/followup-decisions.md
+- uv run pytest -q
+allowed_paths:
+- docs/followup-decisions.md
+protected_paths:
+- docs/CHARTER.md
+- src/**
+- tests/**
+rank: 25
+merged_sha: c06924e
+merged_at: 2026-11-09T23:42:11+0100

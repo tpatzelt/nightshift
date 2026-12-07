@@ -1,0 +1,59 @@
+depends_on: []
+new_tests_required: true
+attempts: 0
+notes:
+- 'Likely root cause, to be confirmed (lesson 10): style.css has `.skip-until-form
+  > .field-error, .skip-all-form > .field-error { flex-basis: 100%; margin: 0; }`,
+  and the flex row gap is var(--space-1), so the button follows the error with only
+  the row gap. Give the error a token-based bottom margin so the error-to-button distance
+  matches var(--space-3), for example `margin: 0 0 calc(var(--space-3) - var(--space-1))`,
+  or a cleaner token-only equivalent.'
+- The rule is shared with the per-card skip-until form, so check commutes-skip-error
+  too.
+- Before the fix, render and open commutes-skip-all-error in all 8 combinations. After
+  it, render and open commutes-skip-all-error and commutes-skip-error in all 8 (24
+  shots). Report the opened and rendered counts (lesson 2) and one row per shot (lesson
+  3) in a 'Re-check (T-0181)' section of docs/visual-qa/commutes.md.
+- Add a CSS test in tests/test_design.py that locates the `.skip-all-form > .field-error`
+  rule tolerantly (lesson 12) and asserts its bottom margin uses a --space token and
+  is not 0. Give it a failure message.
+- Move the defect's row from 'Open (T-0177)' into the main ledger table in docs/visual-qa/defects.md
+  with its root cause and 'Fixed by T-0181'.
+created: 2026-11-10T06:55:27+0100
+max_diff_lines: 250
+timeout_min: 60
+max_turns: 90
+status: done
+id: T-0181
+project: mein-pendel
+charter_goal: G1
+roadmap_ref: M1
+title: 'Fix: the skip-all error message sits about 8px above the ''Alle aussetzen''
+  / ''Skip all'' button instead of the 16px token spacing on commutes-skip-all-error,
+  360px and 1280px, light and dark, de and en'
+why: The T-0177 audit left this defect Open in docs/visual-qa/defects.md. Charter
+  G1 requires a merged fix or a recorded decision for every defect found.
+acceptance:
+- uv run pytest -q
+- uv run pytest -q tests/test_design.py
+- uv run python tests/visual_pages.py .shots/pages && test -f .shots/pages/commutes-skip-all-error.de.html
+  && test -f .shots/pages/commutes-skip-error.en.html
+- grep -q 'T-0181' docs/visual-qa/commutes.md
+- grep -q 'T-0181' docs/visual-qa/defects.md
+- test -z "$(git ls-files '*.png' | grep -v '^src/pendel/static/icons/')"
+allowed_paths:
+- src/pendel/static/css/style.css
+- tests/test_design.py
+- docs/visual-qa/commutes.md
+- docs/visual-qa/defects.md
+protected_paths:
+- src/pendel/templates/**
+- src/pendel/app.py
+- tests/test_web_a11y.py
+- tests/fixtures/**
+- Dockerfile
+- deploy/**
+- docs/CHARTER.md
+rank: 4
+merged_sha: 61b90a3
+merged_at: 2026-11-10T09:46:20+0100

@@ -1,0 +1,122 @@
+depends_on:
+- T-0012
+new_tests_required: true
+attempts: 1
+notes:
+- 'Add GET /commutes/{commute_id}/delete. It renders a new generic template, src/pendel/templates/confirm.html
+  (extends base.html), with a heading, a sentence naming the commute (''origin → destination''),
+  a POST form to the existing /commutes/{id}/delete with a .button-danger submit,
+  and a .button-secondary cancel link back to /commutes. T-0014 will reuse this template
+  for unlink, so keep it generic: pass heading, text, action, submit label and cancel
+  href.'
+- For a foreign or unknown id, or a request without a uid cookie, the GET redirects
+  to /commutes with 303, as the POST does now (_require_owned_commute_redirect). Never
+  show another user's commute.
+- On /commutes, the delete control becomes a link (class button button-danger) to
+  the confirm page. It keeps the aria-label the delete button has today. Update test_commutes_page_pause_and_delete_buttons_have_named_aria_labels_de_and_en
+  only as far as the button→link change requires, and do not weaken what it asserts.
+- The POST /commutes/{id}/delete behaviour stays unchanged, and existing tests that
+  post to it must keep passing.
+- 'Name the new tests with ''confirm''. In DE and EN they check: the list links to
+  the confirm page; the confirm page shows the commute title and a POST form, and
+  does not delete anything; posting the form deletes; foreign and unknown ids redirect.'
+- Every new string goes into i18n.py in both 'de' and 'en'. The confirm page must
+  pass the 360px viewport/fixed-width check.
+- Check the confirm page with ns-screenshot at --width 360 and --width 1280, with
+  and without --dark. Write the PNGs inside /work, view them, delete them before committing.
+- "attempt 1: reviewer said revise: Behaviour is correct and stays in scope. The GET\
+  \ confirm route reuses _require_owned_commute_redirect and db.get_commute, so foreign\
+  \ ids, unknown ids and requests without a cookie all get a 303 to /commutes and\
+  \ never see another user's commute. The GET deletes nothing, and the POST handler\
+  \ is unchanged. confirm.html is generic (heading, text, action, submit and cancel\
+  \ are all passed in), so T-0014 can reuse it, and every new string exists in both\
+  \ DE and EN using the app's existing word 'Verbindung'. Using a GET form instead\
+  \ of a link is a justified and recorded deviation that keeps test_design.py passing\
+  \ unweakened. Three of the four new tests would fail if the change were reverted.\
+  \ The one remaining issue is the visual check the charter requires: the worker skipped\
+  \ it and said so honestly. My own screenshots were written to /tmp/shots, but the\
+  \ guard would not let me open them, and /work is read-only here, so they could not\
+  \ be saved inside it. All 575 tests pass.\nBlocking, fix all of these:\n  1. src/pendel/templates/confirm.html:\
+  \ the new page was never visually checked, which breaks the charter constraint 'Every\
+  \ visual task checks its pages at 360px and 1280px, in light and dark mode', the\
+  \ task note and lesson 1. The worker says it did not view the page at 1280px or\
+  \ in dark mode, and that its one 360px shot was of a stand-in HTML file that it\
+  \ never opened. As a result, nobody has seen how the .button-danger submit and the\
+  \ .button-secondary cancel link sit side by side inside the form. At 360px they\
+  \ could wrap or touch with no spacing, and nobody has checked that the danger border\
+  \ and text keep their contrast in dark mode. I tried to check this myself but could\
+  \ not open the screenshots: this sandbox's /work is read-only and the guard blocks\
+  \ reads outside it. To fix: start the app with a seeded commute, run ns-screenshot\
+  \ on /commutes/{id}/delete at --width 360 and --width 1280, with and without --dark,\
+  \ writing the PNGs inside /work. Open all four images. If the two controls crowd,\
+  \ wrap badly or touch, add a small spacing rule in style.css that uses existing\
+  \ tokens only. Delete the PNGs before committing and report in the summary what\
+  \ you saw."
+- 'attempt 1 handoff from the worker:
+
+  T-0013 done: confirm page, GET form on /commutes (test_design needs a form), tests
+  added.'
+created: 2026-10-12T14:42:25+0200
+max_diff_lines: 400
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0013
+project: mein-pendel
+charter_goal: G3
+roadmap_ref: M3
+title: No-JS confirmation page before deleting a commute
+why: 'G3 definition of done: delete must go through a confirmation page without JS.
+  Right now the delete button on /commutes posts straight to /commutes/{id}/delete
+  and the commute is gone after one tap.'
+acceptance:
+- uv run pytest -q tests/test_web_commutes.py -k confirm
+- uv run pytest -q tests/test_web_commutes.py tests/test_web_a11y.py tests/test_design.py
+- uv run pytest -q
+allowed_paths:
+- src/pendel/app.py
+- src/pendel/i18n.py
+- src/pendel/templates/commutes.html
+- src/pendel/templates/confirm.html
+- src/pendel/static/css/style.css
+- tests/test_web_commutes.py
+- tests/test_web_a11y.py
+protected_paths:
+- src/pendel/engine.py
+- src/pendel/scheduler.py
+- src/pendel/runner.py
+- src/pendel/tracker.py
+- src/pendel/alternatives.py
+- src/pendel/db.py
+- src/pendel/commute.py
+- src/pendel/hafas/**
+- src/pendel/notify/**
+- src/pendel/telegram_link.py
+- src/pendel/telegram_poll.py
+- src/pendel/migrations/**
+- tests/fixtures/**
+- Dockerfile
+- deploy/**
+- docs/**
+- pyproject.toml
+- uv.lock
+rank: 4
+prior_blocking:
+- 'src/pendel/templates/confirm.html: the new page was never visually checked, which
+  breaks the charter constraint ''Every visual task checks its pages at 360px and
+  1280px, in light and dark mode'', the task note and lesson 1. The worker says it
+  did not view the page at 1280px or in dark mode, and that its one 360px shot was
+  of a stand-in HTML file that it never opened. As a result, nobody has seen how the
+  .button-danger submit and the .button-secondary cancel link sit side by side inside
+  the form. At 360px they could wrap or touch with no spacing, and nobody has checked
+  that the danger border and text keep their contrast in dark mode. I tried to check
+  this myself but could not open the screenshots: this sandbox''s /work is read-only
+  and the guard blocks reads outside it. To fix: start the app with a seeded commute,
+  run ns-screenshot on /commutes/{id}/delete at --width 360 and --width 1280, with
+  and without --dark, writing the PNGs inside /work. Open all four images. If the
+  two controls crowd, wrap badly or touch, add a small spacing rule in style.css that
+  uses existing tokens only. Delete the PNGs before committing and report in the summary
+  what you saw.'
+saved_attempt: ac8318d
+merged_sha: 9a1a193
+merged_at: 2026-10-12T16:36:02+0200

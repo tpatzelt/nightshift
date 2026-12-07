@@ -1,0 +1,75 @@
+depends_on: []
+new_tests_required: true
+attempts: 0
+notes:
+- Render `<ul class="cards">` with one `<li class="card commute-card" data-commute-id="...">`
+  per commute (add `commute-paused` when paused). Each card has an <h2> with item.title
+  and a <dl class="commute-summary"> with labelled lines, days and window. Add new
+  DE and EN i18n keys for the three labels, e.g. Linien/Lines, Tage/Days, Zeitfenster/Time
+  window.
+- For a paused card, show the badge `<p class="status-paused"><span aria-hidden="true">⏸</span>
+  Pausiert/Paused</p>` with text, never color alone. Use only token-based styling,
+  such as a dashed border. Do not use opacity that breaks AA contrast.
+- 'Put the edit link, the pause/resume form and the delete GET form in one `<div class="actions">`
+  flex row with `flex-wrap: wrap; gap: var(--space-2)`. Keep the delete control a
+  GET form with button-danger, the ✕ span and its aria-label, because tests/test_design.py::_button_tag
+  pins it. Wrap the submit and cancel controls in confirm.html in the same `.actions`
+  class so their spacing is explicit (a T-0013 reviewer followup).'
+- Keep test_commutes_page_shows_paused_label meaningful. It counts 'Pausiert' and
+  'Paused' == 1, so do not add a second occurrence (for example in an aria-label).
+  Add tests that slice each card by data-commute-id and assert its lines, days, window
+  and summary labels in both DE and EN, and that only the paused card carries the
+  status-paused badge.
+- Screenshot /commutes with one active and one paused commute at 360px and 1280px
+  in light and dark mode. Build a static render if the uid cookie blocks ns-screenshot.
+  Save the PNGs under /work, open them, check that the action row does not crowd at
+  360px, list what you checked in the commit body, and delete the PNGs before committing.
+created: 2026-10-12T16:47:24+0200
+max_diff_lines: 300
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0020
+project: mein-pendel
+charter_goal: G4
+roadmap_ref: M4
+title: 'My commutes as cards: title, lines/days/window summary, paused badge, uncrowded
+  action row'
+why: 'G4: the commutes list must be cards with a scannable summary of lines, days
+  and window. Edit, pause/resume and delete must be reachable without crowding, and
+  a paused commute must look paused. Today commutes.html is a bare <ul> of <p> tags,
+  and the paused text is an unstyled paragraph.'
+acceptance:
+- uv run pytest -q tests/test_web_commutes.py tests/test_design.py
+- uv run pytest -q
+allowed_paths:
+- src/pendel/templates/commutes.html
+- src/pendel/templates/confirm.html
+- src/pendel/static/css/style.css
+- src/pendel/i18n.py
+- tests/test_web_commutes.py
+- tests/test_design.py
+protected_paths:
+- src/pendel/app.py
+- src/pendel/engine.py
+- src/pendel/scheduler.py
+- src/pendel/runner.py
+- src/pendel/tracker.py
+- src/pendel/alternatives.py
+- src/pendel/db.py
+- src/pendel/commute.py
+- src/pendel/hafas/**
+- src/pendel/notify/**
+- src/pendel/telegram_link.py
+- src/pendel/telegram_poll.py
+- src/pendel/migrations/**
+- src/pendel/static/icons/**
+- tests/fixtures/**
+- Dockerfile
+- deploy/**
+- docs/**
+- pyproject.toml
+- uv.lock
+rank: 3
+merged_sha: b17794f
+merged_at: 2026-10-12T16:52:17+0200

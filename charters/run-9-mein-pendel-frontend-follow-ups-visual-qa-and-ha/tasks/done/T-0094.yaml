@@ -1,0 +1,87 @@
+depends_on:
+- T-0071
+- T-0072
+- T-0091
+new_tests_required: false
+attempts: 1
+notes:
+- 'Find the tests by name: test_commutes_new_form_renders_in_german_and_english, test_edit_form_prefills_saved_lines_weekdays_window_and_delay_de_and_en,
+  test_post_with_no_lines_selected_returns_400_and_inserts_no_row_in_de_and_en.'
+- The messages name the language and the page, for example 'German edit form shows
+  the English heading'.
+- 'No-lines 400 test: assert the full translated error string. If the template renders
+  commute_error_lines for the lines field, assert that exact text for each language.'
+- In _described_error, give the aria-invalid assert a message that names the field.
+- "attempt 1: reviewer said revise: The diff is small and stays in scope, and it does\
+  \ most of the task. The heading and cross-language asserts in the new-form and edit-form\
+  \ tests now have messages that name the language and the page. The no-lines test\
+  \ now pins the full commute_new_error string per language from i18n, which is stricter\
+  \ than the old prefix match. _described_error's aria-invalid assert now names the\
+  \ field. Nothing was loosened. One gap blocks the merge: the template renders commute_error_lines\
+  \ for the lines field, so the task's conditional note applies, and the worker skipped\
+  \ that assert without checking. All gates pass: 791 tests.\nBlocking, fix all of\
+  \ these:\n  1. tests/test_web_commutes.py, test_post_with_no_lines_selected_returns_400_and_inserts_no_row_in_de_and_en:\
+  \ the task note says to assert the exact commute_error_lines text for each language\
+  \ if the template renders it for the lines field, and it does. POST /commutes in\
+  \ src/pendel/app.py passes field_errors=_commute_field_errors(...), which sets errors[\"\
+  lines\"] = t(\"commute_error_lines\") when no lines are chosen, and src/pendel/templates/commute_new.html\
+  \ renders it as <p class=\"error field-error\" id=\"err-lines\">. The worker says\
+  \ it never checked this and pinned only commute_new_error. So if the lines field\
+  \ error stopped rendering, or rendered in the wrong language, this no-lines test\
+  \ would still pass. Fix: add assertions that translate(\"de\", \"commute_error_lines\"\
+  ) is in response_de.text and translate(\"en\", \"commute_error_lines\") is in response_en.text.\
+  \ Better still, assert the exact '<p class=\"error field-error\" id=\"err-lines\"\
+  >…</p>' element. Add the cross-language `not in` checks too, and give every assert\
+  \ a message that names the language and the no-lines 400 page."
+- 'attempt 1 handoff from the worker:
+
+  T-0094 done: messages added, full string asserted; all tests pass.'
+created: 2026-11-09T14:44:23+0100
+max_diff_lines: 150
+timeout_min: 30
+max_turns: 50
+status: done
+id: T-0094
+project: mein-pendel
+charter_goal: G4
+roadmap_ref: M4
+title: Add the missing messages in test_web_commutes.py heading and cross-language
+  asserts, pin the full no-lines error, and add a message to _described_error
+why: 'G4: the T-0057 heading asserts and the `not in` cross-language asserts in tests/test_web_commutes.py
+  have no failure messages. The no-lines 400 test matches only a prefix of commute_new_error.
+  In tests/test_web_setup_flow.py, `_described_error` asserts `aria-invalid="true"`
+  with no message.'
+acceptance:
+- uv run pytest -q
+- uv run pytest -q tests/test_web_commutes.py tests/test_web_setup_flow.py
+allowed_paths:
+- tests/test_web_commutes.py
+- tests/test_web_setup_flow.py
+protected_paths:
+- docs/CHARTER.md
+- src/**
+- tests/test_design.py
+- tests/test_web_a11y.py
+- deploy/**
+- Dockerfile
+- .github/**
+- pyproject.toml
+- uv.lock
+rank: 16
+prior_blocking:
+- 'tests/test_web_commutes.py, test_post_with_no_lines_selected_returns_400_and_inserts_no_row_in_de_and_en:
+  the task note says to assert the exact commute_error_lines text for each language
+  if the template renders it for the lines field, and it does. POST /commutes in src/pendel/app.py
+  passes field_errors=_commute_field_errors(...), which sets errors["lines"] = t("commute_error_lines")
+  when no lines are chosen, and src/pendel/templates/commute_new.html renders it as
+  <p class="error field-error" id="err-lines">. The worker says it never checked this
+  and pinned only commute_new_error. So if the lines field error stopped rendering,
+  or rendered in the wrong language, this no-lines test would still pass. Fix: add
+  assertions that translate("de", "commute_error_lines") is in response_de.text and
+  translate("en", "commute_error_lines") is in response_en.text. Better still, assert
+  the exact ''<p class="error field-error" id="err-lines">…</p>'' element. Add the
+  cross-language `not in` checks too, and give every assert a message that names the
+  language and the no-lines 400 page.'
+saved_attempt: 833a70e
+merged_sha: 7c4b620
+merged_at: 2026-11-09T19:40:17+0100

@@ -1,0 +1,73 @@
+depends_on:
+- T-0011
+new_tests_required: true
+attempts: 0
+notes:
+- Stdlib only. Do not add dependencies, and do not touch pyproject.toml or uv.lock.
+  This task replaces parked T-0018. Start from master; src/berlinbikes/backoff.py
+  does not exist there yet.
+- 'Backoff(base=120, factor=2, cap=1800, rng: random.Random) with full jitter. next_delay(retry_after:
+  float | None = None) -> float returns uniform(0, min(cap, base*factor**attempts)).
+  The first call uses bound=base. With a Retry-After, the delay is max(retry_after,
+  computed), still capped at cap. reset() is called after a success. A public, readable
+  attempts counter counts next_delay calls; the collector reports it in gap rows.'
+- 'parse_retry_after(value: str, now: datetime) -> float | None MUST be total: it
+  returns a float or None and never raises for any str input. For delta-seconds, accept
+  only ASCII digits (value.isascii() and re.fullmatch(r''[0-9]+'', value)), and return
+  None if the result is not finite. For an HTTP-date, use email.utils.parsedate_to_datetime,
+  treat a naive date as UTC, and clamp a past date to 0. Put the parse, the astimezone
+  call AND the subtraction inside one try block that catches (TypeError, ValueError,
+  OverflowError, IndexError) and returns None.'
+- 'Clock protocol: now() -> aware UTC datetime, sleep(seconds). Add a SystemClock
+  and a FakeClock that records sleeps and advances now() without waiting. T-0019 and
+  T-0006 import these from berlinbikes.backoff.'
+- 'Tests, table-driven: literal floats for a seeded Random(42) delay sequence. A MaxRandom
+  stub that pins the bounds 120/240/480/960/1800, then 1800 exactly at the cap. Reset
+  after success. Retry-After overriding a shorter delay but still capped. Parsing
+  of seconds, an HTTP-date, a naive HTTP-date and a past date (gives 0). An invalid
+  list that MUST include '''', ''abc'', ''-5'', ''1.5'', ''²'', ''١٢٠'', ''1''*400,
+  ''Fri, 31 Dec 9999 23:59:59 -2359'' and ''Mon, 01 Jan 0001 00:00:00 +2359'', each
+  returning None. A FakeClock test that monkeypatches time.sleep to fail if it is
+  called.'
+- 'Prior review history, so the worker does not repeat it: attempt 1 failed on str.isdigit()
+  accepting non-ASCII digits and on a weak cap test. Attempt 2 failed because OverflowError
+  escaped from the timezone conversion. Both are covered by the notes above.'
+created: 2026-10-02T08:02:55+0200
+max_diff_lines: 300
+timeout_min: 30
+max_turns: 40
+status: done
+id: T-0020
+project: berlin-bike-data
+charter_goal: G1
+roadmap_ref: M1
+title: 'Backoff policy module (rework of parked T-0018): exponential backoff with
+  jitter, cap, total Retry-After parsing, injectable Clock/FakeClock'
+why: G1 requires the collector to back off on errors, and later the G2 Bright Sky
+  client needs the same backoff. T-0018 was parked after attempt 2 because one remaining
+  defect let parse_retry_after raise on garbage headers instead of returning None.
+  A bad header from the server would then crash the GBFS client and the collector.
+  backoff.py does not exist on master, and T-0019 and T-0006 are blocked behind it.
+acceptance:
+- uv run pytest -q tests/test_backoff.py
+- uv run pytest -q
+allowed_paths:
+- src/berlinbikes/backoff.py
+- tests/test_backoff.py
+protected_paths:
+- docs/CHARTER.md
+- LICENSE
+- README.md
+- tests/fixtures/**
+- '*.sql'
+- '*.sh'
+- '*.rb'
+- analysis/**
+- nyct2010_15b/**
+- taxi_zones/**
+- data/**
+- pyproject.toml
+- uv.lock
+rank: 0
+merged_sha: 2f55a82
+merged_at: 2026-10-02T08:07:50+0200

@@ -1,0 +1,61 @@
+depends_on: []
+new_tests_required: true
+attempts: 0
+notes:
+- This continues T-0018's saved commits, which already add the lead, the callouts,
+  the contents nav and the h2 self-links, plus a test in test_site_article.py. Do
+  not redo that work.
+- 'The remaining fix is in tests/test_site_layout.py test_footer_links_resolve_to_generated_files:
+  skip hrefs that start with ''#'' when checking that files exist. Also assert that
+  each ''#id'' href on a page matches an element id on the same page, so the test
+  is no weaker than before.'
+- Per lesson 11, check `git diff --stat $(git merge-base HEAD main) HEAD` against
+  allowed_paths and max_diff_lines before you finish.
+- Check index.html and index.en.html at 360px and 1280px, light and dark, for both
+  the empty-data and the synthetic build (lesson 6). The callouts must never show
+  'None' or an empty number below the 14-day guard.
+created: 2026-10-11T17:56:26+0200
+max_diff_lines: 500
+timeout_min: 60
+max_turns: 60
+status: done
+id: T-0029
+project: berlin-bike-data
+charter_goal: G3
+roadmap_ref: M3
+title: 'Finish T-0018: let the footer-link test skip in-page ''#'' anchors so the
+  article lead, key-number callouts and section contents list can land'
+why: G3 asks for a lead paragraph, key-number callouts at the top of the article,
+  and section anchors. T-0018's saved commits already add all three. Both attempts
+  were blocked only because tests/test_site_layout.py::test_footer_links_resolve_to_generated_files
+  treats the new in-page '#id' hrefs as files, and that test file was outside allowed_paths.
+acceptance:
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_article.py tests/test_site_i18n.py
+  tests/test_site_layout.py
+- timeout 1800 env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q -x
+allowed_paths:
+- src/berlinbikes/site/templates/index.html
+- src/berlinbikes/site/static/site.css
+- src/berlinbikes/site/i18n.py
+- src/berlinbikes/site/builder.py
+- tests/test_site_article.py
+- tests/test_site_i18n.py
+- tests/test_site_layout.py
+protected_paths:
+- src/berlinbikes/analysis/**
+- src/berlinbikes/collector.py
+- src/berlinbikes/gbfs.py
+- src/berlinbikes/weather.py
+- src/berlinbikes/storage.py
+- src/berlinbikes/cells.py
+- Dockerfile
+- deploy/**
+- .github/**
+- '**/__pycache__/**'
+- pyproject.toml
+- uv.lock
+- data/**
+continue_from: T-0018
+rank: 0
+merged_sha: 7f58899
+merged_at: 2026-10-11T18:39:46+0200

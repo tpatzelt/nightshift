@@ -1,0 +1,57 @@
+depends_on:
+- T-0034
+new_tests_required: true
+attempts: 0
+notes:
+- Give methodology.html exactly one <h1>. Reuse an existing catalog key if one reads
+  well as a page heading; otherwise add a key with both de and en (lesson 9). Keep
+  the existing h2/h3 order below it, and do not change any existing paragraph copy.
+- Mark the first paragraph as the lead with the same class or style the article lead
+  uses (index.html .lead-text), so both pages share it.
+- 'Style the table under a class such as .sources-table: left-aligned text cells,
+  a rule under the thead, overflow-wrap:anywhere on the URL cell, and the existing
+  main > table overflow behaviour kept. Do not change the global numeric th/td alignment
+  that the article tables rely on.'
+- 'Tests: both languages have one h1, the table carries the class, and the CSS rule
+  for that class sets text-align:left and overflow-wrap. Assert that each element
+  exists first.'
+- Screenshot methodology.html and methodology.en.html at 360px and 1280px in light
+  and dark mode (lesson 6).
+created: 2026-10-11T23:47:57+0200
+max_diff_lines: 300
+timeout_min: 60
+max_turns: 60
+status: done
+id: T-0035
+project: berlin-bike-data
+charter_goal: G5
+roadmap_ref: M5
+title: 'Methodology page typography: an h1, a lead paragraph style, and a styled data-sources
+  table with left-aligned text and wrapping URLs'
+why: G5 asks that the methodology page get the same typographic care as the article.
+  Today it starts at an h2 with no h1. Its data-sources table is right-aligned, because
+  the global th/td rule is meant for numbers, so long URLs overflow at 360px.
+acceptance:
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_methodology.py
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_layout.py tests/test_site_i18n.py
+  tests/test_site_meta.py
+allowed_paths:
+- src/berlinbikes/site/templates/methodology.html
+- src/berlinbikes/site/static/site.css
+- src/berlinbikes/site/i18n.py
+- tests/test_site_methodology.py
+protected_paths:
+- src/berlinbikes/analysis/**
+- src/berlinbikes/collector.py
+- src/berlinbikes/gbfs.py
+- src/berlinbikes/weather.py
+- src/berlinbikes/storage.py
+- src/berlinbikes/cells.py
+- deploy/**
+- Dockerfile
+- src/berlinbikes/site/templates/impressum.html
+- src/berlinbikes/site/templates/datenschutz.html
+- src/berlinbikes/site/sources.py
+rank: 1
+merged_sha: 9996dce
+merged_at: 2026-10-12T00:05:43+0200

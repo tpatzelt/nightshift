@@ -1,0 +1,116 @@
+depends_on:
+- T-0041
+new_tests_required: false
+attempts: 1
+notes:
+- Render the pages with `uv run python tests/visual_pages.py /tmp/pages`. Rendered
+  HTML stays in /tmp.
+- 'Write the screenshots inside the worktree, which is gitignored by T-0041: `mkdir
+  -p .shots && ns-screenshot --full-page --width 360 /tmp/pages/<file> .shots/<name>.png`.
+  Repeat with `--width 1280` and with and without `--dark`. The language is the `.de`/`.en`
+  in the file name. Batch all calls in one shell loop.'
+- Read every PNG under .shots/. If the guard refuses to Read them, stop and report
+  blocked with the exact error. Do not try another path, and never write an audit
+  row for a screenshot you did not see.
+- Check for overflow or horizontal scroll, overprinting, header/main/footer misalignment,
+  broken wrapping of long German words (e.g. 'Benachrichtigungen'), contrast, status
+  shown by color alone, and spacing that does not follow the --space-* tokens.
+- 'Record one table row per scenario and combination, in exactly this format: `| <scenario>
+  | <360|1280> | <light|dark> | <de|en> | ok |` or `| ... | defect: <one line> |`.'
+- Do NOT fix defects here. Report each one as a followup that names the page, viewport,
+  mode, language and defect. The Impressum and Datenschutz placeholder text stays
+  as it is, so a defect on those pages may only concern layout.
+- Never commit screenshots. `git status` must not show .shots/.
+- 'Scenarios to cover: index, about, impressum, datenschutz.'
+- "attempt 1: reviewer said revise: Format, coverage (32 rows, 4 scenarios), scope\
+  \ (one allowed file), no fixes and no committed screenshots all check out, and the\
+  \ gates pass. I could not take new screenshots: the guard refused to Read PNGs under\
+  \ /tmp/rv, because it only allows paths inside /work. So I checked the worker's\
+  \ own PNGs under /work/.shots/ instead: impressum-de-1280-light, impressum-de-360-light\
+  \ and index-en-360-dark. They confirm the recorded header misalignment at 1280,\
+  \ the loose wrapped h1 at 360 on impressum (de), the uneven gaps in the English\
+  \ footer, and that the German h1 does not wrap at 1280. One defect is missing: the\
+  \ worker spotted the delete button's different font but dismissed it as deliberate.\
+  \ The CSS shows `<button>` never inherits the font family, so all eight index rows\
+  \ need that defect recorded.\nBlocking, fix all of these:\n  1. docs/visual-qa/static-pages.md,\
+  \ all eight index rows: the audit misses a typography defect. In the worker's .shots/index-en-360-dark.png,\
+  \ the 'Delete my data' / 'Meine Daten löschen' button uses a different font family\
+  \ from the other buttons on the page. The worker saw this and wrote it off as a\
+  \ deliberate destructive-action style. The CSS does not support that. In src/pendel/static/css/style.css,\
+  \ `.button-danger` (around line 480) sets only `font-weight: bold`. The shared `button`\
+  \ rule (lines 176-185) sets `font-size` but not `font-family`, and the file has\
+  \ no `font: inherit` anywhere. So the native `<button>` falls back to the browser's\
+  \ default form font, while the `.button` links around it inherit `var(--font-family)`\
+  \ from body. The bold weight is deliberate, but the change of font family is a defect.\
+  \ Fix: change every index row (360/1280 × light/dark × de/en) to record `defect:\
+  \ <button> (Meine Daten löschen / Delete my data) renders in the browser's default\
+  \ font instead of --font-family`. Add it to any defect already on the row, and file\
+  \ a followup naming page index, both viewports, both modes, both languages and this\
+  \ defect."
+created: 2026-11-09T08:43:01+0100
+max_diff_lines: 200
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0037
+project: mein-pendel
+charter_goal: G1
+roadmap_ref: M1
+title: 'Visual QA: screenshot the static pages in all eight combinations and record
+  defects'
+why: 'G1''s definition of done needs every page screenshotted at 360 and 1280px, light
+  and dark, de and en, with each defect recorded so it gets its own fix task. Scenarios:
+  index, about, impressum, datenschutz.'
+acceptance:
+- test -f docs/visual-qa/static-pages.md
+- sh -c 'for w in 360 1280; do for m in light dark; do for l in de en; do grep -q
+  "| $w | $m | $l |" docs/visual-qa/static-pages.md || exit 1; done; done; done'
+- grep -q "| index |" docs/visual-qa/static-pages.md
+- grep -q "| about |" docs/visual-qa/static-pages.md
+- grep -q "| impressum |" docs/visual-qa/static-pages.md
+- grep -q "| datenschutz |" docs/visual-qa/static-pages.md
+- uv run pytest -q
+allowed_paths:
+- docs/visual-qa/static-pages.md
+protected_paths:
+- src/pendel/db.py
+- src/pendel/migrations/**
+- src/pendel/engine.py
+- src/pendel/scheduler.py
+- src/pendel/runner.py
+- src/pendel/tracker.py
+- src/pendel/alternatives.py
+- src/pendel/commute.py
+- src/pendel/ratelimit.py
+- src/pendel/telegram_link.py
+- src/pendel/telegram_poll.py
+- src/pendel/hafas/**
+- src/pendel/notify/**
+- src/pendel/templates/impressum.html
+- src/pendel/templates/datenschutz.html
+- tests/fixtures/**
+- Dockerfile
+- deploy/**
+- .github/**
+- docs/CHARTER.md
+- pyproject.toml
+- uv.lock
+rank: 5
+prior_blocking:
+- 'docs/visual-qa/static-pages.md, all eight index rows: the audit misses a typography
+  defect. In the worker''s .shots/index-en-360-dark.png, the ''Delete my data'' /
+  ''Meine Daten löschen'' button uses a different font family from the other buttons
+  on the page. The worker saw this and wrote it off as a deliberate destructive-action
+  style. The CSS does not support that. In src/pendel/static/css/style.css, `.button-danger`
+  (around line 480) sets only `font-weight: bold`. The shared `button` rule (lines
+  176-185) sets `font-size` but not `font-family`, and the file has no `font: inherit`
+  anywhere. So the native `<button>` falls back to the browser''s default form font,
+  while the `.button` links around it inherit `var(--font-family)` from body. The
+  bold weight is deliberate, but the change of font family is a defect. Fix: change
+  every index row (360/1280 × light/dark × de/en) to record `defect: <button> (Meine
+  Daten löschen / Delete my data) renders in the browser''s default font instead of
+  --font-family`. Add it to any defect already on the row, and file a followup naming
+  page index, both viewports, both modes, both languages and this defect.'
+saved_attempt: 36e1d97
+merged_sha: 053fa0d
+merged_at: 2026-11-09T09:31:23+0100

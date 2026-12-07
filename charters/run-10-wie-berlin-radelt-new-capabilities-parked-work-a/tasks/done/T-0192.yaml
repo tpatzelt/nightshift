@@ -1,0 +1,51 @@
+depends_on: []
+new_tests_required: true
+attempts: 0
+notes:
+- 'Add .map-controls[hidden] to the selector list of the existing `.not-enough-data[hidden]`
+  / `.show-ortsteil[hidden]` rules near site.css:131 as one shared rule with display:
+  none (lesson 14). Do not add !important or a global [hidden] rule.'
+- 'In map.html, remove only ` style="display: none"` from the form tag and keep the
+  `hidden` attribute.'
+- 'In tests/test_site_layout.py, parse empty_site map.html and map.en.html with html.parser.
+  Assert that form.map-controls has `hidden` and no style attribute, and assert that
+  site.css has a rule whose selector list contains `.map-controls[hidden]` with display:
+  none. Strip comments before splitting selectors. Give each assertion a failure message
+  naming the page.'
+- Do not edit tests/test_site_map.py. test_controls_and_legend_hidden_below_the_guard
+  checks only `hidden`, and it must still pass.
+created: 2026-11-11T08:05:40+0100
+max_diff_lines: 100
+timeout_min: 30
+max_turns: 40
+status: done
+id: T-0192
+project: berlin-bike-data
+charter_goal: G3
+roadmap_ref: M3
+title: 'map.html and map.en.html, below the 14-day guard: hide form.map-controls through
+  a .map-controls[hidden] rule in site.css and drop the inline style="display: none"'
+why: 'T-0180 hid the controls below the guard with an inline style because .map-controls
+  { display: flex } overrides [hidden]. No test pins what actually hides the form
+  (T-0180 reviewer followups). site.css already uses this pattern for .not-enough-data[hidden]
+  and .show-ortsteil[hidden].'
+acceptance:
+- uv run pytest -q tests/test_site_layout.py
+allowed_paths:
+- src/berlinbikes/site/static/site.css
+- src/berlinbikes/site/templates/map.html
+- tests/test_site_layout.py
+protected_paths:
+- tests/__pycache__/**
+- tests/helpers/__pycache__/**
+- deploy/**
+- Dockerfile
+- .github/**
+- pyproject.toml
+- uv.lock
+- docs/CHARTER.md
+- src/berlinbikes/collector.py
+- tests/test_site_map.py
+rank: 1
+merged_sha: 73c93e6
+merged_at: 2026-11-11T08:20:02+0100

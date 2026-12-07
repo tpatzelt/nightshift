@@ -1,0 +1,47 @@
+depends_on: []
+new_tests_required: true
+attempts: 0
+notes:
+- 'Create src/pendel/holidays.py with `berlin_holiday(day: datetime.date) -> str |
+  None` and `BERLIN_HOLIDAY_KEYS` (a tuple of every key below). Use only the standard
+  library. Compute Easter Sunday with the anonymous Gregorian (Meeus/Butcher) algorithm.'
+- 'Keys and dates: neujahr (1 Jan), frauentag (8 Mar, the Berlin state holiday), karfreitag
+  (Easter-2), ostermontag (Easter+1), tag_der_arbeit (1 May), himmelfahrt (Easter+39),
+  pfingstmontag (Easter+50), einheit (3 Oct), weihnachten_1 (25 Dec), weihnachten_2
+  (26 Dec). Do not add one-off holidays such as 8 May 2025.'
+- 'Tests: parametrize over every key for 2026 and 2027. 2026: Easter is 5 Apr, so
+  karfreitag 3 Apr, ostermontag 6 Apr, himmelfahrt 14 May, pfingstmontag 25 May. 2027:
+  Easter is 28 Mar, so 26 Mar, 29 Mar, 6 May, 17 May. Also assert that ordinary days
+  (2026-04-07, 2026-12-24, 2026-10-02) return None. Give every assert a message that
+  names the date.'
+created: 2026-11-10T01:29:14+0100
+max_diff_lines: 250
+timeout_min: 30
+max_turns: 40
+status: done
+id: T-0145
+project: mein-pendel
+charter_goal: G6
+roadmap_ref: M10
+title: 'Offline Berlin public-holiday calendar: pendel.holidays.berlin_holiday(day)
+  returns the holiday key or None'
+why: The holiday skip (M10) needs to know, without any network call, whether a Berlin
+  date is a public holiday. Easter-based holidays have to be computed.
+acceptance:
+- uv run pytest -q tests/test_holidays.py
+- uv run python -c "import datetime as d; from pendel.holidays import berlin_holiday
+  as h; assert h(d.date(2026,4,3))=='karfreitag'; assert h(d.date(2027,5,17))=='pfingstmontag';
+  assert h(d.date(2026,3,8))=='frauentag'; assert h(d.date(2026,4,7)) is None"
+- uv run pytest -q
+allowed_paths:
+- src/pendel/holidays.py
+- tests/test_holidays.py
+protected_paths:
+- docs/CHARTER.md
+- src/pendel/migrations/**
+- Dockerfile
+- deploy/**
+- pyproject.toml
+- uv.lock
+merged_sha: f0891af
+merged_at: 2026-11-10T01:31:55+0100

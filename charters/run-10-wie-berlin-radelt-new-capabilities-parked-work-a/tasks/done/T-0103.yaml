@@ -1,0 +1,68 @@
+depends_on:
+- T-0107
+new_tests_required: true
+attempts: 0
+notes:
+- 'In profiles_payload, each station gains `odds` and `nearby`. odds: 7 weekday lists
+  of 24 integer percentages 0-100 from analysis.odds.station_odds, null where there
+  is no data or where n_snapshots < MIN_SNAPSHOTS. nearby: up to NEARBY_CANDIDATES=8
+  nearest other stations within NEARBY_MAX_M=1000 m by haversine, as [[id, distance_m],
+  ...] with distance rounded to 10 m, nearest first. The insufficient_data payload
+  stays unchanged.'
+- 'src/berlinbikes/site/plan.py holds the constants LIKELY_PCT=50, NEARBY_MAX_M=1000,
+  NEARBY_CANDIDATES=8, ALTERNATIVES_SHOWN=3 and MIN_SNAPSHOTS=8, plus plan_ride(payload,
+  station_id, weekday, hour) -> {''odds'': int|None, ''likely'': bool, ''alternatives'':
+  [{''id'',''label'',''distance_m'',''odds''}]}. Alternatives are filled only when
+  odds < LIKELY_PCT. They keep the nearby order, include only stations whose odds
+  at that weekday and hour are >= LIKELY_PCT, and stop at ALTERNATIVES_SHOWN.'
+- 'Test plan_ride on a small hand-written payload: a likely station gives no alternatives;
+  an unlikely station with 2 qualifying neighbours and 1 non-qualifying one; a neighbour
+  with null odds is skipped; a station with no neighbours. Test the payload against
+  the synthetic dataset: S-EMPTY-0800 odds[0][8] == 50 and odds[0][9] == 100, nearby
+  distances ascend and are <= 1000, and a cell below MIN_SNAPSHOTS is null.'
+- test_profiles_json_stays_small_at_berlin_scale must keep passing unchanged (per-station
+  bytes x 1050 < 3,000,000). Do not loosen it.
+- 'Do not use ''agent/integration'' in any check: the gate''s checkout lacks that
+  ref. protected_paths keep analysis/ and static/ unchanged.'
+- Never include bike ids.
+created: 2026-11-10T15:26:20+0100
+max_diff_lines: 400
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0103
+project: berlin-bike-data
+charter_goal: G1
+roadmap_ref: M7
+title: 'Ride planner part 2: odds and nearby stations in profiles.json, plus a pure
+  plan_ride() that picks alternatives'
+why: The map page has no server, so the likelihood and the 'nearest stations that
+  usually still have a bike' answer (need 1) must come from the static data/profiles.json.
+  One pure Python function defines the alternative rule so it can be tested and mirrored
+  by map.js.
+acceptance:
+- uv run pytest -q tests/test_site_plan.py
+- uv run pytest -q tests/test_site_map.py
+allowed_paths:
+- src/berlinbikes/site/plan.py
+- src/berlinbikes/site/profiles.py
+- tests/test_site_plan.py
+- tests/test_site_map.py
+protected_paths:
+- src/berlinbikes/analysis/profiles.py
+- src/berlinbikes/analysis/odds.py
+- src/berlinbikes/collector.py
+- src/berlinbikes/site/static/**
+- src/berlinbikes/site/templates/**
+- tests/synthetic.py
+- tests/conftest.py
+- pyproject.toml
+- uv.lock
+- Dockerfile
+- deploy/**
+- .github/**
+- docs/CHARTER.md
+- upstream-nyc/**
+rank: 2
+merged_sha: 0de0fc4
+merged_at: 2026-11-10T15:40:48+0100

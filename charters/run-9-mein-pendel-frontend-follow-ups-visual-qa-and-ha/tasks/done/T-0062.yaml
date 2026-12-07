@@ -1,0 +1,37 @@
+depends_on:
+- T-0060
+new_tests_required: true
+attempts: 0
+notes:
+- Match on the last compound of each selector in the list, including inside media
+  queries.
+- Add a small parametrized self-test with synthetic CSS showing that a compound selector
+  with a different max-width fails the check.
+created: 2026-11-09T10:28:36+0100
+max_diff_lines: 120
+timeout_min: 30
+max_turns: 35
+status: done
+id: T-0062
+project: mein-pendel
+charter_goal: G2
+roadmap_ref: M2
+title: Make test_header_main_footer_same_max_width catch compound selectors
+why: G2 says header, main and footer line up at every width. test_header_main_footer_same_max_width
+  only matches the bare selectors '.site-header', 'main' and 'footer', so a rule like
+  'body > main' or '.site-header.wide' that sets max-width would get past it (T-0054
+  reviewer).
+acceptance:
+- uv run pytest -q tests/test_design.py
+- uv run pytest -q
+allowed_paths:
+- tests/test_design.py
+protected_paths:
+- docs/CHARTER.md
+- src/**
+- tests/fixtures/**
+- pyproject.toml
+- uv.lock
+rank: 16
+merged_sha: 6712c1c
+merged_at: 2026-11-10T01:25:25+0100

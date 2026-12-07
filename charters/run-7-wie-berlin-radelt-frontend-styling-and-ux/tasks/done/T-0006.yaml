@@ -1,0 +1,69 @@
+depends_on:
+- T-0012
+- T-0003
+- T-0004
+- T-0005
+new_tests_required: true
+attempts: 1
+notes:
+- Parametrize over every PAGES entry, both languages, and both the empty data dir
+  and synthetic_data_dir.
+- 'Check 1: apart from the header language switch (a.lang-switch), no element carries
+  a lang attribute different from <html lang>.'
+- 'Check 2: take every catalog value whose German and English versions differ and
+  that has at least two words. With tags stripped and the lang-switch text removed,
+  the visible text of a German page must contain none of the English values, and an
+  English page none of the German values.'
+- 'Check 3: each page links its counterpart through a.lang-switch, and has hreflang
+  de, en and x-default alternates pointing to existing files.'
+- Fix any leftover bilingual string the sweep finds through the catalog. Do not loosen
+  the checks to get green.
+- "attempt 1: gate failures:\n  - worker reported status=None, not 'done'"
+- 'attempt 1 handoff from the worker:
+
+  T-0006: sweep tests added to tests/test_site_i18n.py, no stragglers found. Remaining:
+  full suite run.'
+created: 2026-10-10T14:14:50+0200
+max_diff_lines: 350
+timeout_min: 40
+max_turns: 50
+status: done
+id: T-0006
+project: berlin-bike-data
+charter_goal: G1
+roadmap_ref: M1
+title: 'G1 done-check: no other-language body copy on any page, both states, every
+  pair linked'
+why: 'G1 definition of done: a test builds the site and asserts that each German page
+  contains no English body copy and each English page no German, that both versions
+  exist and link to each other, that hreflang alternates are present, and that one-sided
+  keys fail. This task adds the sweep across every page in both data states and fixes
+  any stragglers it finds.'
+acceptance:
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_i18n.py
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q
+- test -z "$(git status --porcelain)"
+allowed_paths:
+- tests/test_site_i18n.py
+- src/berlinbikes/site/i18n.py
+- src/berlinbikes/site/templates/*.html
+- src/berlinbikes/site/static/map.js
+protected_paths:
+- src/berlinbikes/analysis/**
+- src/berlinbikes/collector.py
+- src/berlinbikes/gbfs.py
+- src/berlinbikes/weather.py
+- src/berlinbikes/storage.py
+- src/berlinbikes/cells.py
+- Dockerfile
+- deploy/**
+- .github/**
+- docs/CHARTER.md
+- pyproject.toml
+- uv.lock
+- data/**
+- upstream-nyc/**
+rank: 5
+saved_attempt: dd98222
+merged_sha: d54f048
+merged_at: 2026-10-10T21:07:49+0200

@@ -1,0 +1,62 @@
+depends_on:
+- T-0011
+- T-0002
+new_tests_required: true
+attempts: 2
+notes:
+- 'Add the httpx runtime dependency (uv add httpx). The scaffold deliberately deferred
+  it. Justify it in the commit message body: it is the charter''s preferred HTTP client,
+  and its MockTransport replays the fixtures offline.'
+- Use httpx with an injectable transport. Tests replay tests/fixtures/gbfs/nextbike_bn/*.json
+  through httpx.MockTransport, with no sockets.
+- Make the clock and sleep injectable (e.g. a Clock protocol), so tests never wait
+  in real time.
+- 'ttl: do not refetch a feed before last_updated + ttl has passed. Expose next_due(feed).
+  The poll interval is max(configured interval, ttl).'
+- 'Backoff: exponential with jitter and a cap (e.g. 2 min base, 30 min cap). Tests
+  assert the delay sequence with a seeded RNG. Treat 429 and 5xx as errors, and honour
+  Retry-After if present.'
+- Tests assert that the User-Agent header equals Settings.user_agent on every request.
+- This client must never log free_bike_status payloads, since they contain bike_id.
+- "attempt 1: gate failures:\n  - diff is 605 lines, limit is 500"
+- "attempt 2: gate failures:\n  - worker stopped before reporting: turn limit reached\
+  \ (61 turns, limit 60)"
+created: 2026-10-01T21:22:57+0200
+max_diff_lines: 500
+timeout_min: 45
+max_turns: 60
+status: parked
+id: T-0003
+project: berlin-bike-data
+charter_goal: G1
+roadmap_ref: M1
+title: 'GBFS client: discovery, ttl-aware fetching, configured User-Agent, exponential
+  backoff'
+why: G1 requires the collector to resolve feeds from gbfs.json, respect each feed's
+  ttl, send the descriptive User-Agent from config, and back off on errors. That client
+  logic has to be testable on its own against the replayed fixtures.
+acceptance:
+- uv run pytest -q tests/test_gbfs_client.py
+- uv run pytest -q
+allowed_paths:
+- src/berlinbikes/gbfs.py
+- src/berlinbikes/backoff.py
+- tests/test_gbfs_client.py
+- tests/helpers/**
+- pyproject.toml
+- uv.lock
+protected_paths:
+- docs/CHARTER.md
+- LICENSE
+- README.md
+- tests/fixtures/**
+- '*.sql'
+- '*.sh'
+- '*.rb'
+- analysis/**
+- nyct2010_15b/**
+- taxi_zones/**
+- data/**
+rank: 1
+park_reason: "gate failures:\n  - worker stopped before reporting: turn limit reached\
+  \ (61 turns, limit 60)"

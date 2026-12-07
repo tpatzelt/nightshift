@@ -1,0 +1,101 @@
+depends_on:
+- T-0042
+new_tests_required: true
+attempts: 0
+notes:
+- 'Fresh rework of parked T-0055 starting from master. footprint.py does not exist
+  yet. Follow src/berlinbikes/analysis/availability.py: take days from analysis.coverage.full_days(con),
+  restrict to those days, and return through analysis.guard(''daily_footprint'', len(days),
+  compute).'
+- 'daily_footprint(con) -> MetricResult. rows has one entry per full Europe/Berlin
+  day, ordered by local_date, with these columns: local_date, n_stations (distinct
+  station_id in station_status that day), mean_bikes_at_stations, mean_bikes_free_floating
+  (free_bike_cells WHERE NOT at_station), mean_ebikes, mean_pedal_bikes, mean_unknown_type.
+  All means are over that day''s station_status snapshot_ts values. The type split
+  covers both station bikes (vehicle_types_available) and free-floating bikes.'
+- Resolve each vehicle_type_id with a DuckDB ASOF LEFT JOIN on (source, vehicle_type_id,
+  snapshot_ts >= vt.snapshot_ts). When no row is at or before the snapshot, COALESCE
+  to the earliest vehicle_types row for that id (arg_min over snapshot_ts). Never
+  join on calendar date. propulsion_type 'human' counts as pedal. 'electric_assist'
+  and 'electric' count as e-bikes. Any other or unresolved id counts as unknown and
+  is never dropped.
+- analysis.db.connect(data_dir, source) opens one connection per source, so per-snapshot
+  totals cannot mix sources. Group per snapshot_ts. No cross-source handling is needed.
+- 'Facts about the shared fixture, so you do not need to derive them (you may still
+  read tests/synthetic.py with the Read tool): synthetic_data_dir in tests/conftest.py
+  is build_dataset(start_date=2026-10-12, days=28) with 30 stations and n_bikes=None.
+  That means no free-floating bikes, 52 station e-bikes and 232 station pedal bikes
+  (284 in total) in every snapshot. tests.synthetic.expected_totals(30, None) returns
+  {''stations_ebike'': 52, ''stations_pedal'': 232, ''free_floating'': 0}. tests.synthetic.gap_date(date(2026,10,12))
+  is 2026-10-14, which is not a full day. With a non-None n_bikes, free-floating bikes
+  are split into e-bikes and pedal bikes (_split_ebike_pedal), so they are not all
+  pedal.'
+- 'REQUIRED TEST 1 (shared fixture, do not substitute a private dataset): status ''ok''.
+  len(rows) == 27 == result.full_days. Every row has n_stations=30, mean_bikes_at_stations=284,
+  mean_ebikes=52, mean_pedal_bikes=232, mean_bikes_free_floating=0, mean_unknown_type=0,
+  with the e-bike and pedal values taken from expected_totals(30, None). 2026-10-14
+  is absent. 2026-10-25 (the 25-hour day) is present with the same values, so nothing
+  is double-counted.'
+- 'REQUIRED TEST 2 (compact sparse 14-day dataset in tmp_path, written through berlinbikes.storage.Storage
+  with SCHEMAS): vehicle_types rows exist only on day 0, plus a day-9 reclassification
+  of one id. Include a GHOST id with no vehicle_types row. Include a LATE id whose
+  only vehicle_types row (propulsion ''electric'') is written on day 3, while the
+  id is used from day 0 at a station and as a free-floating row. Add free_bike_cells
+  at_station=False rows for EBIKE, PEDAL, GHOST and LATE, plus one at_station=True
+  distractor row with a distinctive count such as 999. Give one station a vehicle_types_available
+  entry for the reclassified id. Assert exact per-day values before and after day
+  9, and that LATE counts as an e-bike on days 0-2 through the fallback, not as unknown.'
+- 'REQUIRED TEST 3: the same builder with 13 days returns status ''insufficient_data''
+  and rows None.'
+- Keep the test-module docstring short and accurate. A per-calendar-date join would
+  fail because vehicle_types rows exist only on days 0, 3 and 9, so the other days
+  would resolve to unknown.
+- 'Before reporting, confirm on a scratch edit, reverted afterwards, that test 2 fails
+  in each of these four cases: a per-date join, the at_station filter removed, free-floating
+  rows dropped from the type split, and the earliest-row COALESCE removed. List the
+  results in the report.'
+- If any tool or command is blocked, stop and report blocked. Name the exact tool,
+  the command or path, and the error text. Do not switch to another tool to get around
+  the block.
+created: 2026-10-03T15:35:48+0200
+max_diff_lines: 450
+timeout_min: 60
+max_turns: 80
+status: done
+id: T-0057
+project: berlin-bike-data
+charter_goal: G3
+roadmap_ref: M3
+title: 'Metric: daily system footprint (stations, bikes, e-bikes vs pedal bikes) with
+  the earliest-row vehicle_types fallback tested (rework of parked T-0055)'
+why: 'G3 requires the system''s daily footprint: stations, bikes, and e-bikes versus
+  pedal bikes from vehicle_types. Each value must report its days-of-data count and
+  go through the 14-day guard. It is the only G3 metric with no code in the repo.
+  In T-0055 attempt 1 the reviewer judged the implementation correct, but nothing
+  tested the required fallback to the earliest vehicle_types row. Attempt 2 ended
+  as blocked without recording why.'
+acceptance:
+- uv run pytest -q tests/test_metric_footprint.py
+- uv run pytest -q
+allowed_paths:
+- src/berlinbikes/analysis/footprint.py
+- tests/test_metric_footprint.py
+protected_paths:
+- docs/CHARTER.md
+- LICENSE
+- README.md
+- tests/fixtures/**
+- tests/synthetic.py
+- tests/conftest.py
+- pyproject.toml
+- uv.lock
+- '*.sql'
+- '*.sh'
+- '*.rb'
+- analysis/**
+- nyct2010_15b/**
+- taxi_zones/**
+- data/**
+rank: 0
+merged_sha: '4002035'
+merged_at: 2026-10-03T15:55:55+0200

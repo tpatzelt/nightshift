@@ -1,0 +1,83 @@
+depends_on: []
+new_tests_required: true
+attempts: 0
+notes:
+- 'Migration 0005: `ALTER TABLE commutes ADD COLUMN skipped_until TEXT NOT NULL DEFAULT
+  '''';` with a comment in the style of 0004. Never edit 0001-0004.'
+- 'Commute gets `skipped_until: dt.date | None = None` and a method `is_skipped_on(self,
+  day: dt.date) -> bool`: True iff skipped_on is not None and skipped_on <= day <=
+  (skipped_until or skipped_on). Write tests named test_is_skipped_on_* in tests/test_commute.py:
+  one-day skip, range inclusive at both ends, the day before the start, the day after
+  the end.'
+- 'db.py: read and write skipped_until in add_commute, _COMMUTE_COLUMNS, _commute_from_row
+  and update_commute. Add `set_skip_range(conn, user_id, commute_id, start, end)`
+  that sets both columns, and make set_skipped_on(...) clear skipped_until so skip-today
+  and undo keep their current meaning. Tests named *skipped_until* in tests/test_db.py:
+  a 0005 upgrade of a DB at 0004 keeps rows and reads back skipped_until None, round
+  trip, and set_skipped_on(None) clears both. Update the expected migration list and
+  count in test_migrate_records_initial_migration and test_migrate_is_idempotent (4
+  -> 5). This extends those tests, it does not loosen them.'
+- 'scheduler.py: select skipped_until as well and replace `row[''skipped_on''] ==
+  candidate_date.isoformat()` with the range check via _commute_from_row(row).is_skipped_on(candidate_date)
+  or an equivalent. Tests named *skipped_until* in tests/test_scheduler.py: a commute
+  skipped from today through tomorrow is not due today, not due tomorrow, and due
+  the day after; a crossing-midnight window that started yesterday is still fetched
+  when the range starts today. The existing skip tests must still pass unchanged.'
+- 'app.py: replace the three `commute.skipped_on == today` comparisons (in _commute_list_item
+  and in the /today handler) with `commute.is_skipped_on(today)`. Carry skipped_until
+  from the existing commute in commute_update, next to skipped_on, and update that
+  function''s docstring so it names both skip fields as kept (this closes the T-0131
+  reviewer followup). Change no visible text: a range still shows the current ''Heute
+  ausgesetzt'' / ''Skipped today'' strings for now. T-0138 and T-0139 change the text.'
+- 'tests/test_web_skip_today.py: add tests named *skipped_until* asserting that a
+  commute with skipped_on=yesterday and skipped_until=tomorrow makes no HAFAS call
+  on /today and shows the skipped text for that lang only (lesson 7), and that editing
+  it keeps both dates.'
+created: 2026-11-10T00:51:46+0100
+max_diff_lines: 400
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0136
+project: mein-pendel
+charter_goal: G6
+roadmap_ref: M9
+title: 'Skip-range storage: additive skipped_until column, Commute.is_skipped_on(day),
+  and the scheduler, /today and /commutes honour the range'
+why: M9 needs a commute to be skipped from its skip start through a chosen end date.
+  Reusing skipped_on as an end date would also skip a crossing-midnight window that
+  started the day before the skip, which test_crossing_midnight_window_skipped_on_the_day_after_it_started_is_still_fetched
+  forbids. So the range is skipped_on (start) through skipped_until (end, empty means
+  the same as skipped_on).
+acceptance:
+- uv run pytest -q
+- test -f src/pendel/migrations/0005_commute_skipped_until.sql
+- uv run pytest -q tests/test_scheduler.py -k skipped_until
+- uv run pytest -q tests/test_db.py -k skipped_until
+- uv run pytest -q tests/test_commute.py -k is_skipped_on
+- uv run pytest -q tests/test_web_skip_today.py -k skipped_until
+allowed_paths:
+- src/pendel/migrations/0005_commute_skipped_until.sql
+- src/pendel/commute.py
+- src/pendel/db.py
+- src/pendel/scheduler.py
+- src/pendel/app.py
+- tests/test_db.py
+- tests/test_commute.py
+- tests/test_scheduler.py
+- tests/test_web_skip_today.py
+protected_paths:
+- docs/CHARTER.md
+- src/pendel/migrations/0001_initial.sql
+- src/pendel/migrations/0002_commute_stop_names.sql
+- src/pendel/migrations/0003_commute_paused.sql
+- src/pendel/migrations/0004_commute_skipped_on.sql
+- Dockerfile
+- deploy/**
+- pyproject.toml
+- uv.lock
+- src/pendel/templates/impressum.html
+- src/pendel/templates/datenschutz.html
+rank: 0
+merged_sha: '4992839'
+merged_at: 2026-11-10T00:56:28+0100

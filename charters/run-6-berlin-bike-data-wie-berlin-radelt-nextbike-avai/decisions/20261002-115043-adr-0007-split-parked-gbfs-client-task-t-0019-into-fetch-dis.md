@@ -1,0 +1,12 @@
+# ADR-0007: Split parked GBFS client task T-0019 into fetch/discovery (T-0021) and ttl/backoff (T-0022)
+
+_Recorded 20261002-115043 by the NIGHTSHIFT planner._
+
+## Context
+T-0019 was parked after attempt 2. Its 627-line diff went over the 450-line limit. In attempt 1 the reviewer asked for four fixes: assert the User-Agent against Settings.user_agent, reset backoff only after full success, prove delays grow using backoff_factory, and guard against a non-dict JSON root. A large share of the diff is the uv.lock churn from adding httpx (httpx, httpcore, h11, anyio, certifi, idna, sniffio), stacked on the client, the ttl math, the backoff wiring and the tests. gbfs.py does not exist yet, and httpx is not in pyproject.toml. T-0006, the collector loop, depends on the client, so the G1 critical path is blocked. No worker followups were reported.
+
+## Decision
+Replace T-0019 with two sequential tasks. T-0021 adds httpx in a justified commit, plus gbfs.py with discover(), fetch() returning last_updated/ttl/fetched_at, the configured User-Agent and FeedError classification (fixes 1 and 4 included). Its limit is 500 diff lines, raised from 450 to absorb the uv.lock churn and still well under the 800 cap. T-0022 adds next_due/should_fetch and per-feed Backoff with reset only after full success, tested with a deterministic upper-bound RNG (fixes 2 and 3). Its limit is 350 lines, it has no dependency changes, and its tests go in a separate test file so the two tasks do not edit the same test file. T-0006 now depends on T-0022 and T-0021, and its notes point to the new tasks. The order is T-0021, T-0022, T-0005, then the existing order, so G1 stays first and the two uv.lock-editing tasks (T-0021 for httpx, T-0005 for h3) run one after the other. T-0019 stays parked as superseded. Assumptions: the diff gate counts uv.lock lines, so the split is sized for that. Treating any HTTP status >= 400 as FeedError is accepted, as the T-0019 reviewer allowed, provided the worker records it as an assumption. update_task replaces the depends_on and notes lists wholesale, so they are restated in full.
+
+## Consequences
+Each half fits its budget with headroom, and the four review findings map explicitly onto the two tasks' tests. The G1 path becomes T-0021, T-0022, T-0005, T-0006, T-0007, then T-0008 and T-0009 for Dott. No milestones change, and the G3 tasks keep their dependencies. If T-0021 still exceeds 500 lines because of uv.lock alone, the next planner should consider a dependency-only task rather than a higher limit.

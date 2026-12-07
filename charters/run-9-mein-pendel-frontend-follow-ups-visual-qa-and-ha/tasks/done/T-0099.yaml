@@ -1,0 +1,43 @@
+depends_on: []
+new_tests_required: false
+attempts: 0
+notes:
+- 'test_stops_results_are_a_result_list_of_full_width_tappable_rows: assert that the
+  expected row is the first `<li data-stop-id=` match, for example by comparing it
+  with the first regex match. Do not drop the word ''first''.'
+- 'test_stops_page_without_origin_shows_no_destination_hint: assert the page''s `<html
+  lang="...">` matches the parametrized lang before the negative check, with a message.'
+- Add failure messages that name the scenario and language to the asserts in test_stops_page_renders_stop_and_station_results_filtering_other_types,
+  test_stops_page_has_viewport_meta_and_no_wide_fixed_widths, test_stops_page_shows_no_results_message_in_de_and_en,
+  both HAFAS-error tests, and the status asserts in the two injection tests.
+- Make tests stricter only. Never loosen an assert. Find tests by name (lesson 12).
+created: 2026-11-09T15:03:44+0100
+max_diff_lines: 200
+timeout_min: 30
+max_turns: 40
+status: done
+id: T-0099
+project: mein-pendel
+charter_goal: G4
+roadmap_ref: M4
+title: 'Finish tightening tests/test_web_stops.py: messages on the remaining bare
+  asserts, a true first-row check, and a language marker in the no-hint test'
+why: The T-0070 reviewer and worker both found asserts in tests/test_web_stops.py
+  that still check less than they claim. One test says 'first' row but only checks
+  that the row exists. One lang=en test never proves the page rendered in English.
+  Several multi-assert, no-results, HAFAS-error and injection-status asserts have
+  no failure message.
+acceptance:
+- uv run pytest -q
+- uv run pytest -q tests/test_web_stops.py
+allowed_paths:
+- tests/test_web_stops.py
+protected_paths:
+- src/**
+- tests/fixtures/**
+- tests/test_design.py
+- tests/test_web_a11y.py
+- docs/CHARTER.md
+rank: 13
+merged_sha: e112ddf
+merged_at: 2026-11-09T20:00:40+0100

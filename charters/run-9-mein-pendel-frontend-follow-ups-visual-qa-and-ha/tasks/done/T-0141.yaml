@@ -1,0 +1,46 @@
+depends_on:
+- T-0140
+new_tests_required: true
+attempts: 0
+notes:
+- Add the scenario 'today-skip-until' (/today with one commute skipped from _DAY through
+  2026-10-09 and one OK commute with departures) without changing the existing scenarios.
+- 'tests/test_visual_pages.py: a test named test_today_skip_until_* asserting exactly
+  one ''Ausgesetzt bis 09.10.2026'' / ''Skipped until 9 Oct 2026'' inside the skipped
+  card, for that lang only.'
+- Render 8 shots (360/1280 × light/dark × de/en), open every one, and add one row
+  per shot to docs/visual-qa/today.md following lessons 1-4 and 11. Report defects
+  as followups, do not fix them (lesson 8).
+created: 2026-11-10T00:51:46+0100
+max_diff_lines: 250
+timeout_min: 40
+max_turns: 80
+status: done
+id: T-0141
+project: mein-pendel
+charter_goal: G6
+roadmap_ref: M9
+title: Visual check of skip-until on today-board, 360px and 1280px, light and dark,
+  de and en
+why: 'M9 exit criteria and G1: /today with a commute skipped until a date must be
+  screenshotted in all eight combinations.'
+acceptance:
+- uv run pytest -q
+- uv run pytest -q tests/test_visual_pages.py -k today_skip_until
+- grep -q 'Ausgesetzt bis' docs/visual-qa/today.md
+- grep -q 'Skipped until' docs/visual-qa/today.md
+- test -z "$(git ls-files | grep -E '\.png$' | grep -v '^src/pendel/static/icons/')"
+allowed_paths:
+- tests/visual_pages.py
+- tests/test_visual_pages.py
+- docs/visual-qa/today.md
+protected_paths:
+- docs/CHARTER.md
+- src/**
+- Dockerfile
+- deploy/**
+- pyproject.toml
+- uv.lock
+rank: 5
+merged_sha: c324e2e
+merged_at: 2026-11-10T01:18:44+0100

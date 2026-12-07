@@ -1,0 +1,45 @@
+depends_on: []
+new_tests_required: false
+attempts: 0
+notes:
+- Extend the existing _OutlineParser (tests/test_site_methodology.py, around line
+  250). It already records first_p_index, so also record the class list of that first
+  <p>. Then rewrite test_first_paragraph_is_the_shared_lead to assert that the first
+  <p> exists and that 'lead-text' is in its classes.
+- Do not add a new parser class. Reuse _outline().
+- Break it once locally (for example, assert a different class) to confirm the test
+  can fail, and say so in the commit body (lesson 13).
+- Tests only, no visual change, so no screenshots are needed. Say so in the commit
+  body, along with the lesson-4 full-suite sentence.
+created: 2026-10-12T10:32:34+0200
+max_diff_lines: 60
+timeout_min: 60
+max_turns: 30
+status: done
+id: T-0076
+project: berlin-bike-data
+charter_goal: G5
+roadmap_ref: M5
+title: 'Methodology lead test: check that the first <p> carries the lead-text class
+  via _OutlineParser instead of string index of ''<p class="lead-text">'''
+why: G5 requires the methodology page to get the same typographic care as the article,
+  with a lead paragraph. tests/test_site_methodology.py::test_first_paragraph_is_the_shared_lead
+  compares either_page.index('<p class="lead-text">') with either_page.index('<p'),
+  which is substring tag matching that lesson 15 forbids. Adding an attribute would
+  break it.
+acceptance:
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_methodology.py
+- git diff --quiet -- src
+allowed_paths:
+- tests/test_site_methodology.py
+protected_paths:
+- src/**
+- tests/__pycache__/**
+- tests/helpers/**
+- tests/conftest.py
+- docs/**
+- deploy/**
+- Dockerfile
+rank: 1
+merged_sha: 508d603
+merged_at: 2026-10-12T10:39:34+0200

@@ -1,0 +1,80 @@
+depends_on: []
+new_tests_required: true
+attempts: 0
+notes:
+- Make no live HTTP request in this task, and do not create files under tests/fixtures/.
+  The test suite must stay fully offline.
+- 'src/berlinbikes/weather.py: BERLIN_LAT = 52.52, BERLIN_LON = 13.405. WEATHER_SCHEMA
+  = pa.schema([hour_ts timestamp[us, tz=UTC] not null, precipitation_mm float64 nullable,
+  temperature_c float64 nullable, condition string nullable]). class WeatherParseError(ValueError).
+  parse_weather(payload: dict) -> pa.Table returns one row per record in payload[''weather'']:
+  ''timestamp'' (ISO 8601 with offset) -> hour_ts converted to UTC, ''precipitation''
+  -> precipitation_mm, ''temperature'' -> temperature_c, ''condition'' -> condition.
+  Ignore every other key. The rows are sorted by hour_ts.'
+- 'Raise WeatherParseError for each of these: a missing ''weather'' key or a value
+  that is not a list, a record without ''timestamp'', a naive timestamp (no offset),
+  a timestamp not on the full hour, or a duplicate hour_ts after UTC conversion. Use
+  only pyarrow and the stdlib. Add no dependency.'
+- 'Tests: in tests/test_weather_parse.py, write a small helper make_payload(start_utc,
+  hours, offset=timedelta(0)) that returns {''weather'': [...], ''sources'': [...]}
+  in Bright Sky''s shape. Each record has timestamp (rendered in the given offset),
+  source_id, precipitation, temperature, condition (''dry''/''rain'') and a few extra
+  keys such as wind_speed. Give hour i the temperature float(i), so values can be
+  checked exactly.'
+- 'Required test cases: (a) a payload from 2026-03-28T00:00Z for 72 hours gives 72
+  strictly consecutive UTC hours, and converted to Europe/Berlin (zoneinfo) the local
+  date 2026-03-29 has exactly 23 rows. (b) The same for 2025-10-25T00:00Z, where the
+  local date 2025-10-26 has exactly 25 rows, and the two local 02:00 hours carry different
+  temperatures. (c) A payload rendered at +02:00 parses to the same UTC hour_ts values
+  as the +00:00 one. (d) Records given out of order come back sorted. (e) null precipitation/temperature/condition
+  stay null. (f) One parametrized test raises WeatherParseError for each invalid input
+  listed above. (g) The table''s schema equals WEATHER_SCHEMA.'
+- 'Assumption to record in the report: the payload shape follows Bright Sky''s public
+  /weather documentation (top-level ''weather'' list with timestamp/precipitation/temperature/condition),
+  because a real recorded fixture is not available yet (T-0043 was blocked). Adding
+  a recorded fixture later is a test-only change.'
+created: 2026-10-03T07:48:54+0200
+max_diff_lines: 300
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0046
+project: berlin-bike-data
+charter_goal: G2
+roadmap_ref: M2
+title: 'Bright Sky weather parser: WEATHER_SCHEMA and parse_weather into a UTC hourly
+  table, tested offline on synthetic DST-spanning payloads (rework of parked T-0043,
+  parser half)'
+why: 'G2 requires hourly Berlin weather from Bright Sky, and its definition of done
+  requires weather joins to be correct across a DST boundary. T-0043 bundled the parser
+  with a live fixture recording and was blocked twice, so nothing weather-related
+  exists in src/berlinbikes yet. The parser has no need for the network: it only needs
+  a fixed UTC hourly schema and correct offset handling, which can be tested on payloads
+  built inside the test that follow Bright Sky''s documented /weather response shape.'
+acceptance:
+- uv run pytest -q tests/test_weather_parse.py
+- uv run pytest -q
+allowed_paths:
+- src/berlinbikes/weather.py
+- tests/test_weather_parse.py
+protected_paths:
+- docs/CHARTER.md
+- LICENSE
+- README.md
+- tests/fixtures/**
+- tests/synthetic.py
+- tests/conftest.py
+- '*.sql'
+- '*.sh'
+- '*.rb'
+- analysis/**
+- nyct2010_15b/**
+- taxi_zones/**
+- data/**
+- src/berlinbikes/collector.py
+- src/berlinbikes/storage.py
+- src/berlinbikes/gbfs.py
+- src/berlinbikes/analysis/**
+rank: 4
+merged_sha: b4e1b06
+merged_at: 2026-10-03T07:54:46+0200

@@ -1,0 +1,73 @@
+depends_on: []
+new_tests_required: true
+attempts: 0
+notes:
+- The skip link, favicon, OG/Twitter meta and og-image.png are already done in the
+  saved commit 74fa358. Do not redo them. Only finish the remaining gaps.
+- In tests/test_site_methodology.py::test_footer_links_resolve_to_other_generated_pages,
+  skip hrefs that start with '#', the same way T-0029 handled tests/test_site_layout.py.
+  Keep the assertion that every PAGES entry is linked. Do not weaken anything else.
+- 'In __main__.py run_build_site, pass settings.site_base_url (or whatever name 74fa358
+  gave it in config.py) to build_site. Add a test in tests/test_main_build_site.py:
+  with the base URL env var set to https://example.org, the built index.html has an
+  absolute og:image starting with https://example.org/. Use only example.org. No real
+  domain.'
+- deploy/ is protected. Do not add the env var to deploy/.bikes.env.example. Document
+  it in the commit body instead.
+- Per lesson 11, check `git diff --stat $(git merge-base HEAD main) HEAD` against
+  allowed_paths and max_diff_lines before finishing.
+- The full suite takes about 14 minutes. Run the targeted files first and commit,
+  then run the full suite once.
+created: 2026-10-11T20:23:00+0200
+max_diff_lines: 500
+timeout_min: 75
+max_turns: 60
+status: done
+id: T-0031
+project: berlin-bike-data
+charter_goal: G5
+roadmap_ref: M5
+title: 'Finish T-0022: let the methodology footer-link test skip in-page ''#'' anchors,
+  wire the optional site base URL through run_build_site, and land the skip link,
+  favicon, OG/Twitter meta and preview image'
+why: G5's definition of done needs a skip link, OG meta and a favicon link on every
+  page, plus a preview image at its declared size. T-0022's saved work (74fa358) does
+  all of this, but it was parked twice. The skip link href="#main" breaks tests/test_site_methodology.py::test_footer_links_resolve_to_other_generated_pages,
+  which treats every non-http href as a file, and that file was outside allowed_paths.
+  The worker also could not pass the configured base URL from __main__.py into build_site,
+  so og:image could never become absolute in production.
+acceptance:
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_meta.py tests/test_site_methodology.py
+  tests/test_site_layout.py tests/test_site_i18n.py tests/test_main_build_site.py
+  tests/test_config.py
+- timeout 1800 env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q -x
+allowed_paths:
+- src/berlinbikes/site/templates/base.html
+- src/berlinbikes/site/i18n.py
+- src/berlinbikes/site/builder.py
+- src/berlinbikes/config.py
+- src/berlinbikes/__main__.py
+- src/berlinbikes/site/static/site.css
+- src/berlinbikes/site/static/og-image.png
+- src/berlinbikes/site/static/favicon.svg
+- tests/test_site_meta.py
+- tests/test_config.py
+- tests/test_site_methodology.py
+- tests/test_main_build_site.py
+protected_paths:
+- src/berlinbikes/analysis/**
+- src/berlinbikes/collector.py
+- src/berlinbikes/gbfs.py
+- src/berlinbikes/weather.py
+- src/berlinbikes/storage.py
+- src/berlinbikes/cells.py
+- src/berlinbikes/site/templates/impressum.html
+- src/berlinbikes/site/templates/datenschutz.html
+- deploy/**
+- Dockerfile
+- '**/__pycache__/**'
+- '**/*.pyc'
+continue_from: T-0022
+rank: 0
+merged_sha: 521a33e
+merged_at: 2026-10-11T21:21:09+0200

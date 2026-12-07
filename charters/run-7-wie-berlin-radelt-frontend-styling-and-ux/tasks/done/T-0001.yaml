@@ -1,0 +1,171 @@
+depends_on: []
+new_tests_required: true
+attempts: 1
+notes:
+- Follow the ADR in this batch. German stays at <stem>.html (index.html, map.html,
+  ...). English goes to <stem>.en.html in the same directory, so site.css, map.js
+  and data/profiles.json paths do not change.
+- 'Create src/berlinbikes/site/i18n.py with STRINGS: dict[str, dict[str, str]] (key
+  -> {''de'': ..., ''en'': ...}) and a t(key, lang, **kwargs) that returns markupsafe.Markup(STRINGS[key][lang]).format(**kwargs).
+  A missing key or language must raise; never fall back to the other language.'
+- builder.build_site renders every template in PAGES twice, with context lang='de'
+  and lang='en'. Expose t to templates bound to the current lang, plus helpers for
+  the counterpart URL and the per-language URL of each page. Return both files in
+  `written`. Keep PAGES as the German filenames so the existing tests keep their meaning.
+- 'base.html: <html lang="{{ lang }}">. In <head> add <link rel="alternate" hreflang="de"
+  href=...>, hreflang="en" and hreflang="x-default" (pointing to German), using relative
+  hrefs because no real domain may be committed.'
+- 'base.html: <header class="site-header"> holds the site title (de ''Wie Berlin radelt'',
+  en ''How Berlin Rides'', both existing strings) linking to the start page, a <nav>
+  with Start/Home, Karte/Map, Methodik/Methodology in the page''s language, and a
+  language switch <a class="lang-switch" href="<counterpart>" hreflang="en|de" lang="en|de">English|Deutsch</a>.
+  The switch is the only element allowed to carry the other language''s lang attribute.'
+- Keep Impressum and Datenschutz links in the footer, in the page's language. Every
+  page must still link every page in PAGES (existing footer test).
+- Translate the {% block title %} of every template through the catalog. Leave page
+  BODIES as they are; later tasks convert them.
+- tests/test_site_i18n.py must show that every PAGES entry has a .en.html twin; html
+  lang is 'de' or 'en' to match; both hreflang alternates and x-default are present;
+  the switch links to the counterpart file, which exists; every STRINGS key has non-empty
+  'de' and 'en' with the same set of {placeholders}; and t() raises on an unknown
+  key or language.
+- "attempt 1: gate failures:\n  - src/berlinbikes/__pycache__/__init__.cpython-314.pyc\
+  \ is outside allowed_paths\n  - src/berlinbikes/__pycache__/__main__.cpython-314.pyc\
+  \ is outside allowed_paths\n  - src/berlinbikes/__pycache__/areas.cpython-314.pyc\
+  \ is outside allowed_paths\n  - src/berlinbikes/__pycache__/backoff.cpython-314.pyc\
+  \ is outside allowed_paths\n  - src/berlinbikes/__pycache__/cells.cpython-314.pyc\
+  \ is outside allowed_paths\n  - src/berlinbikes/__pycache__/collector.cpython-314.pyc\
+  \ is outside allowed_paths\n  - src/berlinbikes/__pycache__/config.cpython-314.pyc\
+  \ is outside allowed_paths\n  - src/berlinbikes/__pycache__/gbfs.cpython-314.pyc\
+  \ is outside allowed_paths\n  - src/berlinbikes/__pycache__/schemas.cpython-314.pyc\
+  \ is outside allowed_paths\n  - src/berlinbikes/__pycache__/serve.cpython-314.pyc\
+  \ is outside allowed_paths\n  - src/berlinbikes/__pycache__/sources.cpython-314.pyc\
+  \ is outside allowed_paths\n  - src/berlinbikes/__pycache__/storage.cpython-314.pyc\
+  \ is outside allowed_paths\n  - src/berlinbikes/__pycache__/weather.cpython-314.pyc\
+  \ is outside allowed_paths\n  - src/berlinbikes/analysis/__pycache__/__init__.cpython-314.pyc\
+  \ is outside allowed_paths\n  - src/berlinbikes/analysis/__pycache__/__init__.cpython-314.pyc\
+  \ is in protected_paths\n  - src/berlinbikes/analysis/__pycache__/availability.cpython-314.pyc\
+  \ is outside allowed_paths\n  - src/berlinbikes/analysis/__pycache__/availability.cpython-314.pyc\
+  \ is in protected_paths\n  - src/berlinbikes/analysis/__pycache__/coverage.cpython-314.pyc\
+  \ is outside allowed_paths\n  - src/berlinbikes/analysis/__pycache__/coverage.cpython-314.pyc\
+  \ is in protected_paths\n  - src/berlinbikes/analysis/__pycache__/db.cpython-314.pyc\
+  \ is outside allowed_paths\n  - src/berlinbikes/analysis/__pycache__/db.cpython-314.pyc\
+  \ is in protected_paths\n  - src/berlinbikes/analysis/__pycache__/empty.cpython-314.pyc\
+  \ is outside allowed_paths\n  - src/berlinbikes/analysis/__pycache__/empty.cpython-314.pyc\
+  \ is in protected_paths\n  - src/berlinbikes/analysis/__pycache__/flow.cpython-314.pyc\
+  \ is outside allowed_paths\n  - src/berlinbikes/analysis/__pycache__/flow.cpython-314.pyc\
+  \ is in protected_paths\n  - src/berlinbikes/analysis/__pycache__/footprint.cpython-314.pyc\
+  \ is outside allowed_paths\n  - src/berlinbikes/analysis/__pycache__/footprint.cpython-314.pyc\
+  \ is in protected_paths\n  - src/berlinbikes/analysis/__pycache__/profiles.cpython-314.pyc\
+  \ is outside allowed_paths\n  - src/berlinbikes/analysis/__pycache__/profiles.cpython-314.pyc\
+  \ is in protected_paths\n  - src/berlinbikes/analysis/__pycache__/weather_effect.cpython-314.pyc\
+  \ is outside allowed_paths\n  - src/berlinbikes/analysis/__pycache__/weather_effect.cpython-314.pyc\
+  \ is in protected_paths\n  - src/berlinbikes/analysis/__pycache__/weather_join.cpython-314.pyc\
+  \ is outside allowed_paths\n  - src/berlinbikes/analysis/__pycache__/weather_join.cpython-314.pyc\
+  \ is in protected_paths\n  - src/berlinbikes/site/__pycache__/__init__.cpython-314.pyc\
+  \ is outside allowed_paths\n  - src/berlinbikes/site/__pycache__/builder.cpython-314.pyc\
+  \ is outside allowed_paths\n  - src/berlinbikes/site/__pycache__/charts.cpython-314.pyc\
+  \ is outside allowed_paths\n  - src/berlinbikes/site/__pycache__/profiles.cpython-314.pyc\
+  \ is outside allowed_paths\n  - src/berlinbikes/site/__pycache__/sources.cpython-314.pyc\
+  \ is outside allowed_paths\n  - tests/__pycache__/__init__.cpython-314.pyc is outside\
+  \ allowed_paths\n  - tests/__pycache__/conftest.cpython-314-pytest-9.1.1.pyc is\
+  \ outside allowed_paths\n  - tests/__pycache__/synthetic.cpython-314.pyc is outside\
+  \ allowed_paths\n  - tests/__pycache__/test_analysis_guard.cpython-314-pytest-9.1.1.pyc\
+  \ is outside allowed_paths\n  - tests/__pycache__/test_areas.cpython-314-pytest-9.1.1.pyc\
+  \ is outside allowed_paths\n  - tests/__pycache__/test_areas_berlin.cpython-314-pytest-9.1.1.pyc\
+  \ is outside allowed_paths\n  - tests/__pycache__/test_backoff.cpython-314-pytest-9.1.1.pyc\
+  \ is outside allowed_paths\n  - tests/__pycache__/test_cells.cpython-314-pytest-9.1.1.pyc\
+  \ is outside allowed_paths\n  - tests/__pycache__/test_collector_gaps.cpython-314-pytest-9.1.1.pyc\
+  \ is outside allowed_paths\n  - tests/__pycache__/test_collector_loop.cpython-314-pytest-9.1.1.pyc\
+  \ is outside allowed_paths\n  - tests/__pycache__/test_collector_poll.cpython-314-pytest-9.1.1.pyc\
+  \ is outside allowed_paths\n  - tests/__pycache__/test_config.cpython-314-pytest-9.1.1.pyc\
+  \ is outside allowed_paths\n  - tests/__pycache__/test_deploy_files.cpython-314-pytest-9.1.1.pyc\
+  \ is outside allowed_paths\n  - tests/__pycache__/test_dott_source.cpython-314-pytest-9.1.1.pyc\
+  \ is outside allowed_paths\n  - tests/__pycache__/test_fixtures_gbfs.cpython-314-pytest-9.1.1.pyc\
+  \ is outside allowed_paths\n  - tests/__pycache__/test_gbfs_client.cpython-314-pytest-9.1.1.pyc\
+  \ is outside allowed_paths\n  - tests/__pycache__/test_gbfs_schedule.cpython-314-pytest-9.1.1.pyc\
+  \ is outside allowed_paths\n  - tests/__pycache__/test_main_build_site.cpython-314-pytest-9.1.1.pyc\
+  \ is outside allowed_paths\n  - tests/__pycache__/test_main_sources.cpython-314-pytest-9.1.1.pyc\
+  \ is outside allowed_paths\n  - tests/__pycache__/test_main_weather.cpython-314-pytest-9.1.1.pyc\
+  \ is outside allowed_paths\n  - tests/__pycache__/test_metric_availability.cpython-314-pytest-9.1.1.pyc\
+  \ is outside allowed_paths\n  - tests/__pycache__/test_metric_empty.cpython-314-pytest-9.1.1.pyc\
+  \ is outside allowed_paths\n  - tests/__pycache__/test_metric_empty_morning.cpython-314-pytest-9.1.1.pyc\
+  \ is outside allowed_paths\n  - tests/__pycache__/test_metric_flow.cpython-314-pytest-9.1.1.pyc\
+  \ is outside allowed_paths\n  - tests/__pycache__/test_metric_footprint.cpython-314-pytest-9.1.1.pyc\
+  \ is outside allowed_paths\n  - tests/__pycache__/test_metric_morning_share.cpython-314-pytest-9.1.1.pyc\
+  \ is outside allowed_paths\n  - tests/__pycache__/test_metric_profiles.cpython-314-pytest-9.1.1.pyc\
+  \ is outside allowed_paths\n  - tests/__pycache__/test_metric_weather.cpython-314-pytest-9.1.1.pyc\
+  \ is outside allowed_paths\n  - tests/__pycache__/test_network_guard.cpython-314-pytest-9.1.1.pyc\
+  \ is outside allowed_paths\n  - tests/__pycache__/test_restart.cpython-314-pytest-9.1.1.pyc\
+  \ is outside allowed_paths\n  - tests/__pycache__/test_restart_gaps.cpython-314-pytest-9.1.1.pyc\
+  \ is outside allowed_paths\n  - tests/__pycache__/test_serve.cpython-314-pytest-9.1.1.pyc\
+  \ is outside allowed_paths\n  - tests/__pycache__/test_site_article.cpython-314-pytest-9.1.1.pyc\
+  \ is outside allowed_paths\n  - tests/__pycache__/test_site_bezirk.cpython-314-pytest-9.1.1.pyc\
+  \ is outside allowed_paths\n  - tests/__pycache__/test_site_flow.cpython-314-pytest-9.1.1.pyc\
+  \ is outside allowed_paths\n  - tests/__pycache__/test_site_footprint.cpython-314-pytest-9.1.1.pyc\
+  \ is outside allowed_paths\n  - tests/__pycache__/test_site_layout.cpython-314-pytest-9.1.1.pyc\
+  \ is outside allowed_paths\n  - tests/__pycache__/test_site_map.cpython-314-pytest-9.1.1.pyc\
+  \ is outside allowed_paths\n  - tests/__pycache__/test_site_methodology.cpython-314-pytest-9.1.1.pyc\
+  \ is outside allowed_paths\n  - tests/__pycache__/test_site_shortage.cpython-314-pytest-9.1.1.pyc\
+  \ is outside allowed_paths\n  - tests/__pycache__/test_site_weather.cpython-314-pytest-9.1.1.pyc\
+  \ is outside allowed_paths\n  - tests/__pycache__/test_storage.cpython-314-pytest-9.1.1.pyc\
+  \ is outside allowed_paths\n  - tests/__pycache__/test_storage_budget.cpython-314-pytest-9.1.1.pyc\
+  \ is outside allowed_paths\n  - tests/__pycache__/test_synthetic.cpython-314-pytest-9.1.1.pyc\
+  \ is outside allowed_paths\n  - tests/__pycache__/test_synthetic_known_answers.cpython-314-pytest-9.1.1.pyc\
+  \ is outside allowed_paths\n  - tests/__pycache__/test_weather_client.cpython-314-pytest-9.1.1.pyc\
+  \ is outside allowed_paths\n  - tests/__pycache__/test_weather_join.cpython-314-pytest-9.1.1.pyc\
+  \ is outside allowed_paths\n  - tests/__pycache__/test_weather_parse.cpython-314-pytest-9.1.1.pyc\
+  \ is outside allowed_paths\n  - tests/helpers/__pycache__/__init__.cpython-314.pyc\
+  \ is outside allowed_paths"
+- 'attempt 1 handoff from the worker:
+
+  T-0001: i18n.py, builder bilingual build, base.html header, tests done. Full suite
+  slow (~minutes).'
+created: 2026-10-10T14:14:50+0200
+max_diff_lines: 500
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0001
+project: berlin-bike-data
+charter_goal: G1
+roadmap_ref: M1
+title: i18n catalog, build every page in German (default) and English (<stem>.en.html),
+  header with nav and language switch, hreflang alternates
+why: 'G1: today each page is rendered once with German and English side by side. The
+  build has to produce a German page and an English counterpart for every entry in
+  PAGES. Both need a matching <html lang>, hreflang alternates and a visible header
+  switch, and all strings must come from one catalog where a key cannot exist in only
+  one language. This task builds that foundation and translates the shared shell (base.html
+  and the page titles). Converting the page bodies is left to T-0002..T-0005.'
+acceptance:
+- uv run pytest -q tests/test_site_i18n.py
+- uv run pytest -q tests/test_site_layout.py tests/test_site_methodology.py tests/test_site_map.py
+- uv run pytest -q
+allowed_paths:
+- src/berlinbikes/site/i18n.py
+- src/berlinbikes/site/builder.py
+- src/berlinbikes/site/__init__.py
+- src/berlinbikes/site/templates/*.html
+- tests/test_site_i18n.py
+- tests/test_site_layout.py
+- tests/test_site_methodology.py
+- tests/test_site_map.py
+protected_paths:
+- src/berlinbikes/analysis/**
+- src/berlinbikes/collector.py
+- src/berlinbikes/gbfs.py
+- src/berlinbikes/weather.py
+- src/berlinbikes/storage.py
+- src/berlinbikes/cells.py
+- Dockerfile
+- deploy/**
+- .github/**
+- docs/CHARTER.md
+- pyproject.toml
+- uv.lock
+- data/**
+- upstream-nyc/**
+saved_attempt: 2fd1d47
+merged_sha: cfebad0
+merged_at: 2026-10-10T15:28:25+0200

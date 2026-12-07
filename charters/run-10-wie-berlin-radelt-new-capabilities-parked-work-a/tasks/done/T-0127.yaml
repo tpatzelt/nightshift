@@ -1,0 +1,63 @@
+depends_on: []
+new_tests_required: true
+attempts: 0
+notes:
+- 'Create src/berlinbikes/analysis/reliability.py. Model it on analysis/odds.py: reuse
+  _full_days_values from analysis.profiles and full_days from analysis.coverage, and
+  wrap the result in guard().'
+- 'Define COMMUTE_WINDOWS = {''am'': (time(7, 0), time(9, 0)), ''pm'': (time(16, 0),
+  time(19, 0))}, half-open in Europe/Berlin local time, weekdays 0-4 only.'
+- station_reliability(con) returns rows (station_id, bezirk, ortsteil, share_am, share_pm,
+  n_am, n_pm). A share is the fraction of is_installed snapshots on full days in that
+  window with num_bikes_available = 0, and None when n is 0. Join station_areas as
+  empty.py does (LEFT JOIN, so a station without an area still appears). Order by
+  the pooled share of both windows (empty/total) descending, then station_id.
+- ortsteil_reliability(con) returns rows (ortsteil, bezirk, share_am, share_pm, n_am,
+  n_pm), pooled over the Ortsteil's snapshots and ordered the same way. Group by source
+  too, as the other metrics do.
+- 'Known answers from the synthetic dataset (96 snapshots a day): S-EMPTY-0800 is
+  empty 07:45-08:30 on weekdays, so share_am == 3/8 and share_pm == 0 and it ranks
+  first. A background station (S-0001) has 0 in both windows. Use pytest.approx. Also
+  test the insufficient_data result below 14 full days, and a weekend-only exclusion
+  with a hand-built row set (lesson 12).'
+- Do not change any existing metric. Bike ids are never read.
+created: 2026-11-10T20:04:11+0100
+max_diff_lines: 300
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0127
+project: berlin-bike-data
+charter_goal: G1
+roadmap_ref: M10
+title: 'Commute reliability part 1: station_reliability and ortsteil_reliability metrics,
+  the share of weekday commute-window snapshots with 0 bikes'
+why: Need 4 asks how often each station or Ortsteil runs empty at commute times. Today
+  the site only ranks empty minutes in one morning window (07:30-08:30), and that
+  number cannot be compared between stations. No evening commute measure and no per-station
+  reliability score exist. This first step adds the metric on data already collected,
+  without changing any existing metric.
+acceptance:
+- PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_metric_reliability.py
+- PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_metric_empty.py tests/test_metric_odds.py
+allowed_paths:
+- src/berlinbikes/analysis/reliability.py
+- tests/test_metric_reliability.py
+protected_paths:
+- src/berlinbikes/collector.py
+- src/berlinbikes/analysis/empty.py
+- src/berlinbikes/analysis/odds.py
+- src/berlinbikes/analysis/profiles.py
+- src/berlinbikes/site/**
+- tests/synthetic.py
+- tests/__pycache__/**
+- tests/helpers/__pycache__/**
+- '**/*.pyc'
+- pyproject.toml
+- uv.lock
+- Dockerfile
+- deploy/**
+- .github/**
+rank: 0
+merged_sha: 88bae14
+merged_at: 2026-11-10T20:20:12+0100

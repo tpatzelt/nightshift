@@ -1,0 +1,71 @@
+depends_on: []
+new_tests_required: true
+attempts: 0
+notes:
+- This continues T-0019's saved commits, which build on T-0009. The collision fix
+  and its test are already committed. Do not rework the axes, the dashes, the label
+  stacking or the headline placement unless a test fails.
+- The last two attempts were parked only because i18n.py and site.css were outside
+  allowed_paths. Both are allowed now. Do not revert T-0009's changes to them.
+- First run `git diff --stat $(git merge-base HEAD main) HEAD`. Every file it lists
+  must be in allowed_paths, and the total must stay under 500 lines.
+- Confirm that test_weather_charts_have_shared_axes_dashes_and_labels asserts that
+  no series-label box intersects the headline box, using constants imported from charts.py.
+  Also confirm that the 'both line ends near the top edge' unit test exists. Add whichever
+  is missing.
+- Make sure tests/helpers/svg.py root_font_size accepts class lists that contain 'chart'
+  (for example 'chart weather'), and that the Bezirk and flow tests stay green.
+- Check the weather section with ns-screenshot at 360px and 1280px, light and dark,
+  writing to site-out/shots/, and open each PNG with Read. If you cannot view them,
+  say so in the commit body.
+- The previous attempt used 59 of 60 turns, mostly on full-suite runs. Run the targeted
+  tests first and the full suite exactly once, at the end.
+created: 2026-10-11T03:29:55+0200
+max_diff_lines: 500
+timeout_min: 75
+max_turns: 80
+status: done
+id: T-0020
+project: berlin-bike-data
+charter_goal: G2
+roadmap_ref: M2
+title: 'Finish T-0019: land the weather label/headline collision fix, with i18n.py
+  and site.css (changed by T-0009''s saved work) in allowed_paths'
+why: G2 asks for direct line labels and a headline callout that people can actually
+  read on the weather small multiples. T-0019 finished the collision-aware placement
+  and the box-intersection test in commit 0e93a1e. The gate rejected it twice only
+  because the continued branch also changes src/berlinbikes/site/i18n.py and src/berlinbikes/site/static/site.css,
+  which T-0009 had legitimately changed for the weather axis titles and labels, and
+  those files were missing from allowed_paths. The code work is done. What remains
+  is to verify it, check it visually and land it.
+acceptance:
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_weather.py tests/test_site_charts.py
+  tests/test_site_bezirk.py tests/test_site_flow.py
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q
+- test -z "$(git status --porcelain)"
+allowed_paths:
+- src/berlinbikes/site/charts.py
+- src/berlinbikes/site/templates/_chart.html
+- src/berlinbikes/site/templates/index.html
+- src/berlinbikes/site/i18n.py
+- src/berlinbikes/site/static/site.css
+- tests/test_site_weather.py
+- tests/test_site_charts.py
+- tests/helpers/svg.py
+protected_paths:
+- src/berlinbikes/analysis/**
+- src/berlinbikes/collector.py
+- src/berlinbikes/gbfs.py
+- src/berlinbikes/weather.py
+- src/berlinbikes/storage.py
+- src/berlinbikes/cells.py
+- '**/__pycache__/**'
+- '**/*.pyc'
+- deploy/**
+- Dockerfile
+- .github/**
+- pyproject.toml
+- uv.lock
+continue_from: T-0019
+merged_sha: f7bf072
+merged_at: 2026-10-11T07:00:55+0200

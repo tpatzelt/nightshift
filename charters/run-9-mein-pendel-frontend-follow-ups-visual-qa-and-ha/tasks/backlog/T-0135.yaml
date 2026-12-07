@@ -1,0 +1,57 @@
+depends_on:
+- T-0131
+- T-0132
+- T-0133
+- T-0134
+new_tests_required: false
+attempts: 0
+notes:
+- Append rows only, in the existing `| source | followup | decision | reason |` format.
+- 'done | T-0131: the edit route clearing skipped_on (T-0112 reviewer), and the foreign-user
+  route-scoping test (T-0113 reviewer).'
+- 'done | T-0132: the skipped marker''s own or compact style (T-0113 worker and reviewer,
+  T-0115 worker).'
+- 'done | T-0133: the PNG-check icon exclusion (T-0115 worker), and the screenshots
+  of the skip button and the skipped cards on /commutes and /today (T-0113 and T-0114
+  reviewers).'
+- 'done | T-0134: the _recording_client and blank-line nits, scoping data-status to
+  the card, and the scheduler _notification_count check.'
+- 'declined: the scheduler''s duplicate _commute_from_row is a refactor no goal requires
+  (charter non-goal: no restructuring a task does not need). A tolerant skipped_on
+  parse or a CHECK constraint is not needed because only code writes the column. The
+  two guard tests passing with the change reverted are over-skip guards by design.
+  test_skip_uses_berlin_date checks storage and does not need a lang. The action order
+  Edit/Pause/Skip/Delete was checked by eye in T-0133. A distinct today-board badge
+  for skipped is out of scope because M8''s exit criteria require the ''not active
+  today'' label. ''UI not built yet'' is done by T-0113. The footer gaps and the ''Löschen''
+  wrap are already tracked as T-0045.'
+created: 2026-11-10T00:05:07+0100
+max_diff_lines: 80
+timeout_min: 20
+max_turns: 30
+status: ready
+id: T-0135
+project: mein-pendel
+charter_goal: G5
+roadmap_ref: M5
+title: Record one-line decisions for the T-0112, T-0113, T-0114 and T-0115 followups
+why: 'G5: every followup raised in this run needs a done or declined decision. The
+  skip-today followups from T-0112 to T-0115 have no rows in docs/followup-decisions.md
+  yet.'
+acceptance:
+- grep -qE '^\| T-0112 \|' docs/followup-decisions.md
+- grep -qE '^\| T-0113 \|' docs/followup-decisions.md
+- grep -qE '^\| T-0114 \|' docs/followup-decisions.md
+- grep -qE '^\| T-0115 \|' docs/followup-decisions.md
+- uv run pytest -q
+allowed_paths:
+- docs/followup-decisions.md
+protected_paths:
+- src/**
+- tests/**
+- docs/CHARTER.md
+- Dockerfile
+- deploy/**
+- pyproject.toml
+- uv.lock
+rank: 29

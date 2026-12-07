@@ -1,0 +1,58 @@
+depends_on:
+- T-0127
+new_tests_required: true
+attempts: 0
+notes:
+- 'In profiles_payload add to each station ''reliability'': {''am'': int|null, ''pm'':
+  int|null, ''rank'': int|null} from analysis.reliability.station_reliability. Percentages
+  are int(round(share*100)). rank is the 1-based position in the metric''s order,
+  and null when both shares are None. Update the docstring. Keep the import list alphabetical
+  (lesson 13).'
+- Add a top-level 'reliability_ortsteile' list of up to 10 entries [ortsteil, am,
+  pm] from ortsteil_reliability, worst first.
+- In site/plan.py add station_reliability_view(payload, station_id) that returns {'am',
+  'pm', 'rank', 'of'}, where 'of' is the number of ranked stations. It raises KeyError(station_id)
+  for an unknown station.
+- 'Tests: S-EMPTY-0800 has am 38, pm 0 and rank 1. S-0001 has am 0 and pm 0. A hand-built
+  payload covers the null branch (lesson 12). Give every comparing assert a failure
+  message naming the station (lesson 7).'
+created: 2026-11-10T20:04:11+0100
+max_diff_lines: 250
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0128
+project: berlin-bike-data
+charter_goal: G1
+roadmap_ref: M10
+title: 'Commute reliability part 2: per-station ''reliability'' in profiles.json and
+  a pure station_reliability_view() in site/plan.py'
+why: The map page has no server, so the commute reliability of each station must ship
+  in profiles.json before the plan panel can show it. A pure lookup in site/plan.py
+  lets the server-side render and the tests share one definition.
+acceptance:
+- PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_map.py
+- PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_plan.py
+allowed_paths:
+- src/berlinbikes/site/profiles.py
+- src/berlinbikes/site/plan.py
+- tests/test_site_map.py
+- tests/test_site_plan.py
+protected_paths:
+- src/berlinbikes/collector.py
+- src/berlinbikes/analysis/**
+- src/berlinbikes/site/static/**
+- src/berlinbikes/site/templates/**
+- src/berlinbikes/site/i18n.py
+- tests/synthetic.py
+- tests/__pycache__/**
+- tests/helpers/__pycache__/**
+- '**/*.pyc'
+- pyproject.toml
+- uv.lock
+- Dockerfile
+- deploy/**
+- .github/**
+rank: 1
+merged_sha: 25451ac
+merged_at: 2026-11-10T20:41:52+0100

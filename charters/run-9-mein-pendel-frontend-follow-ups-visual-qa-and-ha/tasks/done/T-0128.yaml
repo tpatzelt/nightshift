@@ -1,0 +1,67 @@
+depends_on:
+- T-0112
+new_tests_required: true
+attempts: 0
+notes:
+- On GET, the switch href is the path plus every query parameter except `lang`, kept
+  in order and urlencoded with Jinja's `urlencode` on a list of pairs, with `lang=<other>`
+  last. With no other params, it stays exactly `<path>?lang=<other>`, so test_default_german_pages_link_to_english_switch
+  and the other tests in tests/test_web_language.py keep passing unchanged.
+- On a POST create error page, carry origin_stop_id, origin_name, destination_stop_id
+  and destination_name only when all four are non-empty, plus return_trip=1 when it
+  is set. Otherwise keep `/commutes/new?lang=<other>`. That keeps test_invalid_post_commutes_switch_link_stays_on_form,
+  whose form has no stop names, passing as it is. The edit error page stays `/commutes/<id>/edit?lang=<other>`.
+- 'Keep the path rules: never take a path starting with ''//'', and fall back to ''/''
+  as now. Never echo an unencoded value into the href. Add a test in which a stop
+  name containing ''&'', ''"'' and a space is encoded in the switch href.'
+- Rewrite base.html's chained conditional so the precedence is obvious, e.g. `switch_path_override
+  or (…)` (T-0124 reviewer).
+- In test_language_switch_on_form_error_page_stays_on_form, create the commute only
+  for the edit case (T-0124 reviewer).
+- 'New tests in tests/test_web_shell.py, de and en, each assert checks the exact href
+  with a message naming the page and language: /commutes/new with the four stop params,
+  a return-trip /commutes/new link with return_trip=1, /stops?q=Alexanderplatz, and
+  the create error page with all four stop names posted.'
+- This is not a visual change. No screenshots are needed.
+created: 2026-11-09T23:44:23+0100
+max_diff_lines: 200
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0128
+project: mein-pendel
+charter_goal: G2
+roadmap_ref: M2
+title: 'Language switch keeps the setup flow''s stops: GET pages keep their query
+  parameters, and the create error page carries the four stop params and return_trip'
+why: G2 navigation edge case, from the T-0124 worker followup. base.html builds the
+  switch link from request.url.path only. A rider on /commutes/new?origin_stop_id=…&origin_name=…,
+  on a return-trip form, or on /stops?q=… who switches language lands on a page that
+  has lost its stops, query or step. The create error page drops the stop params too,
+  so the rider falls back to step 1.
+acceptance:
+- uv run pytest -q tests/test_web_shell.py tests/test_web_language.py
+- uv run pytest -q
+allowed_paths:
+- src/pendel/templates/base.html
+- src/pendel/templates/commute_new.html
+- tests/test_web_shell.py
+- tests/test_web_language.py
+protected_paths:
+- src/pendel/app.py
+- src/pendel/migrations/**
+- src/pendel/hafas/**
+- src/pendel/notify/**
+- src/pendel/templates/impressum.html
+- src/pendel/templates/datenschutz.html
+- tests/fixtures/**
+- tests/test_web_a11y.py
+- tests/test_design.py
+- docs/CHARTER.md
+- Dockerfile
+- deploy/**
+- pyproject.toml
+- uv.lock
+rank: 24
+merged_sha: 9c92e78
+merged_at: 2026-11-10T10:04:07+0100

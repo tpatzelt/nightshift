@@ -1,0 +1,79 @@
+depends_on:
+- T-0192
+new_tests_required: true
+attempts: 0
+notes:
+- 'Migration 0009 only creates a new table: planned_works(id INTEGER PRIMARY KEY AUTOINCREMENT,
+  commute_id INTEGER NOT NULL REFERENCES commutes(id) ON DELETE CASCADE, work_key
+  TEXT NOT NULL, line TEXT NOT NULL, kind TEXT NOT NULL, valid_from TEXT NOT NULL,
+  valid_until TEXT, reason_de TEXT NOT NULL DEFAULT '''', reason_en TEXT NOT NULL
+  DEFAULT '''', first_notified_at TEXT NOT NULL, UNIQUE (commute_id, work_key)), plus
+  an index on commute_id. Existing tables are not altered.'
+- 'In planned_works.py: `format_planned_message(commute_name, work, today_url) ->
+  str` gives ''{name_de}: Geplante Bauarbeiten. {reason_de}'' on the first line, ''{name_en}:
+  Planned works ahead. {reason_en}'' on the second, then today_url. Empty names fall
+  back to ''Deine Verbindung'' / ''Your commute''. `notify_new(conn, commute_id, works,
+  channels, now) -> int` sends and inserts each work whose (commute_id, work_key)
+  is not yet stored, commits after each send like tracker.process, and returns how
+  many were new.'
+- Reuse tracker's _recipients, _send_to_all and today_url. Move the label-or-'origin
+  → destination' name rule from tracker.process into one helper that both use, and
+  change nothing else in tracker.py. The existing tracker tests must pass unchanged.
+- '`db.upcoming_planned_works(conn, user_id, now) -> dict[int, list[...]]`: every
+  commute of the user maps to its stored works whose valid_until is NULL or not before
+  `now`, ordered by valid_from, at most 3. Compare as aware datetimes, not strings
+  (as db.recent_alerts does). Other users'' rows never appear.'
+- 'Tests: a work is sent once to each linked channel and never to a pending channel
+  (target NULL); a second notify_new with the same work sends nothing; the exact de
+  and en message text for a named and an unnamed commute; the migration keeps an existing
+  database''s commutes and notifications; deleting the commute deletes its rows; upcoming_planned_works
+  drops ended works and other users'' works and orders by start. Give every assert
+  a message (lesson 6).'
+created: 2026-11-10T10:27:37+0100
+max_diff_lines: 400
+timeout_min: 45
+max_turns: 70
+status: done
+id: T-0193
+project: mein-pendel
+charter_goal: G6
+roadmap_ref: M14
+title: 'Planned works storage and message: additive migration 0009, send each planned
+  work once per commute to every linked channel in de and en, and db.upcoming_planned_works()
+  for /today'
+why: Planned works must reach the rider days ahead exactly once, and /today must be
+  able to show them again without a HAFAS call. This needs a store keyed per commute
+  and work, and a de/en message that names the commute and the dates.
+acceptance:
+- test -f src/pendel/migrations/0009_planned_works.sql
+- uv run pytest -q tests/test_planned_works.py tests/test_db.py tests/test_tracker.py
+- uv run pytest -q
+allowed_paths:
+- src/pendel/migrations/0009_planned_works.sql
+- src/pendel/planned_works.py
+- src/pendel/db.py
+- src/pendel/tracker.py
+- tests/test_planned_works.py
+- tests/test_db.py
+protected_paths:
+- src/pendel/migrations/0001_initial.sql
+- src/pendel/migrations/0002_commute_stop_names.sql
+- src/pendel/migrations/0003_commute_paused.sql
+- src/pendel/migrations/0004_commute_skipped_on.sql
+- src/pendel/migrations/0005_commute_skipped_until.sql
+- src/pendel/migrations/0006_commute_skip_holidays.sql
+- src/pendel/migrations/0007_commute_label.sql
+- src/pendel/migrations/0008_notification_reasons.sql
+- src/pendel/engine.py
+- src/pendel/scheduler.py
+- deploy/**
+- Dockerfile
+- docs/CHARTER.md
+- pyproject.toml
+- uv.lock
+- tests/test_tracker.py
+- tests/test_design.py
+- tests/test_web_a11y.py
+rank: 2
+merged_sha: 515e78f
+merged_at: 2026-11-10T10:44:29+0100

@@ -1,0 +1,104 @@
+depends_on:
+- T-0191
+- T-0192
+- T-0196
+new_tests_required: false
+attempts: 1
+notes:
+- Build d28 and d7 synthetic sites as in the T-0162 section, serve each with `python
+  -m http.server` on 127.0.0.1, and replace the tile URL with data:, only in the built
+  copy so no tile request is made.
+- 'Shoot 16 full-page shots (2 pages x 2 widths x 2 modes x 2 states) with the hash
+  #station=S-EMPTY-0800&wd=0&h=8, plus --height 800 viewport shots of the plan panel
+  and #reliability-ortsteile at 360px. Open every PNG you render (lesson 8).'
+- 'Rewrite the map section heading as ''## map.html and map.en.html (T-0189, over
+  http)'' and its 16 rows. For each row, record the post-JS headline value against
+  the 8:00 table cell, the #plan-odds/#plan-wait/#plan-ebike/#plan-dock/#plan-reliability
+  sentences, the dark controls, and the start-aligned row headers.'
+- Report every remaining defect (for example markers cut off at the map edge, or the
+  empty left column below the map at 1280px) as a followup naming the page, viewport,
+  mode and defect. Do not fix it here.
+- Never commit screenshots.
+- "attempt 1: reviewer said revise: Docs-only change within allowed_paths, no screenshots\
+  \ committed, gates pass. I spot-checked two viewport shots (map-vp-plan-dark.png,\
+  \ map.en-vp-plan-dark.png) and they confirm what the doc records: odds 50 %, wait\
+  \ 100 %, e-bike 0 %, dock 100 %, reliability 38 %/0 % at rank 1 of 30, the '10 Ortsteile'\
+  \ heading over a six-row table, and the mixed percent spacing on the English page.\
+  \ The record is honest about what was not opened. But the task exists so that every\
+  \ map row rests on opened shots, and four d7 rows still don't. The viewport count\
+  \ in the doc is also wrong. Both fixes are cheap because the PNGs already exist.\n\
+  Blocking, fix all of these:\n  1. docs/visual-qa.md, map section rows 'map.html\
+  \ 360 dark d7', 'map.html 1280 dark d7', 'map.en.html 360 light d7' and 'map.en.html\
+  \ 1280 light d7': each says 'Rendered, not opened ... judged from the opened d7\
+  \ shots of the same markup'. The task's 'why' says every map row must rest on opened\
+  \ shots of the current code. The task notes and lesson 9 also say to open every\
+  \ PNG you render. So 4 of the 16 required rows still have the same weakness as the\
+  \ T-0162 rows this task replaces. The PNGs already exist in site-out/shots (map-360-dark-d7.png,\
+  \ map-1280-dark-d7.png, map.en-360-light-d7.png, map.en-1280-light-d7.png). Open\
+  \ them, re-shooting first if the code has changed, and rewrite those four rows from\
+  \ what they actually show. Then update the 'Opened:' and 'Not opened:' lists in\
+  \ the method paragraph to match.\n  2. docs/visual-qa.md, map section method paragraph:\
+  \ it says 12 viewport shots were rendered (8 plan/#reliability-ortsteile plus 4\
+  \ page-top) and two were opened, but it lists 'six viewport PNGs' as not opened.\
+  \ The count should be ten, and the worker's own report says 10. Either correct the\
+  \ count to ten and name the unopened files, or open them too. Lesson 9 says to render\
+  \ only the PNGs you open, so delete or skip any you won't open."
+- 'attempt 1 handoff from the worker:
+
+  T-0189: map rows in docs/visual-qa.md rewritten from http shots; done, committed.'
+created: 2026-11-11T08:05:40+0100
+max_diff_lines: 200
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0189
+project: berlin-bike-data
+charter_goal: G3
+roadmap_ref: M3
+title: 'Visual QA re-shoot over http: map.html and map.en.html, 360px and 1280px,
+  light and dark, both data states, with #station=S-EMPTY-0800&wd=0&h=8; replace the
+  T-0162 map rows in docs/visual-qa.md'
+why: 'G3 needs every map row to rest on opened shots of the current code. The T-0162
+  rows predate the fixes in T-0180, T-0181, T-0182, T-0188, T-0191, T-0192 and T-0196:
+  hidden controls below the guard, dark selects, start-aligned row headers and the
+  post-JS headline. Several followups ask for an http-served re-shoot of the post-JS
+  plan panel, including #plan-dock (M12''s visual wrap-up).'
+acceptance:
+- grep -q "T-0189" docs/visual-qa.md
+- grep -q "S-EMPTY-0800" docs/visual-qa.md
+- grep -q "plan-dock" docs/visual-qa.md
+allowed_paths:
+- docs/visual-qa.md
+protected_paths:
+- tests/__pycache__/**
+- tests/helpers/__pycache__/**
+- deploy/**
+- Dockerfile
+- .github/**
+- pyproject.toml
+- uv.lock
+- docs/CHARTER.md
+- src/**
+- tests/**
+rank: 8
+prior_blocking:
+- 'docs/visual-qa.md, map section rows ''map.html 360 dark d7'', ''map.html 1280 dark
+  d7'', ''map.en.html 360 light d7'' and ''map.en.html 1280 light d7'': each says
+  ''Rendered, not opened ... judged from the opened d7 shots of the same markup''.
+  The task''s ''why'' says every map row must rest on opened shots of the current
+  code. The task notes and lesson 9 also say to open every PNG you render. So 4 of
+  the 16 required rows still have the same weakness as the T-0162 rows this task replaces.
+  The PNGs already exist in site-out/shots (map-360-dark-d7.png, map-1280-dark-d7.png,
+  map.en-360-light-d7.png, map.en-1280-light-d7.png). Open them, re-shooting first
+  if the code has changed, and rewrite those four rows from what they actually show.
+  Then update the ''Opened:'' and ''Not opened:'' lists in the method paragraph to
+  match.'
+- 'docs/visual-qa.md, map section method paragraph: it says 12 viewport shots were
+  rendered (8 plan/#reliability-ortsteile plus 4 page-top) and two were opened, but
+  it lists ''six viewport PNGs'' as not opened. The count should be ten, and the worker''s
+  own report says 10. Either correct the count to ten and name the unopened files,
+  or open them too. Lesson 9 says to render only the PNGs you open, so delete or skip
+  any you won''t open.'
+saved_attempt: a8a1e72
+merged_sha: 39f8341
+merged_at: 2026-11-11T08:43:16+0100

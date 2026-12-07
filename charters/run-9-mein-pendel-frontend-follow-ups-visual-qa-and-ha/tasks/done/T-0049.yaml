@@ -1,0 +1,102 @@
+depends_on: []
+new_tests_required: true
+attempts: 1
+notes:
+- Add `inactive` to _STATUSES in tests/test_design.py, which extends and does not
+  weaken the tests. Then add a `.status-inactive` rule that uses --status-inactive-fg/--status-inactive-bg
+  tokens, defined in :root and in the dark block, with WCAG AA contrast that the existing
+  contrast test checks.
+- The icon ○ plus the text label already keeps status from being shown by color alone.
+  Do not remove them.
+- Do not change the `.card [class^="status-"]` selector here. T-0061 handles that
+  under G3.
+- Screenshot today-board into .shots/ at 360 and 1280px, light and dark, de and en.
+  Report the badge alignment.
+- "attempt 1: reviewer said revise: The CSS and test change is correct and minimal.\
+  \ .status-inactive copies the other badges' inline-block, padding and border and\
+  \ uses new tokens in :root and the dark block. Adding 'inactive' to _STATUSES extends\
+  \ both the rule-reference test and the AA contrast test, and both would fail if\
+  \ the rule or tokens were reverted. The generic .card [class^=\"status-\"] selector,\
+  \ the icon and the label are untouched, as the task requires. The only gap is the\
+  \ required visual confirmation on the real today-board in all 8 combinations. The\
+  \ worker did 2 combinations on a mock and said so honestly. Assumption: I treat\
+  \ the explicit screenshot note plus the charter's visual-task constraint as part\
+  \ of the acceptance intent, so I block on that gap instead of nitting it.\nBlocking,\
+  \ fix all of these:\n  1. Visual verification is missing for today-board (src/pendel/templates/today.html,\
+  \ styled by src/pendel/static/css/style.css). Three rules require it: the task note\
+  \ to screenshot today-board into .shots/ at 360 and 1280px, light and dark, de and\
+  \ en, and report the badge alignment; the charter constraint that every visual task\
+  \ checks its pages at 360/1280 in light and dark and reports what it saw; and lessons\
+  \ 3 and 9, which say to confirm the defect by eye before and after the fix. The\
+  \ worker instead rendered a static mock, opened 2 of the 8 combinations, and says\
+  \ it 'did not check the badge's position on the actual page'. So the fix is unverified\
+  \ for the defect that was actually reported: the inactive badge was indented compared\
+  \ with the other badges on the real board. Run the app with test data that puts\
+  \ an inactive commute next to an ok or disrupted one on /today. Render all 8 combinations\
+  \ with explicit paths, e.g. `ns-screenshot --width 360 [--dark] <url> .shots/today-inactive-360-light-de.png`.\
+  \ Open every file you render and report one line per file on the badge's left edge,\
+  \ padding, border and background compared with the neighbouring badges, with the\
+  \ count opened vs rendered. Also confirm the indent before the fix, either from\
+  \ the audit screenshots or by rendering main once."
+- 'attempt 1 handoff from the worker:
+
+  T-0049 done: .status-inactive rule+tokens, test extended'
+created: 2026-11-09T09:42:34+0100
+max_diff_lines: 200
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0049
+project: mein-pendel
+charter_goal: G1
+roadmap_ref: M1
+title: 'Fix: ''Nicht aktiv'' / ''Not active'' badge is indented and unstyled on today-board,
+  360px and 1280px, light and dark, de and en'
+why: Audit T-0042 found that on today-board, at 360 and 1280px in light and dark,
+  de and en, the inactive badge is indented compared with the other badges. style.css
+  has `.status-ok`, `.status-disrupted`, `.status-paused` and `.status-failed` rules
+  but no `.status-inactive`, so the inactive `<p>` only gets the generic card padding,
+  without inline-block, a border or a background.
+acceptance:
+- uv run pytest -q tests/test_design.py -k status
+- uv run pytest -q
+allowed_paths:
+- src/pendel/static/css/style.css
+- tests/test_design.py
+protected_paths:
+- docs/CHARTER.md
+- Dockerfile
+- deploy/**
+- .github/**
+- pyproject.toml
+- uv.lock
+- src/pendel/migrations/**
+- src/pendel/hafas/**
+- src/pendel/notify/**
+- src/pendel/engine.py
+- src/pendel/scheduler.py
+- src/pendel/templates/impressum.html
+- src/pendel/templates/datenschutz.html
+- tests/fixtures/**
+- tests/test_web_a11y.py
+rank: 5
+prior_blocking:
+- 'Visual verification is missing for today-board (src/pendel/templates/today.html,
+  styled by src/pendel/static/css/style.css). Three rules require it: the task note
+  to screenshot today-board into .shots/ at 360 and 1280px, light and dark, de and
+  en, and report the badge alignment; the charter constraint that every visual task
+  checks its pages at 360/1280 in light and dark and reports what it saw; and lessons
+  3 and 9, which say to confirm the defect by eye before and after the fix. The worker
+  instead rendered a static mock, opened 2 of the 8 combinations, and says it ''did
+  not check the badge''s position on the actual page''. So the fix is unverified for
+  the defect that was actually reported: the inactive badge was indented compared
+  with the other badges on the real board. Run the app with test data that puts an
+  inactive commute next to an ok or disrupted one on /today. Render all 8 combinations
+  with explicit paths, e.g. `ns-screenshot --width 360 [--dark] <url> .shots/today-inactive-360-light-de.png`.
+  Open every file you render and report one line per file on the badge''s left edge,
+  padding, border and background compared with the neighbouring badges, with the count
+  opened vs rendered. Also confirm the indent before the fix, either from the audit
+  screenshots or by rendering main once.'
+saved_attempt: 289ba85
+merged_sha: 4efa415
+merged_at: 2026-11-09T10:35:27+0100

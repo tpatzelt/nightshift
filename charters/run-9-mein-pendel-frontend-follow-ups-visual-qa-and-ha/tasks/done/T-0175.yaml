@@ -1,0 +1,61 @@
+depends_on:
+- T-0174
+new_tests_required: true
+attempts: 0
+notes:
+- 'New i18n keys in both languages: commutes_skip_all_label ''Alle aussetzen bis''
+  / ''Skip all until'', commutes_skip_all_button ''Alle aussetzen'' / ''Skip all''.
+  For the error, reuse the existing commutes_skip_until_error string. Do not add a
+  duplicate.'
+- In commutes.html, between the <h1> and <ul class="cards">, render <form method="post"
+  action="/commutes/skip-all" class="skip-all-form"> with a <label for="skip-all-until">,
+  <input type="date" id="skip-all-until" name="until" min max required> and a submit
+  button. Show it only when the rider has at least one non-paused commute. Compute
+  the flag and the min/max dates in commutes_list in app.py, the way skip_until_min/max
+  are computed per card.
+- When the query has skip_all_error=1, the input gets aria-invalid="true" and aria-describedby="err-skip-all",
+  and a <p class="error field-error" id="err-skip-all" role="alert"> follows it. No
+  per-card error may appear. Any other skip_all_error value shows no error.
+- 'CSS: reuse the .skip-until-form layout. Prefer adding .skip-all-form to the existing
+  selectors over copying rules. Buttons and the input keep the 44px minimum. Use tokens
+  only.'
+- 'Tests whose names contain ''skip_all_form'', parametrised over de and en, asserting
+  only that language''s strings (lesson 7): the form is present exactly once with
+  that action and label; it is absent when every commute is paused and on the empty
+  state; the error appears exactly once, inside the skip-all form, only with skip_all_error=1;
+  the page still has the viewport meta.'
+- This is a visual change. Render commutes-list via `uv run python tests/visual_pages.py
+  .shots/pages` and open it at 360px light de and 1280px dark en (lesson 1). T-0177
+  does the full eight-combination check.
+created: 2026-11-10T06:02:54+0100
+max_diff_lines: 300
+timeout_min: 40
+max_turns: 70
+status: done
+id: T-0175
+project: mein-pendel
+charter_goal: G6
+roadmap_ref: M12
+title: /commutes shows the 'Alle aussetzen bis' / 'Skip all until' form above the
+  cards, with its error text under the field, de and en
+why: M12's rider needs a visible, JS-free control on /commutes to use the T-0174 route,
+  and a clear error when the date is invalid.
+acceptance:
+- uv run pytest -q
+- uv run pytest -q tests/test_web_skip_all.py -k skip_all_form
+allowed_paths:
+- src/pendel/templates/commutes.html
+- src/pendel/app.py
+- src/pendel/i18n.py
+- src/pendel/static/css/style.css
+- tests/test_web_skip_all.py
+protected_paths:
+- src/pendel/migrations/**
+- src/pendel/db.py
+- tests/test_web_a11y.py
+- tests/test_design.py
+- deploy/**
+- Dockerfile
+rank: 3
+merged_sha: 4c17b46
+merged_at: 2026-11-10T06:17:41+0100

@@ -1,0 +1,42 @@
+depends_on: []
+new_tests_required: true
+attempts: 0
+notes:
+- Reuse _PAGES and _get in tests/test_web_shell.py. Parametrize over every path and
+  over 'de' and 'en'.
+- For each page, assert that the first <a> after <body> has class skip-link and href="#main".
+  Assert that its text is the translated skip_link string for that language (use pendel.i18n.translate)
+  and that exactly one element has id="main".
+- This is a test-only task. Do not change templates. If a page fails, report it as
+  a followup instead of editing src/.
+created: 2026-10-12T16:47:24+0200
+max_diff_lines: 80
+timeout_min: 20
+max_turns: 30
+status: done
+id: T-0018
+project: mein-pendel
+charter_goal: G5
+roadmap_ref: M5
+title: 'Test: every page has a skip link to #main as the first focusable element'
+why: G5's definition of done needs a test asserting that every page has a skip link.
+  base.html renders `<a class="skip-link" href="#main">` and `<main id="main">`, but
+  only CSS tests cover it today. No test renders the pages.
+acceptance:
+- uv run pytest -q tests/test_web_shell.py -k skip_link
+- uv run pytest -q
+allowed_paths:
+- tests/test_web_shell.py
+protected_paths:
+- src/**
+- tests/fixtures/**
+- tests/test_design.py
+- tests/test_web_a11y.py
+- Dockerfile
+- deploy/**
+- docs/**
+- pyproject.toml
+- uv.lock
+rank: 2
+merged_sha: ccbaf8d
+merged_at: 2026-10-12T16:59:43+0200

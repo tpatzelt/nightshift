@@ -1,0 +1,63 @@
+depends_on:
+- T-0001
+- T-0013
+new_tests_required: true
+attempts: 0
+notes:
+- Translate the map.html headings, prose, labels, weekday <option>s, noscript text,
+  captions, table headers and credit through t().
+- Do not keep a second string table inside map.js. Have map.html emit the strings
+  map.js needs as <script type="application/json" id="map-i18n">{{ ... | tojson }}</script>,
+  built from catalog keys, and have map.js read that element. JS-built text (the days
+  note, the status messages, the 'Ortsteil X' title, the table hour header) must then
+  come from it. The catalog completeness test then covers JS strings too.
+- map.js must ignore profiles.json's bilingual 'message' field and use the catalog's
+  not-enough-data string with the existing ' (N / 14)' count.
+- Leaflet URLs and SRI hashes stay byte-identical (test_site_map asserts them). Keep
+  the select ids pick-station, pick-ortsteil and pick-weekday.
+- 'Test that map.html and map.en.html contain no element whose lang differs from the
+  page''s, and that each page''s #map-i18n JSON has the same keys with values in that
+  page''s language.'
+created: 2026-10-10T14:14:50+0200
+max_diff_lines: 450
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0004
+project: berlin-bike-data
+charter_goal: G1
+roadmap_ref: M1
+title: Map page and map.js in one language, with JS strings taken from the catalog
+why: 'G1: map.html prints German and English labels next to each other (''Station
+  / Station'', ''Montag / Monday''), and map.js hard-codes bilingual messages (''(N
+  days / Tage)'', ''Daten konnten nicht geladen werden / Could not load data.'').
+  Each map page has to read in its own language only.'
+acceptance:
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_map.py tests/test_site_i18n.py
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q
+- test -z "$(git status --porcelain)"
+allowed_paths:
+- src/berlinbikes/site/templates/map.html
+- src/berlinbikes/site/static/map.js
+- src/berlinbikes/site/i18n.py
+- tests/test_site_map.py
+- tests/test_site_i18n.py
+protected_paths:
+- src/berlinbikes/analysis/**
+- src/berlinbikes/collector.py
+- src/berlinbikes/gbfs.py
+- src/berlinbikes/weather.py
+- src/berlinbikes/storage.py
+- src/berlinbikes/cells.py
+- src/berlinbikes/site/profiles.py
+- Dockerfile
+- deploy/**
+- .github/**
+- docs/CHARTER.md
+- pyproject.toml
+- uv.lock
+- data/**
+- upstream-nyc/**
+rank: 3
+merged_sha: 94c1644
+merged_at: 2026-10-10T18:53:30+0200

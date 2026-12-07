@@ -1,0 +1,55 @@
+depends_on: []
+new_tests_required: true
+attempts: 0
+notes:
+- Find the existing return-trip tests by name in tests/test_web_return_trip.py and
+  reuse their fixtures and fake HAFAS client. Do not make live calls.
+- Add a test parametrized over lang ('de','en'). Seed one outward commute A->B with
+  names, then GET /commutes, take the return-trip link from the card (match it by
+  its class or its aria-label, not as the first /commutes/new link), and GET it. Then
+  POST /commutes with the form's hidden stops, one offered line, and the pre-checked
+  weekdays and delay. Assert the response is a 303 to the list.
+- 'Then assert, each with a message that names lang: /commutes has exactly two commute
+  cards, one titled A->B and one B->A. /today has exactly two cards, one for each
+  title. The return commute stored in the DB has origin_stop_id == B''s id, destination_stop_id
+  == A''s id, and the outward commute''s weekdays and delay threshold.'
+- Use a non-default delay threshold such as 10 and non-default weekdays such as {5,6}
+  in the seed, so the carried values are visible.
+- 'Followups from T-0103: rename the `bodies` recorder to `requests` and add a case
+  for the legacy guard where only one stop name is empty (parametrize origin-empty
+  and destination-empty).'
+- If making this pass needs an app change, report blocked and name the file (lesson
+  15).
+created: 2026-11-09T19:04:07+0100
+max_diff_lines: 200
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0109
+project: mein-pendel
+charter_goal: G6
+roadmap_ref: M7
+title: 'End-to-end test: saving the return-trip form adds a second commute shown on
+  /commutes and /today next to the outward one, de and en'
+why: G6 feature M7. Its exit criteria say that saving the return form adds a second
+  commute that appears on /commutes and /today next to the outward one. T-0103 to
+  T-0105 test the link and the pre-filled form, but no test follows the flow through
+  the POST and checks that both commutes are listed afterwards.
+acceptance:
+- uv run pytest -q tests/test_web_return_trip.py
+- uv run pytest -q
+allowed_paths:
+- tests/test_web_return_trip.py
+protected_paths:
+- src/**
+- tests/fixtures/**
+- tests/test_web_a11y.py
+- tests/test_design.py
+- tests/test_web_commutes.py
+- tests/test_web_today.py
+- Dockerfile
+- deploy/**
+- docs/CHARTER.md
+rank: 0
+merged_sha: e979987
+merged_at: 2026-11-09T19:07:16+0100

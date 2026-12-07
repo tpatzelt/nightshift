@@ -1,0 +1,110 @@
+depends_on: []
+new_tests_required: true
+attempts: 1
+notes:
+- Start from T-0167's saved commits. Its handoff says the CSS fix, the muted hint
+  and both tests are done. First check that `uv run pytest -q` is green and that the
+  two named tests exist and pass. Change code only if they don't.
+- 'Root cause, as T-0167 recorded it: `.commute-form > input[type="text"]` has no
+  width. The fix is `width: 100%`, keeping max-width: 100%. Do not widen the time
+  or number inputs.'
+- The earlier gate failures came from .shots/ not being kept between acceptance commands.
+  The acceptance now renders and checks in one command. Nothing in the code needs
+  to change for that.
+- 'Open the shots T-0167 never opened: commute-new-label-error at 1280, dark, en,
+  and commute-new itself. Then open commute-edit-label and commute-new-label-error
+  at 360 and 1280, light and dark, de and en, after the fix. Report one line per shot
+  you opened (lessons 2 and 3).'
+- Move the name-field-width row in docs/visual-qa/defects.md from Open to fixed, citing
+  T-0173 (continues T-0167). The general error banner is out of scope here because
+  T-0169 handles it.
+- "attempt 1: reviewer said revise: The code is correct and in scope. `.commute-form\
+  \ > input[type=\"text\"]` gets `width: 100%` (time and number inputs are untouched\
+  \ and the test guards them), and the hint gets `.field-hint` with --color-muted\
+  \ and --font-size-small. The one template is shared by the new and edit routes.\
+  \ Both new tests would fail if the change were reverted, and all gates pass. I did\
+  \ not render or open any screenshots myself, so the commute-new rendering has not\
+  \ been checked in this review either. Verdict is revise because this attempt changed\
+  \ nothing. The by-eye verification the task notes require is incomplete: commute-new\
+  \ was never opened, and the shots this attempt did open are not recorded in the\
+  \ repo. The defects.md row cites only T-0167, not T-0173. Expect a small docs-only\
+  \ follow-up that adds shot lines to commutes.md and the T-0173 citation.\nBlocking,\
+  \ fix all of these:\n  1. docs/visual-qa/commutes.md and docs/visual-qa/defects.md:\
+  \ the task's remaining work, the by-eye check, was not done. This attempt committed\
+  \ nothing new. The notes require opening the shots T-0167 never opened (commute-new\
+  \ itself, and commute-new-label-error at 1280, dark and en), then the full after-fix\
+  \ set for commute-edit-label and commute-new-label-error (360 and 1280, light and\
+  \ dark, de and en). The worker opened only 2 shots and recorded neither in the repo.\
+  \ As a result, defects.md now lists commute-new as 'Fixed' even though no shot of\
+  \ commute-new has ever been opened. The 'Re-check (T-0167)' section still says 'Not\
+  \ re-opened: commute-new-label-error at 1280, dark, and en ... and commute-new itself'.\
+  \ To fix: render with `uv run python tests/visual_pages.py .shots/pages` and `ns-screenshot\
+  \ <page> .shots/<name>.png`. Open commute-new at 360 and 1280, light and dark, de\
+  \ and en, and the commute-new-label-error combinations not opened yet. Add a 'Re-check\
+  \ (T-0173)' section to commutes.md with one line per opened shot and a detail specific\
+  \ to that shot (lessons 2 and 3), plus the opened/rendered count. Change the defects.md\
+  \ row to cite T-0173 (continues T-0167), as the task notes ask."
+created: 2026-11-10T05:50:48+0100
+max_diff_lines: 200
+timeout_min: 45
+max_turns: 90
+status: done
+id: T-0173
+project: mein-pendel
+charter_goal: G6
+roadmap_ref: M11
+title: 'Finish T-0167: the ''Name (optional)'' field fills the form width so a 40-character
+  name is readable, and the hint gets muted styling, on commute-new, commute-edit
+  and their error pages, 360px and 1280px, light and dark, de and en'
+why: M11's exit criteria need a 40-character German name to be readable at 360px.
+  `.commute-form > input[type="text"]` in style.css sets no width, so the input keeps
+  the browser default of size=20 (about 170px). p#hint-label looks like body text.
+  T-0167 did the work twice, and its handoff says all acceptance passed. It parked
+  only because the gate's separate `test -f .shots/...` command did not find the file
+  that an earlier command had rendered.
+acceptance:
+- uv run pytest -q
+- uv run pytest -q tests/test_design.py -k test_commute_form_name_field_is_full_width
+- uv run pytest -q tests/test_design.py -k test_commute_form_name_hint_is_muted
+- uv run python tests/visual_pages.py .shots/pages && test -f .shots/pages/commute-edit-label.de.html
+  && test -f .shots/pages/commute-edit-label.en.html && test -f .shots/pages/commute-new-label-error.en.html
+- grep -q 'T-0167\|T-0173' docs/visual-qa/defects.md
+- test -z "$(git ls-files | grep -E '\.png$' | grep -v '^src/pendel/static/icons/')"
+- test -z "$(git ls-files .shots)"
+allowed_paths:
+- src/pendel/static/css/style.css
+- src/pendel/templates/commute_new.html
+- tests/test_design.py
+- docs/visual-qa/defects.md
+- docs/visual-qa/commutes.md
+protected_paths:
+- tests/test_web_a11y.py
+- src/pendel/i18n.py
+- src/pendel/*.py
+- deploy/**
+- Dockerfile
+- src/pendel/templates/impressum.html
+- src/pendel/templates/datenschutz.html
+- pyproject.toml
+- uv.lock
+continue_from: T-0167
+rank: 0
+prior_blocking:
+- 'docs/visual-qa/commutes.md and docs/visual-qa/defects.md: the task''s remaining
+  work, the by-eye check, was not done. This attempt committed nothing new. The notes
+  require opening the shots T-0167 never opened (commute-new itself, and commute-new-label-error
+  at 1280, dark and en), then the full after-fix set for commute-edit-label and commute-new-label-error
+  (360 and 1280, light and dark, de and en). The worker opened only 2 shots and recorded
+  neither in the repo. As a result, defects.md now lists commute-new as ''Fixed''
+  even though no shot of commute-new has ever been opened. The ''Re-check (T-0167)''
+  section still says ''Not re-opened: commute-new-label-error at 1280, dark, and en
+  ... and commute-new itself''. To fix: render with `uv run python tests/visual_pages.py
+  .shots/pages` and `ns-screenshot <page> .shots/<name>.png`. Open commute-new at
+  360 and 1280, light and dark, de and en, and the commute-new-label-error combinations
+  not opened yet. Add a ''Re-check (T-0173)'' section to commutes.md with one line
+  per opened shot and a detail specific to that shot (lessons 2 and 3), plus the opened/rendered
+  count. Change the defects.md row to cite T-0173 (continues T-0167), as the task
+  notes ask.'
+saved_attempt: e4e8b2d
+merged_sha: a0a65d9
+merged_at: 2026-11-10T06:00:09+0100

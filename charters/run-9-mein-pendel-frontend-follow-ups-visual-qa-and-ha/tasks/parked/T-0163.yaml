@@ -1,0 +1,89 @@
+depends_on: []
+new_tests_required: true
+attempts: 2
+notes:
+- The saved T-0155 commits are your starting point. They failed only because no commute-edit-holidays
+  scenario exists, so add it first.
+- 'Add a _Scenario(''commute-edit-holidays'', ...) to _scenarios() in tests/visual_pages.py:
+  a seeded commute with skip_holidays=True whose /commutes/<id>/edit page renders,
+  and add the name to the scenario-name list in tests/test_visual_pages.py. Add a
+  test asserting that the rendered page''s skip_holidays checkbox carries the `checked`
+  attribute, for each language.'
+- 'Then render with the real stylesheet and open the shots: commute-edit-holidays
+  at 360 and 1280, light and dark, de and en (8 shots), plus commutes-holidays with
+  --full-page at 360px light and dark, de and en (4 shots).'
+- Do not fix the checkbox offset or border contrast here (lesson 8). If the saved
+  commits already filed Open rows in docs/visual-qa/defects.md for the 4px checkbox
+  offset and the dark input-border contrast, keep them. T-0164 and T-0165 fix them.
+- Never commit anything under .shots/.
+- "attempt 1: gate failures:\n  - acceptance command failed (1): test -f .shots/pages/commute-edit-holidays.de.html\n\
+  \  - acceptance command failed (1): test -f .shots/pages/commute-edit-holidays.en.html"
+- 'attempt 1 gate output:
+
+  $ test -f .shots/pages/commute-edit-holidays.de.html   (exit 1)
+
+  (no output)
+
+
+  $ test -f .shots/pages/commute-edit-holidays.en.html   (exit 1)
+
+  (no output)'
+- 'attempt 1 handoff from the worker:
+
+  T-0163 done: scenario, test, docs, defects committed.'
+- "attempt 2: gate failures:\n  - acceptance command failed (1): test -f .shots/pages/commute-edit-holidays.de.html\n\
+  \  - acceptance command failed (1): test -f .shots/pages/commute-edit-holidays.en.html"
+- 'attempt 2 gate output:
+
+  $ test -f .shots/pages/commute-edit-holidays.de.html   (exit 1)
+
+  (no output)
+
+
+  $ test -f .shots/pages/commute-edit-holidays.en.html   (exit 1)
+
+  (no output)'
+created: 2026-11-10T04:58:20+0100
+max_diff_lines: 400
+timeout_min: 45
+max_turns: 90
+status: parked
+id: T-0163
+project: mein-pendel
+charter_goal: G1
+roadmap_ref: M10
+title: 'Finish T-0155: add the commute-edit-holidays scenario, then complete the M10
+  visual check (edit page with the holiday box checked, full-page commutes-holidays
+  at 360px, dark checkbox contrast and 4px offset) in all eight combinations'
+why: G1 requires every page in all eight combinations. T-0155 was parked because its
+  acceptance needs .shots/pages/commute-edit-holidays.{de,en}.html, and no scenario
+  in tests/visual_pages.py renders that page. The edit page with the holiday checkbox
+  checked has never been looked at, and the second commutes-holidays card has not
+  been seen in full at 360px.
+acceptance:
+- uv run pytest -q
+- uv run python tests/visual_pages.py .shots/pages
+- test -f .shots/pages/commute-edit-holidays.de.html
+- test -f .shots/pages/commute-edit-holidays.en.html
+- grep -q 'commute-edit-holidays' tests/test_visual_pages.py
+- grep -q 'commute-edit-holidays' docs/visual-qa/commutes.md
+- test -z "$(git ls-files | grep -E '\.png$' | grep -v '^src/pendel/static/icons/')"
+- test -z "$(git ls-files .shots)"
+allowed_paths:
+- tests/visual_pages.py
+- tests/test_visual_pages.py
+- docs/visual-qa/commutes.md
+- docs/visual-qa/defects.md
+protected_paths:
+- src/**
+- tests/test_design.py
+- tests/test_web_a11y.py
+- Dockerfile
+- deploy/**
+- pyproject.toml
+- uv.lock
+continue_from: T-0155
+rank: 5
+saved_attempt: c2a18b8
+park_reason: "gate failures:\n  - acceptance command failed (1): test -f .shots/pages/commute-edit-holidays.de.html\n\
+  \  - acceptance command failed (1): test -f .shots/pages/commute-edit-holidays.en.html"

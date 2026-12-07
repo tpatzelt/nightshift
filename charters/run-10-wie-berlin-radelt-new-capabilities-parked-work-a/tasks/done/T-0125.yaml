@@ -1,0 +1,55 @@
+depends_on: []
+new_tests_required: true
+attempts: 0
+notes:
+- 'Replace the two <p id="plan-wait"> lines with one: <p id="plan-wait">{{ t("map.plan.wait",
+  **map_wait) if map_wait else t("map.plan.wait_none") }}</p>.'
+- 'Reword map.plan.wait_none in DE and EN along these lines: ''Zu dieser Zeit gab
+  es hier zu wenige leere Momente für eine Wartezeit-Einschätzung.'' / ''There were
+  too few empty moments here at this time for a waiting outlook.'' Keep the key name,
+  because map.js reads it.'
+- Check that the existing tests compare against STRINGS[key][lang] and pass (lesson
+  6). Add an html.parser check that each built map page has exactly one element with
+  id plan-wait.
+- If the methodology page uses the old 'rarely empty' wording, report it as a followup.
+  Do not edit methodology.html in this task.
+created: 2026-11-10T19:36:43+0100
+max_diff_lines: 120
+timeout_min: 45
+max_turns: 50
+status: done
+id: T-0125
+project: berlin-bike-data
+charter_goal: G6
+roadmap_ref: M6
+title: 'Plan panel: render #plan-wait once with a conditional expression, and give
+  map.plan.wait_none wording that does not claim the station was rarely empty'
+why: T-0112 left two follow-ups. First, map.html repeats id='plan-wait' across an
+  if/else, which lesson 15 forbids. Second, map.plan.wait_none says the station 'was
+  rarely empty', but the sentence also shows when a refill cell is missing for another
+  reason, such as too few empty snapshots or snapshots too close to the data-end cutoff.
+  The wording should state only what is known.
+acceptance:
+- PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_plan.py
+- test "$(grep -c 'id="plan-wait"' src/berlinbikes/site/templates/map.html)" -eq 1
+allowed_paths:
+- src/berlinbikes/site/templates/map.html
+- src/berlinbikes/site/i18n.py
+- tests/test_site_plan.py
+protected_paths:
+- src/berlinbikes/collector.py
+- src/berlinbikes/analysis/**
+- src/berlinbikes/site/static/map.js
+- tests/synthetic.py
+- tests/__pycache__/**
+- tests/helpers/__pycache__/**
+- '**/__pycache__/**'
+- '**/*.pyc'
+- pyproject.toml
+- uv.lock
+- Dockerfile
+- deploy/**
+- .github/**
+rank: 4
+merged_sha: 25d1982
+merged_at: 2026-11-11T01:50:10+0100

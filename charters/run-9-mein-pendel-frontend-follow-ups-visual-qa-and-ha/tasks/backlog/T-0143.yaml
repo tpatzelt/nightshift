@@ -1,0 +1,43 @@
+depends_on:
+- T-0086
+- T-0092
+new_tests_required: true
+attempts: 0
+notes:
+- 'Footer test: add an `is not None` guard with a message before .group() (lesson
+  6); split selector groups into stripped parts `[s.strip() for s in sel.split('','')]`;
+  match the container rule by the exact selector `footer nav`.'
+- 'Stop-search test: locate `.stop-search` and its child rules through the file''s
+  parsed-rule helper (e.g. _rule_body or the parser used nearby), not with ^/MULTILINE,
+  and use `display:\s*grid` / `grid-column:\s*1\s*/\s*-1` style regexes (lesson 13).'
+- 'Add a test named test_stop_search_input_has_min_width_zero asserting that the `.stop-search
+  > input[type="search"]` rule sets min-width: 0, with a message.'
+- Tests get stricter, never looser. Change no CSS.
+created: 2026-11-10T00:51:46+0100
+max_diff_lines: 150
+timeout_min: 30
+max_turns: 40
+status: ready
+id: T-0143
+project: mein-pendel
+charter_goal: G4
+roadmap_ref: M4
+title: Tighten test_footer_nav_uses_token_gap_and_keeps_44px and test_stop_search_row_keeps_input_and_button_together,
+  and pin the stop-search input min-width rule
+why: 'T-0045 and T-0047 reviewer followups: the footer test calls .group() without
+  a guard or message and depends on selector order and on endswith('' a''). The stop-search
+  test matches exact whitespace, anchors the rule with ^, and leaves `.stop-search
+  > input[type="search"] { min-width: 0 }` untested.'
+acceptance:
+- uv run pytest -q
+- uv run pytest -q tests/test_design.py -k 'footer_nav_uses_token_gap or stop_search'
+allowed_paths:
+- tests/test_design.py
+protected_paths:
+- docs/CHARTER.md
+- src/**
+- Dockerfile
+- deploy/**
+- pyproject.toml
+- uv.lock
+rank: 17

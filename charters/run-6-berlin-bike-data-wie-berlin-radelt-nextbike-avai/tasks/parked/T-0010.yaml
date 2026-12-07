@@ -1,0 +1,79 @@
+depends_on:
+- T-0017
+- T-0005
+new_tests_required: true
+attempts: 2
+notes:
+- build_dataset(data_dir, *, seed, start_date, days, n_stations, n_bikes, snapshots_per_day=720,
+  scenario) writes the collector datasets only through berlinbikes.storage, so the
+  schemas and layout match the collector exactly. It must be deterministic for a given
+  seed.
+- 'Default analysis scale: 30 stations, 28 days, snapshots_per_day=96 (one every 15
+  minutes, aligned to :00/:15/:30/:45 Europe/Berlin), so the 07:45-08:30 window lines
+  up with snapshot boundaries. Expose a session-scoped pytest fixture `synthetic_data_dir`
+  in tests/conftest.py that builds this default dataset once. Keep the existing autouse
+  network guard unchanged.'
+- 'Station-to-area contract (ADR-0003): also write {data_dir}/areas/station_areas.parquet
+  with pyarrow and columns source (string), station_id (string), bezirk (string),
+  ortsteil (string), one row per station. Use three synthetic Bezirke ''BZ-A'', ''BZ-B'',
+  ''BZ-C'', each with at least two Ortsteile (''OT-A1'', ''OT-A2'', ...). G2 will
+  later produce the same file from real polygons.'
+- Scripted known answers. Expose each as a module-level constant in tests/synthetic.py
+  and compute it from the script, not by hand-tuning. (1) Station 'S-EMPTY-0800' (in
+  BZ-C) has 0 bikes every Mon-Fri 07:45-08:30 Europe/Berlin, i.e. the 07:45, 08:00
+  and 08:15 snapshots, and no other station ever reports 0 bikes. (2) On weekdays,
+  BZ-A stations together lose a fixed number of bikes per hour 07:00-09:00 local and
+  BZ-B stations gain the same number, reversed 17:00-19:00. (3) A fixed number of
+  e-bike vs pedal vehicle types and bikes. (4) One scripted gaps row. All other variation
+  must be constant or zero-sum, so every expected value is exact, not approximate.
+- 'Include a DST case: allow start_date ranges that cover the last Sunday of March
+  and of October, with UTC timestamps. The 25-hour day has 100 snapshots and the 23-hour
+  day has 92 at the default interval.'
+- test_storage_budget.py builds exactly one day at real scale (1,050 stations, 5,500
+  bikes, 720 snapshots) in tmp_path and asserts that the total Parquet bytes for that
+  day are under 50 MB. If it takes over about 60 s, mark it with a pytest marker that
+  still runs by default; do not skip it.
+- If the budget test fails, report the measured size and do not loosen the threshold.
+  Compression or row-group tweaks belong in src/berlinbikes/storage.py, which is outside
+  this task, so leave a followup instead.
+- "attempt 1: gate failures:\n  - worker reported status=None, not 'done'"
+- "attempt 2: gate failures:\n  - worker stopped before reporting: timed out"
+created: 2026-10-01T21:22:57+0200
+max_diff_lines: 600
+timeout_min: 60
+max_turns: 80
+status: parked
+id: T-0010
+project: berlin-bike-data
+charter_goal: G3
+roadmap_ref: M3
+title: Seeded synthetic multi-week dataset builder with scripted known answers, plus
+  the 50 MB/day storage-budget test
+why: G3 analysis tests must run on a synthetic multi-week Parquet dataset from a seeded
+  fixture builder with known answers, such as a station scripted to be empty every
+  weekday 7:45–8:30. The charter's storage constraint (one day under 50 MB at about
+  1,050 stations, about 5,500 bikes and 720 snapshots) is tested against the same
+  builder.
+acceptance:
+- uv run pytest -q tests/test_synthetic.py tests/test_storage_budget.py
+- uv run pytest -q
+allowed_paths:
+- tests/synthetic.py
+- tests/test_synthetic.py
+- tests/test_storage_budget.py
+- tests/conftest.py
+protected_paths:
+- docs/CHARTER.md
+- LICENSE
+- README.md
+- src/**
+- tests/fixtures/**
+- '*.sql'
+- '*.sh'
+- '*.rb'
+- analysis/**
+- nyct2010_15b/**
+- taxi_zones/**
+- data/**
+rank: 6
+park_reason: "gate failures:\n  - worker stopped before reporting: timed out"

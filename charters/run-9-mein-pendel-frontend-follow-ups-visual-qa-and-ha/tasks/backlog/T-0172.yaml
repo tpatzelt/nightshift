@@ -1,0 +1,64 @@
+depends_on:
+- T-0173
+- T-0168
+- T-0169
+- T-0170
+- T-0171
+new_tests_required: false
+attempts: 0
+notes:
+- 'Planner mapping. Done: name width and muted hint -> T-0173 (continues T-0167);
+  delete-confirm name -> T-0168; error banner -> T-0169 (also covers T-0163''s and
+  T-0167''s banner followups); edit-holidays visual -> T-0170; test nits and the tracker
+  docstring -> T-0171; light and dark input border contrast -> T-0165; 4px checkbox
+  offset -> T-0164; nav spacing -> T-0153; name field visual check -> T-0161; the
+  shots T-0167 did not open (commute-new-label-error 1280 dark en, commute-new) ->
+  T-0173.'
+- 'Declined: T-0159''s ''skip-until aria-label uses the route'' (wrong: app.py builds
+  skip_until_aria from the same title); the maxlength UTF-16 vs code-point comment
+  (harmless, and the server is authoritative); the long db.update_commute SQL string
+  (reformatting that no task requires); duplicated _commute_title calls (a refactor
+  with no user-visible effect); the unchecked native checkbox''s dark border measurement
+  (no pixel tool in the sandbox; covered by T-0165''s token change); the edit page
+  with a seeded name plus holidays (a visual-only gap, each covered separately).'
+- 'Also record the T-0167 followups: the unopened shots -> T-0173; the banner -> T-0169.'
+- 'T-0173 followups. Banner -> T-0169. Declined: re-opening commute-edit-label (T-0167
+  already recorded all 8 shots after the fix); the remaining unopened commute-new
+  and commute-new-label-error combinations (the rule is one shared selector, and shots
+  on both sides of it were opened); the ''Re-check (T-0167)'' heading wording (cosmetic
+  doc edit); ''same, dark'' rows (the lesson about per-shot detail now forbids them
+  for future tasks); _css_declarations not descending into @media (no width rule for
+  the text input exists inside a media query, so it is hardening only).'
+- Write one line per followup, in the existing table format.
+created: 2026-11-10T05:40:25+0100
+max_diff_lines: 120
+timeout_min: 20
+max_turns: 30
+status: ready
+id: T-0172
+project: mein-pendel
+charter_goal: G5
+roadmap_ref: M5
+title: Record one-line decisions for the T-0155, T-0157 to T-0163, T-0167 and T-0173
+  followups
+why: G5's definition of done requires a done or declined decision for every followup
+  raised in this run.
+acceptance:
+- uv run pytest -q
+- grep -q '| T-0157 |' docs/followup-decisions.md
+- grep -q '| T-0158 |' docs/followup-decisions.md
+- grep -q '| T-0159 |' docs/followup-decisions.md
+- grep -q '| T-0160 |' docs/followup-decisions.md
+- grep -q '| T-0161 |' docs/followup-decisions.md
+- grep -q '| T-0163 |' docs/followup-decisions.md
+- grep -q '| T-0155 |' docs/followup-decisions.md
+- grep -q '| T-0167 |' docs/followup-decisions.md
+- grep -q '| T-0173 |' docs/followup-decisions.md
+allowed_paths:
+- docs/followup-decisions.md
+protected_paths:
+- src/**
+- tests/**
+- deploy/**
+- Dockerfile
+rank: 32

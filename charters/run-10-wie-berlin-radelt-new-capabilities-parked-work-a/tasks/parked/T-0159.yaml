@@ -1,0 +1,64 @@
+depends_on:
+- T-0152
+new_tests_required: false
+attempts: 2
+notes:
+- Build d28 (tests.synthetic.build_dataset, 28 full days) and d7 (below the 14-day
+  guard) into site-out/d28 and site-out/d7, as earlier visual tasks did. Never commit
+  anything under site-out/.
+- 'Shoot impressum.html, impressum.en.html, datenschutz.html, datenschutz.en.html
+  at --width 360 and 1280, with and without --dark, in both builds: 32 PNGs under
+  site-out/shots/. Open every PNG.'
+- Create docs/visual-qa.md with a short intro line and a table header '| page | width
+  | mode | data | result |', and one row per PNG, e.g. '| impressum.en.html | 360
+  | dark | d7 | ok |'. In result, write 'ok' or a one-line defect (overflow, overprint,
+  unreadable text, misalignment, broken German wrapping, contrast, non-token spacing).
+- Do not fix anything in this task. Report every defect as a followup that names the
+  page, width, mode, language, data state and defect, so the planner can issue one
+  fix task per defect. The Impressum and Datenschutz placeholders stay as they are
+  and are not defects.
+- "attempt 1: gate failures:\n  - worker reported status='blocked', not 'done'"
+- 'attempt 1 handoff from the worker:
+
+  T-0159 attempt 1: blocked. Cannot build site-out: jinja2 and h3 not installed anywhere
+  (.venv has no packages, uv cache lacks wheels, network disabled). No screenshots
+  taken, docs/visual-qa.md not created.'
+- "attempt 2: gate failures:\n  - worker reported status='blocked', not 'done'"
+- 'attempt 2 handoff from the worker:
+
+  T-0159 attempt 2: blocked. jinja2/h3/pyarrow not installed; `uv run --offline` fails
+  (pyarrow wheel not in cache, network off). No site-out can be built, so no screenshots;
+  docs/visual-qa.md not created (rows without looking would be fabricated).'
+created: 2026-11-11T02:15:42+0100
+max_diff_lines: 150
+timeout_min: 45
+max_turns: 60
+status: parked
+id: T-0159
+project: berlin-bike-data
+charter_goal: G3
+roadmap_ref: M3
+title: 'Visual QA record: impressum and datenschutz pages, DE and EN, 360px and 1280px,
+  light and dark, both data states (32 rows in docs/visual-qa.md)'
+why: G3's definition of done needs every page screenshotted in all eight combinations
+  and both data states, with every defect fixed or decided. The legal pages have no
+  recorded sweep yet. The record in docs/visual-qa.md is the diff that shows which
+  combinations were checked, and each defect it lists becomes its own fix task.
+acceptance:
+- test -f docs/visual-qa.md
+- test "$(grep -E '^[|] (impressum|datenschutz)(\.en)?\.html [|] (360|1280) [|] (light|dark)
+  [|] (d28|d7) [|]' docs/visual-qa.md | cut -d'|' -f2-5 | sort -u | wc -l)" -eq 32
+allowed_paths:
+- docs/visual-qa.md
+protected_paths:
+- src/**
+- tests/**
+- pyproject.toml
+- uv.lock
+- Dockerfile
+- deploy/**
+- .github/**
+- docs/CHARTER.md
+- '**/*.pyc'
+rank: 2
+park_reason: "gate failures:\n  - worker reported status='blocked', not 'done'"

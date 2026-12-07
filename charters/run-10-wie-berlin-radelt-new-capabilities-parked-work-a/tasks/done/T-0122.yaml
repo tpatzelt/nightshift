@@ -1,0 +1,47 @@
+depends_on:
+- T-0124
+new_tests_required: true
+attempts: 0
+notes:
+- Change the en value of map.plan.ebike to use '{pct}%' with no space. Keep the space
+  in de.
+- Reword map.plan.ebike_unknown in de and en so it covers both causes, e.g. EN 'Too
+  few snapshots with vehicle types for this station at this time.' Then check that
+  the methodology text added by T-0119 does not contradict it.
+- Add a test that renders the panel with a hand-built payload whose ebike_odds cell
+  is null while the field is not null, and asserts that the text equals STRINGS['map.plan.ebike_unknown'][lang]
+  (lessons 6 and 12).
+created: 2026-11-10T19:14:47+0100
+max_diff_lines: 120
+timeout_min: 30
+max_turns: 40
+status: done
+id: T-0122
+project: berlin-bike-data
+charter_goal: G1
+roadmap_ref: M9
+title: 'E-bike chance: ebike_unknown wording also covers too-few-snapshot cells, and
+  English uses ''{pct}%'' like map.plan.odds'
+why: ebike_chance() returns None both when the feed carries no vehicle types and when
+  a cell has fewer than MIN_SNAPSHOTS typed snapshots. The current sentence says only
+  the first, so it misinforms riders in the second case (T-0117 reviewer). The English
+  e-bike percentage is also formatted differently from the odds line on the same panel.
+acceptance:
+- uv run pytest -q tests/test_site_plan.py
+- uv run pytest -q tests/test_site_i18n.py
+- uv run pytest -q tests/test_site_methodology.py
+allowed_paths:
+- src/berlinbikes/site/i18n.py
+- tests/test_site_plan.py
+- tests/test_site_i18n.py
+- tests/test_site_methodology.py
+protected_paths:
+- src/berlinbikes/collector.py
+- src/berlinbikes/analysis/**
+- src/berlinbikes/site/static/map.js
+- deploy/**
+- Dockerfile
+- tests/__pycache__/**
+rank: 1
+merged_sha: 6e59188
+merged_at: 2026-11-10T19:49:23+0100

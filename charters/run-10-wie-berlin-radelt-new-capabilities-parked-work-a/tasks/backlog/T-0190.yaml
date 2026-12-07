@@ -1,0 +1,49 @@
+depends_on:
+- T-0164
+- T-0183
+new_tests_required: false
+attempts: 0
+notes:
+- Shoot all 16 combinations (2 pages x 2 widths x 2 modes x 2 data states) with --full-page,
+  plus --height 800 viewport shots at 360px of the sources table, the open-data intro,
+  net_flow_bezirk and ortsteil_reliability. Open every one.
+- 'Replace the methodology rows and mark the section ''(T-0190)''. Name each table''s
+  headers separately: the sources table''s own headers, and Spalte/Typ/Bedeutung (or
+  Column/Type/Meaning) for the schema tables. Drop the disclosure paragraph about
+  unopened shots once every row rests on an opened shot.'
+- Report defects you find as followups naming the page, viewport, mode and defect.
+  Never commit screenshots.
+created: 2026-11-11T08:05:40+0100
+max_diff_lines: 200
+timeout_min: 45
+max_turns: 60
+status: ready
+id: T-0190
+project: berlin-bike-data
+charter_goal: G3
+roadmap_ref: M3
+title: 'Visual QA re-shoot: methodology.html and methodology.en.html, 360px and 1280px,
+  light and dark, both data states; rewrite the methodology rows in docs/visual-qa.md
+  from opened shots only'
+why: T-0187's reviewer and worker found that the German 360 dark, 1280 light and d7
+  methodology rows rest on shots that were never opened. The rows also claim viewport
+  checks of net_flow_bezirk and ortsteil_reliability that were not re-checked, and
+  they mix up the headers of the sources table and the schema tables. G3 requires
+  every combination to be actually seen.
+acceptance:
+- grep -q "T-0190" docs/visual-qa.md
+- grep -q "methodology.en.html" docs/visual-qa.md
+allowed_paths:
+- docs/visual-qa.md
+protected_paths:
+- tests/__pycache__/**
+- tests/helpers/__pycache__/**
+- deploy/**
+- Dockerfile
+- .github/**
+- pyproject.toml
+- uv.lock
+- docs/CHARTER.md
+- src/**
+- tests/**
+rank: 10

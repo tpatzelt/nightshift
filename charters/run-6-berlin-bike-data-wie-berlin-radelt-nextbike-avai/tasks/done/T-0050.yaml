@@ -1,0 +1,60 @@
+depends_on: []
+new_tests_required: true
+attempts: 0
+notes:
+- 'Stdlib only: no shapely and no new dependency. Write ray-casting point-in-polygon
+  that supports GeoJSON Polygon (with holes) and MultiPolygon, with coordinates in
+  [lon, lat] order.'
+- load_areas(path, name_property) reads a GeoJSON FeatureCollection. map_stations(stations,
+  bezirke, ortsteile) takes an iterable of (source, station_id, lat, lon) and returns
+  (rows, problems). rows follow the ADR-0003 shape (source, station_id, bezirk, ortsteil).
+  problems lists each station with zero or more than one match per layer, and the
+  reason. write_station_areas(rows, data_dir) writes {data_dir}/areas/station_areas.parquet
+  with the same schema that src/berlinbikes/analysis/db.py expects.
+- 'Tests build tiny GeoJSON files in tmp_path (for example two adjacent square Bezirke,
+  each with two Ortsteile, and one with a hole). Cover: inside, inside a hole (outside),
+  outside all polygons (listed in problems), overlapping polygons (listed), MultiPolygon,
+  and a round trip through berlinbikes.analysis.db.connect showing the station_areas
+  view returns the rows.'
+- Do not download any polygons and make no network calls. The real Berlin files and
+  data/SOURCES.md need a human (ADR-0015).
+created: 2026-10-03T09:02:55+0200
+max_diff_lines: 350
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0050
+project: berlin-bike-data
+charter_goal: G2
+roadmap_ref: M2
+title: 'Station-to-Bezirk/Ortsteil mapper: stdlib point-in-polygon over GeoJSON, writes
+  station_areas.parquet, reports stations outside or in several polygons'
+why: G2 requires every station to map to exactly one Bezirk and Ortsteil, plus a test
+  listing any station outside the polygons. The real Berlin GeoJSON is blocked on
+  human action (ADR-0015). The mapping code and the ADR-0003 station_areas.parquet
+  contract can be built and tested now on in-test synthetic polygons.
+acceptance:
+- uv run pytest -q tests/test_areas.py
+- uv run pytest -q
+allowed_paths:
+- src/berlinbikes/areas.py
+- tests/test_areas.py
+protected_paths:
+- docs/CHARTER.md
+- LICENSE
+- README.md
+- tests/fixtures/**
+- tests/synthetic.py
+- tests/conftest.py
+- '*.sql'
+- '*.sh'
+- '*.rb'
+- analysis/**
+- nyct2010_15b/**
+- taxi_zones/**
+- data/**
+- pyproject.toml
+- uv.lock
+rank: 5
+merged_sha: fa173a0
+merged_at: 2026-10-03T09:11:05+0200

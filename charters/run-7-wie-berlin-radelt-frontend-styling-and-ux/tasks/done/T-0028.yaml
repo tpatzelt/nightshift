@@ -1,0 +1,66 @@
+depends_on:
+- T-0027
+new_tests_required: true
+attempts: 0
+notes:
+- Use 3 or 4 fixed bins of mean bikes at the selected weekday and hour (for example
+  0, under 1, 1–3, 3 or more). Define the bin thresholds once and emit them to the
+  page as JSON, so that map.js and the legend share them. This is a display binning
+  of existing values, not a new metric.
+- 'Color is not the only cue: each bin also differs in marker radius or stroke. The
+  legend shows both the swatch and the size, plus the bin''s text label.'
+- New color tokens (for example --avail-0..3) go in :root and must be redefined in
+  the dark block. test_site_layout's token tests enforce this. Pick values that reach
+  3:1 against both backgrounds, and mention them in the commit body for the G5 contrast
+  test.
+- 'Accessible names: after adding each circleMarker, set aria-label on its SVG path
+  (marker.getElement()) to station name plus bin text, for example ''Alexanderplatz:
+  1–3 Räder um 8:00'', and give it role="button". Clicking it selects the station.
+  Keyboard users keep the selects, so markers do not need to be focusable.'
+- 'Tests (static): the legend exists in map.html with all bins labelled in both languages,
+  and map.js sets aria-label on marker elements using catalog strings.'
+- Screenshots follow the T-0026 notes. Without Leaflet the markers will not show,
+  so check the legend and controls, and say so in the commit body.
+created: 2026-10-11T16:26:27+0200
+max_diff_lines: 400
+timeout_min: 80
+max_turns: 70
+status: done
+id: T-0028
+project: berlin-bike-data
+charter_goal: G4
+roadmap_ref: M4
+title: Station markers colored and sized by typical availability at the selected weekday
+  and hour, a server-rendered legend, and accessible marker names
+why: G4 asks for station markers colored by typical availability at a selected hour,
+  with a legend, and with color never the only cue. Its definition of done requires
+  a test that asserts the legend exists and that markers carry an accessible name.
+  Today every marker has the same accent color and only a tooltip.
+acceptance:
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_map.py tests/test_site_layout.py
+- test -z "$(git status --porcelain)"
+allowed_paths:
+- src/berlinbikes/site/static/map.js
+- src/berlinbikes/site/templates/map.html
+- src/berlinbikes/site/i18n.py
+- src/berlinbikes/site/static/site.css
+- src/berlinbikes/site/charts.py
+- src/berlinbikes/site/builder.py
+- tests/test_site_map.py
+- tests/test_site_layout.py
+protected_paths:
+- src/berlinbikes/analysis/**
+- src/berlinbikes/collector.py
+- src/berlinbikes/gbfs.py
+- src/berlinbikes/weather.py
+- src/berlinbikes/storage.py
+- src/berlinbikes/cells.py
+- src/berlinbikes/site/templates/impressum.html
+- src/berlinbikes/site/templates/datenschutz.html
+- Dockerfile
+- deploy/**
+- tests/__pycache__/**
+- tests/helpers/__pycache__/**
+rank: 6
+merged_sha: 0c69af9
+merged_at: 2026-10-11T19:49:34+0200

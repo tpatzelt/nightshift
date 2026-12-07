@@ -1,0 +1,12 @@
+# Finish M11 (open data) before choosing the next G1 capability; triage of the open-data followups
+
+_Recorded 20261111-003542 by the NIGHTSHIFT planner._
+
+## Context
+All five researched user needs have milestones (M7–M11). M7–M10 are done. M11 has its registry, CSV writer and template context merged. The methodology documentation (T-0149) parked on a reviewer revise: its meaning strings misdescribe the availability means as per-station when they are totals across all stations, and its screenshots were never opened. The charter says to build one capability at a time and finish it before starting the next. The worker's claim that ns-screenshot takes no output path is wrong: `ns-screenshot --help` shows a positional `out` argument.
+
+## Decision
+Re-issue T-0149 as T-0150 with continue_from, narrowed to the string corrections, a station_id note and a full screenshot pass. Then T-0143 (download links), T-0151 (G3 stacked schema tables at 360px), and T-0152 (an M11 wrap-up test that every .csv link resolves to a written file and none exists below the guard). G6 followups adopted: T-0153 (connection close, typing, docstring), T-0154 (opendata test precision and a shared build), T-0155 (index table headers, not-enough-data on map pages), T-0156 (layout test sturdiness). Followups declined: the share_empty_at_0800 headline scalar is a callout, not a table behind a chart, so it is not added as a CSV. Sharing open_tables() results with the chart builders is declined, because build time is not a charter goal. Per-table description sentences next to each CSV link are declined, because the column/type/meaning table already meets M11's exit criteria. The source-column ambiguity is documented in the station_id meaning strings rather than by changing the schema, because there is one feed and metric definitions must not change. The T-0142 followups are superseded by T-0148 and T-0150. Lesson 8 is corrected to the real ns-screenshot usage.
+
+## Consequences
+M11 can close after T-0152, at which point all five researched needs are delivered. The next G1 pick must be a capability outside the researched list, so it needs a named user need and evidence in its own ADR. The planner adds it once M11's exit criteria hold. Assumption: T-0149's clipped revise reason covered the meaning strings and the unopened screenshots. If its saved commits no longer apply cleanly, the worker reports blocked rather than redoing the section from scratch.

@@ -1,0 +1,91 @@
+depends_on:
+- T-0011
+new_tests_required: true
+attempts: 1
+notes:
+- 'Live calls are allowed only to gbfs.nextbike.net: fetch gbfs.json once, then each
+  listed feed once (plus system_information if it exists). That is a handful of requests,
+  with no loop and no retry storm. Send the User-Agent from the example env.'
+- Before writing free_bike_status.json, replace every bike_id with a synthetic value
+  ('fixture-0001', 'fixture-0002', ...). Real bike ids must never be stored, even
+  in fixtures (charter non-goal). Keep every other field as received.
+- 'Save each feed as compact single-line JSON (json.dumps with separators=('','','':''))
+  so the diff stays small. Keep station_information complete: G2 must map every station
+  in it. Also record the gbfs.json URLs. Tests will rewrite them to the local fixtures.'
+- scripts/record_gbfs_fixtures.py is a manual tool. pytest must never import or run
+  it. It holds the pseudonymisation step so the fixtures can be re-recorded the same
+  way.
+- tests/test_fixtures_gbfs.py checks offline that each file parses, has last_updated,
+  ttl and data, and that every bike_id in free_bike_status starts with 'fixture-'.
+- If the live host is unreachable or refuses, stop and report blocked. Do not fabricate
+  fixtures.
+- 'attempt 1: reviewer said revise: The diff serves G1/M1. It stays inside allowed_paths,
+  adds no dependency, makes 6 one-shot requests with the example-env User-Agent and
+  no retry, and its tests would fail if the change were reverted. The pseudonymisation
+  has a gap, though. I checked tests/fixtures/gbfs/nextbike_bn/free_bike_status.json:
+  3,579 of its 5,704 bikes have no station_id. For each of those, rental_uris (android,
+  ios and web: https://nxtb.it/p/<id>, app.nextbike.net/station?id=<id>) holds a nextbike
+  place id that is unique to that bike: 3,579 distinct values, 1:1 with the bikes,
+  and none of them appear in station_information. So every free-floating bike still
+  carries a real per-bike identifier on disk. Replacing bike_id with fixture-NNNN
+  therefore does not achieve what the charter non-goal intends (no per-bike identifiers
+  or history on disk), even though the task note says ''keep every other field as
+  received''. The charter outranks that note, so take the conservative reading. Requested
+  changes: (1) In scripts/record_gbfs_fixtures.py, extend _pseudonymise_bike_ids.
+  For bikes without a station_id, rewrite the numeric id in every rental_uris value
+  to a synthetic value; reusing the same fixture-NNNN number is fine. Do not refetch:
+  rewrite the existing fixture offline with the same function, so there are no new
+  live calls. Bikes docked at a station may keep their URIs, because those ids are
+  public station ids. (2) In tests/test_fixtures_gbfs.py, add an assertion that every
+  id in each bike''s rental_uris is either that bike''s station_id or a synthetic
+  value. The test must fail on the current fixture. (3) The worker''s summary says
+  direct curl and network tools were blocked by a guard, so it switched to Python
+  urllib through HTTPS_PROXY. The live calls were allowed by the charter and the task,
+  but switching tools after a block can look like working around a guard. Next time,
+  report this in assumptions and do not route around a block. Everything else is acceptable:
+  ''de'' locale feed URLs, adding system_information.json, compact JSON, and station_information
+  complete with 1,045 stations.'
+created: 2026-10-01T21:22:57+0200
+max_diff_lines: 600
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0002
+project: berlin-bike-data
+charter_goal: G1
+roadmap_ref: M1
+title: Record nextbike_bn GBFS 2.3 fixtures (pseudonymised bike ids) and a fixture
+  shape test
+why: The G1 definition of done is judged against recorded fixtures, and G2 needs the
+  full recorded station_information fixture. The tests must replay real response shapes
+  offline, so the feeds have to be recorded once from the live nextbike Berlin GBFS
+  feed.
+acceptance:
+- test -s tests/fixtures/gbfs/nextbike_bn/gbfs.json
+- test -s tests/fixtures/gbfs/nextbike_bn/station_information.json
+- test -s tests/fixtures/gbfs/nextbike_bn/station_status.json
+- test -s tests/fixtures/gbfs/nextbike_bn/free_bike_status.json
+- test -s tests/fixtures/gbfs/nextbike_bn/vehicle_types.json
+- uv run pytest -q tests/test_fixtures_gbfs.py
+- uv run pytest -q
+allowed_paths:
+- tests/fixtures/gbfs/nextbike_bn/**
+- tests/test_fixtures_gbfs.py
+- scripts/record_gbfs_fixtures.py
+protected_paths:
+- docs/CHARTER.md
+- LICENSE
+- README.md
+- pyproject.toml
+- uv.lock
+- src/**
+- '*.sql'
+- '*.sh'
+- '*.rb'
+- analysis/**
+- nyct2010_15b/**
+- taxi_zones/**
+- data/**
+rank: 0
+merged_sha: 32f81fb
+merged_at: 2026-10-02T07:06:40+0200

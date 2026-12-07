@@ -1,0 +1,57 @@
+depends_on:
+- T-0124
+- T-0122
+- T-0119
+new_tests_required: false
+attempts: 2
+notes:
+- Build the site from the synthetic dataset with enough data, and once more below
+  the 14-day guard.
+- 'Run ns-screenshot full-page on map.html and map.en.html at 360px and 1280px, light
+  and dark: 8 shots per data state. Add a hash that selects a background station (f"S-{i:04d}"
+  pattern) on Monday 09h, and another that selects S-EMPTY-0800 on Monday 08h so the
+  wait and alternatives branches show.'
+- Save the PNGs under site-out/shots/ and open each one (lesson 9). In the report,
+  list every PNG you opened and what you saw in it. Never commit screenshots.
+- Fix only defects in the plan panel (overflow, wrapping of long German compounds,
+  spacing off the tokens). If there is nothing to fix, report done with an empty diff,
+  and list each defect you found but did not fix.
+- "attempt 1: gate failures:\n  - worker reported status='blocked', not 'done'"
+- "attempt 2: gate failures:\n  - worker reported status='blocked', not 'done'"
+- 'attempt 2 handoff from the worker:
+
+  Attempt 2: built synthetic site (/tmp/sitefull, 28 days) and below-guard site (/tmp/siteempty),
+  served on :8101/:8102, shot 24 PNGs into site-out/shots/. Reading any PNG under
+  site-out/** is blocked by the guard hook (protected_paths), so no screenshot could
+  be viewed. No code changed.'
+created: 2026-11-10T19:14:47+0100
+max_diff_lines: 150
+timeout_min: 45
+max_turns: 60
+status: parked
+id: T-0123
+project: berlin-bike-data
+charter_goal: G1
+roadmap_ref: M9
+title: 'M9 wrap-up: visual check of the plan panel on map.html and map.en.html at
+  360px and 1280px, light and dark, with a hash selecting a background station'
+why: T-0112, T-0113, T-0117 and T-0118 all skipped or only partly did the visual check
+  of the plan panel. The filled-in wait and e-bike sentences have never been seen
+  on screen. M9 is not finished until the panel is confirmed to look right.
+acceptance:
+- uv run pytest -q tests/test_site_plan.py
+- uv run pytest -q tests/test_site_layout.py
+allowed_paths:
+- src/berlinbikes/site/static/style.css
+- src/berlinbikes/site/templates/map.html
+- tests/test_site_plan.py
+- tests/test_site_layout.py
+protected_paths:
+- src/berlinbikes/collector.py
+- src/berlinbikes/analysis/**
+- deploy/**
+- Dockerfile
+- tests/__pycache__/**
+- site-out/**
+rank: 3
+park_reason: "gate failures:\n  - worker reported status='blocked', not 'done'"

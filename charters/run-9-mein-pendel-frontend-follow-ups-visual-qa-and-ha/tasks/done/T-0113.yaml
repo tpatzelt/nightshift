@@ -1,0 +1,59 @@
+depends_on:
+- T-0112
+new_tests_required: true
+attempts: 0
+notes:
+- Add POST /commutes/{id}/skip-today, which sets skipped_on to get_now()'s Europe/Berlin
+  date, and POST /commutes/{id}/unskip, which clears it. Both 303 to /commutes and
+  are owner-scoped like pause/resume (reuse _require_owned_commute_redirect). An unknown
+  or foreign id behaves like pause does for one.
+- On /commutes, a non-paused card shows a 'Heute aussetzen' / 'Skip today' button
+  when not skipped today. When skipped today, it shows a status line with an aria-hidden
+  icon and the text 'Heute ausgesetzt' / 'Skipped today', plus an 'Aussetzen aufheben'
+  / 'Undo skip' button. Paused cards show neither. Each button gets an aria-label
+  naming the commute, like pause_aria. A skipped_on date in the past counts as not
+  skipped.
+- Reuse the existing button-secondary and status classes. Do not add new CSS (the
+  360px .actions wrap is already tracked).
+- Create tests/test_web_skip_today.py, parametrized over lang. Cover skip -> card
+  shows the skipped text and the undo button for that lang; undo -> back to the skip
+  button; a skip dated yesterday (via get_now override) shows the skip button; a foreign
+  user cannot skip; the paused card has no skip button. Assert the exact button count
+  per card, with messages naming lang and state.
+- Every new i18n key exists in de and en and is used.
+created: 2026-11-09T19:04:07+0100
+max_diff_lines: 350
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0113
+project: mein-pendel
+charter_goal: G6
+roadmap_ref: M8
+title: Skip-today and undo buttons on /commutes cards, as plain POST forms, de and
+  en
+why: G6 feature M8, step 2. Riders need a no-JS control on each commute card to skip
+  it for today and to undo that, and the card must show that it is skipped in words.
+acceptance:
+- uv run pytest -q tests/test_web_skip_today.py
+- uv run pytest -q tests/test_web_language.py tests/test_web_a11y.py tests/test_design.py
+  tests/test_web_commutes.py
+- uv run pytest -q
+allowed_paths:
+- src/pendel/app.py
+- src/pendel/i18n.py
+- src/pendel/templates/commutes.html
+- tests/test_web_skip_today.py
+protected_paths:
+- src/pendel/migrations/**
+- src/pendel/scheduler.py
+- tests/fixtures/**
+- tests/test_web_a11y.py
+- tests/test_design.py
+- tests/test_web_commutes.py
+- Dockerfile
+- deploy/**
+- docs/CHARTER.md
+rank: 1
+merged_sha: 8b721f8
+merged_at: 2026-11-09T23:51:57+0100

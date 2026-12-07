@@ -1,0 +1,66 @@
+depends_on: []
+new_tests_required: true
+attempts: 0
+notes:
+- You start from T-0149's saved commits. The section, the guard branch, the links
+  and the html.parser tests already passed review. Do not rework them.
+- Rewrite the DE and EN meaning strings for availability_city.mean_bikes_available
+  and availability_bezirk.mean_bikes_available. Each must say it is the mean, over
+  snapshots in that weekday and local hour, of the total bikes available across all
+  stations in the city (or in the Bezirk). It is not a per-station mean.
+- Rewrite opendata.morning_shortage_ortsteile.empty_minutes_total and .empty_minutes_per_day
+  so they say the empty minutes are summed over all stations in the Ortsteil.
+- In the station_id meaning strings (morning_shortage_stations, station_odds, station_reliability),
+  state that ids are unique within the single collected feed, because the tables carry
+  no source column.
+- Add a test that pins the corrected availability and Ortsteil strings, so it fails
+  if 'je Station' or 'per station' returns to the availability meaning, and compare
+  against STRINGS[key][lang] (lessons 5–7).
+- 'Screenshots: build both data states into BIKES_SITE_DIR. Then run `ns-screenshot
+  --full-page --width 360|1280 [--dark] <page.html> site-out/shots/<name>.png` for
+  methodology.html and methodology.en.html: 16 PNGs. Open every one and list them
+  in the report. If the schema tables look cramped at 360px, report it; T-0151 fixes
+  the layout. Do not change site.css here.'
+created: 2026-11-11T00:35:42+0100
+max_diff_lines: 500
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0150
+project: berlin-bike-data
+charter_goal: G1
+roadmap_ref: M11
+title: 'Open data part 4 (re-issue of T-0149): finish the methodology open-data section,
+  with correct meaning strings for the availability and morning-shortage columns,
+  and a screenshot check in which every PNG is opened'
+why: M11 requires the methodology page (DE and EN) to list every CSV with a download
+  link and a column/type/meaning table, and the not-enough-data state below the guard.
+  T-0149 built most of this, but the reviewer asked for a revision. Its meaning strings
+  describe availability_city/availability_bezirk mean_bikes_available as 'per station',
+  yet _CITY_SQL/_BEZIRK_SQL take the mean of the per-snapshot SUM over all stations.
+  The morning_shortage_ortsteile empty-minutes strings say 'the station' but sum over
+  every station in the Ortsteil. The screenshots were also never inspected.
+acceptance:
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_methodology.py tests/test_site_i18n.py
+  tests/test_site_layout.py
+allowed_paths:
+- src/berlinbikes/site/templates/methodology.html
+- src/berlinbikes/site/i18n.py
+- tests/test_site_methodology.py
+- tests/test_site_i18n.py
+- tests/test_site_layout.py
+protected_paths:
+- src/berlinbikes/analysis/**
+- src/berlinbikes/collector.py
+- src/berlinbikes/site/opendata.py
+- src/berlinbikes/site/builder.py
+- deploy/**
+- Dockerfile
+- .github/**
+- pyproject.toml
+- uv.lock
+- tests/fixtures/**
+continue_from: T-0149
+rank: 0
+merged_sha: 3d778b3
+merged_at: 2026-11-11T00:43:34+0100

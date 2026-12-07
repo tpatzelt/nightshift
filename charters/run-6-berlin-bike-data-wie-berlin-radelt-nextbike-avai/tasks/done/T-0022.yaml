@@ -1,0 +1,73 @@
+depends_on:
+- T-0021
+- T-0020
+new_tests_required: true
+attempts: 0
+notes:
+- Extend GbfsClient in src/berlinbikes/gbfs.py, which T-0021 created. No new dependencies.
+  Do not edit backoff.py or tests/test_gbfs_client.py; put the new tests in tests/test_gbfs_schedule.py.
+- 'ttl: next_due(feed, min_interval_s) = max(last_updated + ttl, fetched_at + min_interval_s)
+  as an aware UTC datetime, and should_fetch(feed, min_interval_s) = clock.now() >=
+  next_due. A feed that has never been fetched is always due. Do not build a scheduling
+  loop; T-0006 does that.'
+- 'Backoff: the client keeps one Backoff per feed (and one for discovery), created
+  by an injectable backoff_factory: Callable[[], Backoff] = Backoff. On every FeedError,
+  call next_delay(err.retry_after) and store the delay so that backoff_delay(feed)
+  returns it, plus expose attempts on the error or the client. Call reset() ONLY after
+  full success, meaning at the end of fetch() once the envelope is validated and at
+  the end of discover() once the required feeds are found, never just because the
+  body parsed as JSON. The client never sleeps or loops.'
+- 'Tests (table-driven, FakeClock, httpx.MockTransport): (1) next_due/should_fetch
+  math from the fixture''s last_updated and ttl, with both terms of the max winning
+  in turn; (2) with backoff_factory=lambda: Backoff(rng=<a Random subclass whose uniform
+  returns its upper bound>), three consecutive 503s give delays exactly [120, 240,
+  480], and a long run caps at 1800; (3) a valid-JSON response with a bad envelope
+  (missing ttl) repeated twice gives attempts [1, 2] and growing delays, which is
+  the reviewer''s regression; (4) a 429 with Retry-After ''900'' gives a delay >=
+  900; (5) after a success, backoff_delay is 0, and one more failure gives attempts
+  == 1 again, proving that reset() really ran.'
+- 'Budget: target about 150 lines of diff.'
+created: 2026-10-02T11:50:43+0200
+max_diff_lines: 350
+timeout_min: 45
+max_turns: 50
+status: done
+id: T-0022
+project: berlin-bike-data
+charter_goal: G1
+roadmap_ref: M1
+title: 'GBFS client part 2 (rework of parked T-0019): ttl-aware next_due/should_fetch
+  and per-feed backoff reset only on full success'
+why: G1 requires the collector to respect each feed's ttl and to back off on errors.
+  The T-0019 review found that backoff was reset before the envelope was validated,
+  so delays never grew, and that no test showed delays growing. This half adds the
+  ttl schedule math and the per-feed backoff to the client from T-0021.
+acceptance:
+- uv run pytest -q tests/test_gbfs_schedule.py
+- uv run pytest -q
+allowed_paths:
+- src/berlinbikes/gbfs.py
+- tests/test_gbfs_schedule.py
+protected_paths:
+- docs/CHARTER.md
+- LICENSE
+- README.md
+- tests/fixtures/**
+- '*.sql'
+- '*.sh'
+- '*.rb'
+- analysis/**
+- nyct2010_15b/**
+- taxi_zones/**
+- data/**
+- src/berlinbikes/backoff.py
+- src/berlinbikes/config.py
+- src/berlinbikes/storage.py
+- src/berlinbikes/schemas.py
+- tests/conftest.py
+- tests/test_gbfs_client.py
+- pyproject.toml
+- uv.lock
+rank: 1
+merged_sha: da38a06
+merged_at: 2026-10-02T12:01:38+0200

@@ -1,0 +1,51 @@
+depends_on:
+- T-0049
+new_tests_required: true
+attempts: 0
+notes:
+- 'Keep `.delay` and `.platform` from wrapping internally, for example with white-space:
+  nowrap. Check that the row still fits at 360px without horizontal overflow. If it
+  does not, let the platform move to its own grid row instead of overflowing.'
+- Add test_departure_delay_and_platform_do_not_wrap to tests/test_design.py. test_departure_rows_are_grid_and_marked_without_color_alone
+  must keep passing.
+- Screenshot today-board into .shots/ at 360 and 1280px, light and dark, de and en.
+  Report the result.
+created: 2026-11-09T09:42:34+0100
+max_diff_lines: 150
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0050
+project: mein-pendel
+charter_goal: G1
+roadmap_ref: M1
+title: 'Fix: delay ''+N min'' and platform-change box wrap onto two lines on today-board,
+  360px, light and dark, de and en'
+why: Audit T-0042 found that on today-board at 360px, in light and dark, de and en,
+  the departure delay text (+N min) and the bordered platform-change box each break
+  over two lines, which makes the departure rows hard to read.
+acceptance:
+- uv run pytest -q tests/test_design.py -k departure
+- uv run pytest -q
+allowed_paths:
+- src/pendel/static/css/style.css
+- tests/test_design.py
+protected_paths:
+- docs/CHARTER.md
+- Dockerfile
+- deploy/**
+- .github/**
+- pyproject.toml
+- uv.lock
+- src/pendel/migrations/**
+- src/pendel/hafas/**
+- src/pendel/notify/**
+- src/pendel/engine.py
+- src/pendel/scheduler.py
+- src/pendel/templates/impressum.html
+- src/pendel/templates/datenschutz.html
+- tests/fixtures/**
+- tests/test_web_a11y.py
+rank: 6
+merged_sha: faff820
+merged_at: 2026-11-09T10:39:44+0100

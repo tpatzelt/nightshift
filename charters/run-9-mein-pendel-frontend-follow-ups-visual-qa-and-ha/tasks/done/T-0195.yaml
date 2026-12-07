@@ -1,0 +1,61 @@
+depends_on:
+- T-0194
+new_tests_required: true
+attempts: 0
+notes:
+- In the today route, call db.upcoming_planned_works(db_conn, uid, now) next to db.recent_alerts,
+  and pass each card its items through _status_item (like recent_alerts). This adds
+  no HAFAS call, so paused, skipped and holiday cards show their works as well.
+- 'In today.html, after the recent-alerts block: `<h3>{{ t("today_planned_works_heading")
+  }}</h3><ul class="planned-works">` with one `<li>` per work that holds the reason
+  in the page language. Leave the markup out entirely when there are none. New i18n
+  keys in both languages: today_planned_works_heading ''Geplante Bauarbeiten'' / ''Planned
+  works ahead''. No key may stay unused.'
+- 'CSS only if needed: reuse the .recent-alerts spacing tokens, and add no fixed widths.
+  A long German reason must wrap at 360px (overflow-wrap).'
+- 'Tests in tests/test_web_planned_works.py, parametrized over lang (lesson 7): a
+  seeded card shows the exact heading and the exact reason in that language only,
+  scoped to that card''s data-commute-id (lesson 13); an ended work and another user''s
+  work are absent; at most 3 entries, ordered by start; a card without works has no
+  ''planned-works'' markup; a paused-only user with stored works makes zero HAFAS
+  requests (count the mock''s requests). Give every assert a message.'
+created: 2026-11-10T10:27:37+0100
+max_diff_lines: 350
+timeout_min: 45
+max_turns: 70
+status: done
+id: T-0195
+project: mein-pendel
+charter_goal: G6
+roadmap_ref: M14
+title: /today shows 'Geplante Bauarbeiten' / 'Planned works ahead' on each card with
+  stored upcoming planned works, de and en, read from the database only
+why: A rider who missed the evening message, or wants to check before a trip, needs
+  to see the announced works on the commute's card. M14 requires this from stored
+  data with no HAFAS call, in both languages and without JS.
+acceptance:
+- uv run pytest -q tests/test_web_planned_works.py
+- uv run pytest -q tests/test_web_a11y.py tests/test_design.py tests/test_web_language.py
+  tests/test_web_today.py
+- uv run pytest -q
+allowed_paths:
+- src/pendel/app.py
+- src/pendel/templates/today.html
+- src/pendel/i18n.py
+- src/pendel/static/css/style.css
+- tests/test_web_planned_works.py
+protected_paths:
+- src/pendel/engine.py
+- src/pendel/scheduler.py
+- src/pendel/migrations/**
+- deploy/**
+- Dockerfile
+- docs/CHARTER.md
+- pyproject.toml
+- uv.lock
+- tests/test_design.py
+- tests/test_web_a11y.py
+- tests/test_web_today.py
+rank: 4
+merged_sha: 0785743
+merged_at: 2026-11-10T10:52:26+0100

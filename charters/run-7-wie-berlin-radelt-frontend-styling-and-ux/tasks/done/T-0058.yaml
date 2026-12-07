@@ -1,0 +1,43 @@
+depends_on: []
+new_tests_required: false
+attempts: 1
+notes:
+- Tests only, no visual change. No screenshots are needed; say so in the commit body.
+- Define module-level ROOT_BLOCK_PATTERN and DARK_BLOCK_PATTERN as compiled regexes
+  (or strings) and use each one in both re.search and an f-string message such as
+  f"no dark block matched {DARK_BLOCK_PATTERN.pattern!r}". Do not change what the
+  patterns match.
+- new_tests_required is false because this is a pure refactor of a test helper. The
+  existing contrast and layout tests pin its behaviour.
+- "attempt 1: gate failures:\n  - worker reported status=None, not 'done'"
+created: 2026-10-12T05:47:43+0200
+max_diff_lines: 40
+timeout_min: 60
+max_turns: 40
+status: done
+id: T-0058
+project: berlin-bike-data
+charter_goal: G5
+roadmap_ref: M5
+title: css_raw_token_blocks keeps each regex in one module constant, used in both
+  the search and its failure message
+why: 'G5''s contrast test depends on tests/helpers/svg.py finding the :root and dark
+  token blocks. After T-0056, each pattern there is written twice: once in re.search
+  and once as a raw string in the assertion message. The two copies can drift apart
+  and then report a pattern that was never searched. The T-0056 reviewer asked for
+  one constant per pattern.'
+acceptance:
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_contrast.py tests/test_site_layout.py
+- test -z "$(git status --porcelain)"
+allowed_paths:
+- tests/helpers/svg.py
+protected_paths:
+- src/**
+- deploy/**
+- Dockerfile
+- '**/__pycache__/**'
+- '**/*.pyc'
+rank: 1
+saved_attempt: 92798ee
+merged_sha: c27c5bb
+merged_at: 2026-10-12T07:43:40+0200

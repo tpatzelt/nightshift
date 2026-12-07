@@ -1,0 +1,89 @@
+depends_on:
+- T-0041
+new_tests_required: true
+attempts: 1
+notes:
+- Call tests.synthetic.build_dataset(tmp_path, seed=0, start_date=<a non-DST weekday>,
+  days=1, n_stations=1050, n_bikes=5500, snapshots_per_day=720). Sum the sizes of
+  every *.parquet file under tmp_path/<source>/, i.e. all datasets including free_bike_cells
+  and gaps, but not areas/. Assert the total is < 50_000_000 bytes, the conservative
+  reading of 50 MB. Put the measured size in the assertion message.
+- A local day spans two UTC date= partitions, so sum across all partitions rather
+  than picking one.
+- If the test takes over about 60 s, add a registered pytest marker (e.g. `slow`,
+  registered in the test file via pytestmark plus a conftest-free approach, or leave
+  it unmarked). It must still run by default. Never skip it.
+- If the budget fails, do not loosen the threshold and do not edit src/ or tests/synthetic.py.
+  Report the measured size and leave a followup proposing compression or row-group
+  changes in src/berlinbikes/storage.py.
+- 'attempt 1: reviewer said revise: The test is aligned with the charter''s storage
+  constraint and stays in scope: one file, inside allowed_paths, no src/ or synthetic.py
+  edits, no new dependencies. Its parameters match the task notes (seed=0, 2026-10-12
+  is a Monday with no DST change, 1050/5500/720, days=1). It sums across all date=
+  partitions and excludes areas/. I re-ran the build independently and got 10,240,319
+  bytes: station_status 7.26 MB (756,000 rows = 1050 x 720), free_bike_cells 2.95
+  MB (216,000 rows), station_information 34 KB, vehicle_types 2 KB. So the scale is
+  real and the budget passes. No gaps dataset is written for days=1, which is fine.
+
+
+  One problem must be fixed: the assertion can pass without measuring anything. If
+  build_dataset or Storage ever writes to a different layout, or the source directory
+  name changes, `(tmp_path / SOURCE).rglob(''*.parquet'')` returns nothing. Path.rglob
+  on a missing directory just yields nothing, so total_bytes == 0 < 50_000_000 and
+  the test passes silently. A budget test that cannot fail when the data goes missing
+  does not protect the constraint.
+
+
+  Required fixes, all in tests/test_storage_budget.py:
+
+  (1) Collect the parquet files into a list and assert it is non-empty.
+
+  (2) Assert that the main collected datasets each contributed bytes, at least {''station_status'',
+  ''free_bike_cells'', ''station_information'', ''vehicle_types''}, grouping on the
+  first path part relative to tmp_path/SOURCE.
+
+  (3) Optionally, a cheap scale check: the station_status row count from pyarrow.parquet
+  metadata equals 1050 * 720. This proves the test measured a real-scale day, not
+  a shrunken one.
+
+
+  Keep the 50_000_000 threshold, and keep the measured size (ideally broken down per
+  dataset) in the assertion message. This stays well within max_diff_lines.'
+created: 2026-10-03T03:50:34+0200
+max_diff_lines: 120
+timeout_min: 30
+max_turns: 40
+status: done
+id: T-0040
+project: berlin-bike-data
+charter_goal: G3
+roadmap_ref: M3
+title: 'Storage-budget test: one real-scale synthetic day (1,050 stations, 5,500 bikes,
+  720 snapshots) is under 50 MB of Parquet (rework of parked T-0010, part 2)'
+why: 'The charter''s storage constraint requires one day of collected data to fit
+  in under 50 MB of Parquet, tested against the fixture builder at real Berlin scale:
+  about 1,050 stations and 5,500 bikes per snapshot, 720 snapshots a day.'
+acceptance:
+- uv run pytest -q tests/test_storage_budget.py
+- uv run pytest -q
+allowed_paths:
+- tests/test_storage_budget.py
+protected_paths:
+- docs/CHARTER.md
+- LICENSE
+- README.md
+- src/**
+- tests/synthetic.py
+- tests/conftest.py
+- tests/helpers/**
+- tests/fixtures/**
+- '*.sql'
+- '*.sh'
+- '*.rb'
+- analysis/**
+- nyct2010_15b/**
+- taxi_zones/**
+- data/**
+rank: 3
+merged_sha: 6b6a5fc
+merged_at: 2026-10-03T05:37:49+0200

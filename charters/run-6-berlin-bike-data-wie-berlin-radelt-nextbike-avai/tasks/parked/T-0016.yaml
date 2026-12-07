@@ -1,0 +1,162 @@
+depends_on:
+- T-0012
+- T-0042
+new_tests_required: true
+attempts: 2
+notes:
+- 'daily_footprint(con) returns one row per full Europe/Berlin day (from coverage.full_days):
+  n_stations (distinct installed stations in station_status), mean_bikes_at_stations,
+  mean_bikes_free_floating (free_bike_cells where at_station is false), mean_ebikes
+  and mean_pedal_bikes. Means are taken over snapshots.'
+- 'E-bike vs pedal: join station_status.vehicle_types_available (unnest) and free_bike_cells.vehicle_type_id
+  to vehicle_types. propulsion_type ''human'' is pedal. ''electric_assist'' and ''electric''
+  are e-bikes. Count unknown type ids in a separate mean_unknown_type column; never
+  drop them silently.'
+- Table-driven test against synthetic_data_dir with the scripted vehicle type counts
+  from tests.synthetic. Also test a 13-day dataset -> 'not enough data yet'.
+- Do not edit tests/synthetic.py or tests/conftest.py. If a known answer there is
+  wrong, stop and leave a followup.
+- 'attempt 1: reviewer said revise: Verdict: revise. Scope and structure are fine:
+  two allowed files, no protected paths touched, no dependencies added, uses the shared
+  guard and full_days, and the 13-day test is present. The hand-built 14-day dataset
+  is a good test: it covers free-floating bikes, an unknown propulsion type, a type
+  id missing from vehicle_types, and a mean of a count that changes over the day.
+  The synthetic_data_dir test checks against tests.synthetic.expected_totals.
+
+
+  BLOCKING: the e-bike/pedal split only works on synthetic data. The `type_map` CTE
+  matches each bike to a vehicle_types row with the same Europe/Berlin calendar date
+  (`m.local_date = c.local_date`). The synthetic builder writes one vehicle_types
+  row at the first snapshot of every day, so the tests pass. Real data will not look
+  like that:
+
+  (a) The collector stamps vehicle_types rows with the feed''s own last_updated time
+  (collector.py:150-155), not the fetch time. A list of vehicle types that rarely
+  changes will keep an old last_updated value, and storage dedupes on snapshot_ts.
+  So most days will have no vehicle_types row at all.
+
+  (b) In steady state, the daily feed is scheduled by ttl/interval (`_effective_due`).
+  Only the restart path aligns it to Berlin midnight. A fetch can therefore drift
+  past a calendar date, for example across a DST change.
+
+  (c) Any outage at fetch time loses that day''s row.
+
+  In every one of these cases, all bikes for that day silently land in mean_unknown_type
+  and mean_ebikes/mean_pedal_bikes drop to 0. Those numbers would then go into the
+  published article.
+
+
+  Fix: resolve each vehicle_type_id against the latest vehicle_types row at or before
+  the snapshot. A DuckDB ASOF LEFT JOIN on (source, vehicle_type_id, snapshot_ts >=
+  vt.snapshot_ts) does this. If you need a fallback, use the earliest known row for
+  that id. The ASOF join also removes the risk in `SELECT DISTINCT ... propulsion_type`,
+  which double-counts bikes if the same id appears with two propulsion types on one
+  date.
+
+
+  Add a test where vehicle_types is written only once, on day 1 (or only on some days),
+  of a 14-day dataset. Assert that later days still split correctly and mean_unknown_type
+  stays at its scripted value. The current per-date join must fail this test. The
+  diff is already at exactly 350 lines, so make room: shorten the long module docstring,
+  simplify the redundant CTE chain (station_day → installed_day, free_float_day →
+  free_float_filtered can each be a single CTE), and keep the new test compact.
+
+
+  Minor, not blocking: free-floating counts at a snapshot_ts with no matching station_status
+  snapshot are dropped because the query joins from station_snapshot_totals. Mention
+  this in the docstring or say why it is acceptable.'
+- 'attempt 2: reviewer said revise: The attempt-1 blocker is fixed. Each vehicle_type_id
+  is now resolved with an ASOF LEFT JOIN to the latest vehicle_types row at or before
+  the snapshot, falling back to the earliest row for that id. The sparse dataset with
+  two vehicle_types snapshots (day 0, plus a day-9 reclassification) and the GHOST
+  id proves that a per-date join would fail. The worker reports confirming this by
+  swapping in a per-date join and seeing the test fail. Scope is fine: only the two
+  allowed files, no protected paths, no new dependencies, 284 diff lines, and the
+  13-day guard test is present.
+
+
+  BLOCKING: the free-floating path now has no test coverage at all. With n_bikes=None,
+  tests.synthetic._allocate sets n_free=0, and the session synthetic_data_dir is built
+  without n_bikes. So expected_totals()[''free_floating''] == 0, and every assertion
+  on mean_bikes_free_floating compares 0 to 0. The new sparse dataset writes no free_bike_cells
+  and also asserts mean_free == 0. Attempt 1''s hand-built dataset did cover free-floating
+  bikes, so coverage went backwards. As a result, all three tests would still pass
+  if you deleted free_float_day from type_counts, deleted the free_totals join, or
+  dropped the `WHERE NOT at_station` filter. Free-floating bike counts, and free-floating
+  bikes in the e-bike/pedal/unknown split, are explicit requirements in the task notes
+  and would feed the published article. The followup says testing this is hard because
+  of rounding in _split_ebike_pedal, but that only applies to tests.synthetic. The
+  hand-built dataset has no such rounding.
+
+
+  Fix: in _write_sparse_vehicle_types_dataset, at each snapshot, also write a few
+  free_bike_cells rows (schema from SCHEMAS[''free_bike_cells'']):
+
+  - at_station=False rows for EBIKE, PEDAL and GHOST, with small fixed num_bikes,
+  so you also get free-floating e-bikes, pedal bikes and unknown-type bikes;
+
+  - one at_station=True row with a distinctive count that must be excluded.
+
+  Then assert exact values for mean_bikes_free_floating, and include the free-floating
+  counts in the expected mean_ebikes/mean_pedal_bikes/mean_unknown_type, both before
+  and after the day-9 reclassification. Check that the test fails if the at_station
+  filter is removed, and if free_float_day is removed from type_counts. You have about
+  66 lines of headroom, which is plenty for a compact helper and a few changed assertions.
+
+
+  Minor, not blocking: the docstring note on free-floating rows at a snapshot_ts with
+  no station_status row is acceptable.'
+created: 2026-10-02T06:59:00+0200
+max_diff_lines: 350
+timeout_min: 45
+max_turns: 60
+status: parked
+id: T-0016
+project: berlin-bike-data
+charter_goal: G3
+roadmap_ref: M3
+title: 'Metric: daily system footprint - stations, bikes, e-bikes vs pedal bikes from
+  vehicle_types'
+why: 'G3 requires the system''s daily footprint: stations, bikes, and e-bikes versus
+  pedal bikes from vehicle_types, reported per day with the days-of-data count and
+  the 14-day guard.'
+acceptance:
+- uv run pytest -q tests/test_metric_footprint.py
+- uv run pytest -q
+allowed_paths:
+- src/berlinbikes/analysis/footprint.py
+- tests/test_metric_footprint.py
+protected_paths:
+- docs/CHARTER.md
+- LICENSE
+- README.md
+- tests/fixtures/**
+- tests/synthetic.py
+- tests/conftest.py
+- '*.sql'
+- '*.sh'
+- '*.rb'
+- analysis/**
+- nyct2010_15b/**
+- taxi_zones/**
+- data/**
+rank: 3
+park_reason: "reviewer said revise: The attempt-1 blocker is fixed. Each vehicle_type_id\
+  \ is now resolved with an ASOF LEFT JOIN to the latest vehicle_types row at or before\
+  \ the snapshot, falling back to the earliest row for that id. The sparse dataset\
+  \ with two vehicle_types snapshots (day 0, plus a day-9 reclassification) and the\
+  \ GHOST id proves that a per-date join would fail. The worker reports confirming\
+  \ this by swapping in a per-date join and seeing the test fail. Scope is fine: only\
+  \ the two allowed files, no protected paths, no new dependencies, 284 diff lines,\
+  \ and the 13-day guard test is present.\n\nBL\n  […clipped…]\npes_dataset, at each\
+  \ snapshot, also write a few free_bike_cells rows (schema from SCHEMAS['free_bike_cells']):\n\
+  - at_station=False rows for EBIKE, PEDAL and GHOST, with small fixed num_bikes,\
+  \ so you also get free-floating e-bikes, pedal bikes and unknown-type bikes;\n-\
+  \ one at_station=True row with a distinctive count that must be excluded.\nThen\
+  \ assert exact values for mean_bikes_free_floating, and include the free-floating\
+  \ counts in the expected mean_ebikes/mean_pedal_bikes/mean_unknown_type, both before\
+  \ and after the day-9 reclassification. Check that the test fails if the at_station\
+  \ filter is removed, and if free_float_day is removed from type_counts. You have\
+  \ about 66 lines of headroom, which is plenty for a compact helper and a few changed\
+  \ assertions.\n\nMinor, not blocking: the docstring note on free-floating rows at\
+  \ a snapshot_ts with no station_status row is acceptable."

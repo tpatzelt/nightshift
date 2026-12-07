@@ -1,0 +1,52 @@
+depends_on:
+- T-0198
+new_tests_required: false
+attempts: 0
+notes:
+- Append rows to the existing table in the format '| Source | Followup | Decision
+  | Reason / task |'.
+- 'T-0183: re-queue with tests/test_visual_pages.py allowed, the remainder assertion,
+  and the planned app.py change: done, T-0190.'
+- 'T-0190: other places that show the reason (the Telegram/ntfy messages): declined,
+  since the message names the line as a field (''Linie S3, geplant 07:42 Uhr.'') before
+  the reason, and its format is pinned by the tracker tests. Moving the fixed row
+  out of Open in defects.md: done, T-0184. The wrapped assert, the `alert.line and`
+  guard and the S30 count: done, T-0198. The line repeated mid-sentence (''Ersatzverkehr
+  auf S3.''): declined, because it reads as a sentence and only the doubled prefix
+  was noisy.'
+- 'T-0191: the KeyError guard and pinning the `.recent-alerts` colour binding: done,
+  T-0198. The stale root-cause cell: done, T-0184.'
+- 'T-0188 (worker): other bordered controls on --color-border. Run `grep -n ''color-border''
+  src/pendel/static/css/style.css`, read each match, and record either ''declined:
+  only decorative boundaries (list it)'' or ''open: <selector> is a control border''
+  naming the selector, so the planner can file a fix.'
+created: 2026-11-10T10:27:37+0100
+max_diff_lines: 80
+timeout_min: 20
+max_turns: 30
+status: ready
+id: T-0197
+project: mein-pendel
+charter_goal: G5
+roadmap_ref: M5
+title: Record one-line decisions for the T-0183, T-0190, T-0191 and T-0188 followups
+why: G5 requires a done or declined decision for every followup raised in this run.
+  These four tasks' followups have none yet.
+acceptance:
+- grep -q '| T-0183 |' docs/followup-decisions.md
+- grep -q '| T-0190 |' docs/followup-decisions.md
+- grep -q '| T-0191 |' docs/followup-decisions.md
+- grep -q '| T-0188 |' docs/followup-decisions.md
+- uv run pytest -q
+allowed_paths:
+- docs/followup-decisions.md
+protected_paths:
+- src/**
+- tests/**
+- deploy/**
+- Dockerfile
+- docs/CHARTER.md
+- pyproject.toml
+- uv.lock
+- docs/visual-qa/**
+rank: 35

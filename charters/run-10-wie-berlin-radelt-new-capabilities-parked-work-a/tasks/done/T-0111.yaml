@@ -1,0 +1,58 @@
+depends_on:
+- T-0110
+new_tests_required: true
+attempts: 0
+notes:
+- 'In plan.py add MIN_EMPTY_SNAPSHOTS = 4 and wait_outlook(payload, station_id, weekday,
+  hour). It returns None when the station has no refill cell for that weekday and
+  hour, else {''p30'': int, ''p60'': int, ''p120'': int}. Keep plan.py free of I/O.'
+- In profiles.py, give every station entry a 'refill' list of [weekday, hour, p30,
+  p60, p120] with integer percentages int(round(p*100)), only for cells with n_empty
+  >= MIN_EMPTY_SNAPSHOTS, ordered by weekday then hour, and [] when there are none.
+  Update the profiles_payload docstring.
+- 'Tests: unit tests for wait_outlook on hand-built payloads (cell present, cell missing,
+  station with an empty list). In test_site_map.py, S-EMPTY-0800 has [0, 7, 0, 100,
+  100] and [0, 8, 100, 100, 100] in its refill list. Every refill entry has 5 ints
+  and percentages in 0..100.'
+- Also test that MIN_EMPTY_SNAPSHOTS drops sparse cells, by monkeypatching berlinbikes.site.profiles.MIN_EMPTY_SNAPSHOTS
+  the way test_odds_null_below_min_snapshots does.
+- 'Make test_profiles_json_stays_small_at_berlin_scale stricter: measure the largest
+  station entry (max over payload[''stations'']) instead of stations[0], and keep
+  the < 3_000_000 bound unchanged. This also settles the T-0103 reviewer follow-up.'
+- Never loosen an existing assertion.
+created: 2026-11-10T16:28:29+0100
+max_diff_lines: 300
+timeout_min: 45
+max_turns: 50
+status: done
+id: T-0111
+project: berlin-bike-data
+charter_goal: G1
+roadmap_ref: M8
+title: 'Waiting outlook part 2: sparse refill cells in profiles.json and a pure wait_outlook()
+  in site/plan.py'
+why: The map page has no server and reads profiles.json, so the outlook has to be
+  precomputed there for every station. A pure rule in plan.py lets the template and
+  map.js share one definition, and lets tests pin it.
+acceptance:
+- PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_plan.py tests/test_site_map.py
+- PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_metric_refill.py tests/test_metric_odds.py
+allowed_paths:
+- src/berlinbikes/site/profiles.py
+- src/berlinbikes/site/plan.py
+- tests/test_site_plan.py
+- tests/test_site_map.py
+protected_paths:
+- src/berlinbikes/analysis/**
+- src/berlinbikes/collector.py
+- src/berlinbikes/site/templates/**
+- src/berlinbikes/site/static/**
+- tests/synthetic.py
+- tests/conftest.py
+- deploy/**
+- Dockerfile
+- '**/__pycache__/**'
+- '**/*.pyc'
+rank: 1
+merged_sha: db23010
+merged_at: 2026-11-10T16:42:50+0100

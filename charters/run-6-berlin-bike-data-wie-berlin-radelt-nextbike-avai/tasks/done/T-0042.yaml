@@ -1,0 +1,71 @@
+depends_on:
+- T-0041
+new_tests_required: true
+attempts: 0
+notes:
+- Write literal assertions. Do not compare the builder against its own helper functions.
+  Use small builds in tmp_path (6 stations, 96/day) that cover a full Mon-Sun week,
+  e.g. start 2026-10-05 for 7 days with gap=False. Read station_status and join station_areas.parquet
+  with pyarrow, or with duckdb only if it is already a dependency.
+- 'Empty window: on each of Mon-Fri, S-EMPTY-0800 has exactly 3 zero snapshots, at
+  local 07:45, 08:00 and 08:15, and is non-zero at 07:30 and 08:30. On Sat and Sun
+  it is never 0. No other station is ever 0.'
+- 'Per-Bezirk flow: sum num_bikes_available per Bezirk per snapshot through station_areas.
+  On a weekday, BZ-A''s offsets from its 06:45 total are 07:00 0, 07:30 -F, 08:00
+  -F, 08:30 -2F, 09:00 -2F, 12:00 -2F, 17:00 -2F, 17:30 -F, 18:00 -F, 18:30 0, 19:00
+  0, where F=FLOW_PER_HOUR. BZ-B is the mirror. BZ-C and the citywide total are constant
+  in every snapshot. On weekends all Bezirk totals are constant. Also assert that
+  the net delta per local hour (later-snapshot attribution) matches EXPECTED_WEEKDAY_NET_BY_HOUR.'
+- 'Capacity: in every snapshot, num_bikes_available <= capacity from that day''s station_information,
+  and num_docks_available = capacity - bikes >= 0.'
+- 'Vehicle types: in every snapshot, the summed electric_assist and human counts in
+  vehicle_types_available are constant across snapshots, and each station''s sum equals
+  num_bikes_available. free_bike_cells: the total per snapshot is constant, every
+  row has at_station false, and every cell passes h3.is_valid_cell with h3.get_resolution
+  == H3_RESOLUTION. With n_bikes=5500 on a 1-day, 96/day build there are at least
+  100 distinct cells.'
+- 'Gap: with gap=True, the gaps row has the literal local start 02:00 on gap_date(start_date)
+  and lasts 90 minutes, and no station_status snapshot falls inside it.'
+- If a check exposes a builder bug, fix tests/synthetic.py minimally and say so in
+  the report. Do not change the scripted convention (cumulative steps at h:30, empty
+  window [07:45, 08:30)). Metric tasks T-0013 to T-0016 depend on it.
+created: 2026-10-03T04:31:29+0200
+max_diff_lines: 350
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0042
+project: berlin-bike-data
+charter_goal: G3
+roadmap_ref: M3
+title: 'Synthetic dataset known-answer tests (rework of parked T-0039, part 2): literal
+  empty-window, per-Bezirk flow, capacity, vehicle-type and free-bike-cell checks'
+why: G3's definition of done needs table-driven metric tests against known expected
+  values. Those values are only trustworthy if the builder's scripted answers are
+  pinned by literal checks rather than by its own helpers. Each of these checks was
+  a blocking review finding on T-0039.
+acceptance:
+- uv run pytest -q tests/test_synthetic_known_answers.py
+- uv run pytest -q
+allowed_paths:
+- tests/test_synthetic_known_answers.py
+- tests/synthetic.py
+protected_paths:
+- docs/CHARTER.md
+- LICENSE
+- README.md
+- src/**
+- tests/conftest.py
+- tests/test_synthetic.py
+- tests/fixtures/**
+- tests/helpers/**
+- '*.sql'
+- '*.sh'
+- '*.rb'
+- analysis/**
+- nyct2010_15b/**
+- taxi_zones/**
+- data/**
+rank: 1
+merged_sha: 2cc75d0
+merged_at: 2026-10-03T05:17:14+0200

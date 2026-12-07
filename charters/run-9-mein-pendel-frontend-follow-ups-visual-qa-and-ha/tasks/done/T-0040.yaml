@@ -1,0 +1,58 @@
+depends_on: []
+new_tests_required: true
+attempts: 0
+notes:
+- Extend test_today_sort_puts_disrupted_before_ok_and_paused_last, or add a test next
+  to it. Seed commutes in scrambled DB order (e.g. paused, ok, inactive, failed, disrupted)
+  and assert the exact order ['disrupted','failed','ok','inactive','paused'] from
+  _TODAY_STATUS_RANK in app.py.
+- 'Inactive: a commute whose weekdays or window exclude _NOW. Failed: a stop id for
+  which the fake HAFAS client raises HafasError. Add a second case with two commutes
+  of the same status to pin the stable DB order within a rank.'
+- Rename `_titles_in_order` to a name that matches what it returns (statuses) and
+  update its callers in this file.
+- 'Mutation check: swapping two ranks in _TODAY_STATUS_RANK must fail the test. Revert
+  the swap before committing and do not edit app.py.'
+created: 2026-11-09T08:43:01+0100
+max_diff_lines: 200
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0040
+project: mein-pendel
+charter_goal: G4
+roadmap_ref: M4
+title: Sort-order test on /today covers all five statuses
+why: 'G4 definition of done: sort-order tests cover disrupted, failed, ok, inactive
+  and paused. The current test covers only disrupted, ok and paused.'
+acceptance:
+- uv run pytest -q tests/test_web_today.py -k sort
+- uv run pytest -q
+allowed_paths:
+- tests/test_web_today.py
+protected_paths:
+- src/pendel/db.py
+- src/pendel/migrations/**
+- src/pendel/engine.py
+- src/pendel/scheduler.py
+- src/pendel/runner.py
+- src/pendel/tracker.py
+- src/pendel/alternatives.py
+- src/pendel/commute.py
+- src/pendel/ratelimit.py
+- src/pendel/telegram_link.py
+- src/pendel/telegram_poll.py
+- src/pendel/hafas/**
+- src/pendel/notify/**
+- src/pendel/templates/impressum.html
+- src/pendel/templates/datenschutz.html
+- tests/fixtures/**
+- Dockerfile
+- deploy/**
+- .github/**
+- docs/CHARTER.md
+- pyproject.toml
+- uv.lock
+rank: 4
+merged_sha: 61ec417
+merged_at: 2026-11-09T14:01:10+0100

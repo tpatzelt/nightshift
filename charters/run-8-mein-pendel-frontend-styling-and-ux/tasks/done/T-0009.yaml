@@ -1,0 +1,126 @@
+depends_on:
+- T-0008
+new_tests_required: true
+attempts: 1
+notes:
+- Keep the native checkboxes (name=weekdays, values 0-6) and their labels. Style the
+  labels as one wrapping row of equal toggles, each at least 44x44px. The checked
+  state must show by more than color, for example a fill plus ✓ or a bold border.
+- Reuse the chip styling from T-0008 where possible instead of adding a second set
+  of rules.
+- Add a test that the weekday fieldset carries the toggle class and that the toggle
+  rule has min-height >= 44px.
+- tests/test_design.py and tests/test_web_a11y.py may be extended but never weakened.
+  Keep the markup hooks other tests rely on (data-commute-id, data-status, data-stop-id,
+  data-channel-kind, class="departures", <p class="status-...">), unless this task
+  explicitly updates the tests that pin them.
+- Check every page you change with ns-screenshot at --width 360 and --width 1280,
+  with and without --dark, against a local `uv run uvicorn pendel.app:app` server.
+  Never commit screenshots and never add Playwright to the project.
+- "attempt 1: reviewer said revise: This is a first review. The diff is small, stays\
+  \ within the allowed paths, keeps the native `weekdays` checkboxes (values 0-6),\
+  \ reuses the T-0008 chip markup and adds meaningful DE/EN and CSS tests. Both tests\
+  \ would fail if the change were reverted, and the gates are green. Two items block.\
+  \ First, at 360px the row is 5 toggles of 51px and then 2 of 140px, which I measured\
+  \ from a rendered page; at 1280px it is one even row. Second, the checked state\
+  \ depends only on :has() with no fallback, against lesson 5. Assumptions: I read\
+  \ 'equal toggles' in the task notes as part of the acceptance intent. I could not\
+  \ open the screenshot PNGs, because the guard blocks reads outside /work and as\
+  \ a read-only reviewer I did not write into /work. Instead I measured chip widths\
+  \ in the headless render by decoding the PNG pixels. I deleted all temporary files,\
+  \ and the working tree is clean.\nBlocking, fix all of these:\n  1. src/pendel/static/css/style.css\
+  \ `.weekday-toggles label.chip { flex: 1 0 44px; ... }`: at 360px the toggles are\
+  \ not equal, which breaks the task's 'one wrapping row of equal toggles' on the\
+  \ phone width the charter is built for. I measured it by rendering /commutes/new\
+  \ from the test overrides with the real CSS, at 360px. The fieldset content is about\
+  \ 324px wide, so with the 8px chip margin only 5 toggles fit on the first row. Mo–Fr\
+  \ render at 51px each. Sa and So wrap to a second row, and flex-grow stretches each\
+  \ of them to 140px. At 1280px all seven sit in one row at 51px, so the defect only\
+  \ shows on phones. Change the layout so every toggle has the same width at 360px.\
+  \ One option is `display: grid; grid-template-columns: repeat(7, minmax(44px, 1fr))`\
+  \ (or `repeat(auto-fill, minmax(44px, 1fr))`) with the chip's right margin zeroed\
+  \ in favour of a small `gap`. Another is to drop flex-grow so the wrapped chips\
+  \ keep the same width. Then check the result with ns-screenshot at 360px and 1280px,\
+  \ in light and dark.\n  2. src/pendel/static/css/style.css: the weekday toggles\
+  \ hide the native checkbox unconditionally (`label.chip input[type=\"checkbox\"\
+  ]` clips it). The only cues for the checked state, the 2px border, the bold text\
+  \ and the ✓, come from `label.chip:has(input:checked)` rules. In a browser without\
+  \ :has(), every weekday therefore looks unselected, whichever days are checked.\
+  \ That violates lesson 5, which says to add a fallback whenever CSS relies on :has().\
+  \ The worker reported the gap but did not fix it. The markup already places `<input>`\
+  \ directly before `<span>`, so the fix is cheap. Add sibling-selector rules that\
+  \ work without :has(), for example `label.chip input:checked + span { font-weight:\
+  \ 700; }` and `label.chip input:checked + span::before { content: \"\\2713\\00a0\"\
+  ; }`. Keep the :has() rule for the border. This shared rule also fixes the T-0008\
+  \ line chips, which fits the task's 'reuse the chip styling' note."
+- 'attempt 1 handoff from the worker:
+
+  T-0009: weekday fieldset uses chip labels + .weekday-toggles; tests added. Screenshots
+  not checked.'
+created: 2026-10-12T14:16:41+0200
+max_diff_lines: 200
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0009
+project: mein-pendel
+charter_goal: G3
+roadmap_ref: M3
+title: Weekday selection as a row of toggles
+why: 'G3: day selection must be a row of toggles. It is currently seven bare checkboxes.'
+acceptance:
+- uv run pytest -q tests/test_web_commutes.py tests/test_web_a11y.py tests/test_design.py
+- uv run pytest -q
+allowed_paths:
+- src/pendel/templates/commute_new.html
+- src/pendel/static/css/style.css
+- tests/test_design.py
+- tests/test_web_commutes.py
+protected_paths:
+- src/pendel/engine.py
+- src/pendel/scheduler.py
+- src/pendel/runner.py
+- src/pendel/tracker.py
+- src/pendel/alternatives.py
+- src/pendel/db.py
+- src/pendel/commute.py
+- src/pendel/hafas/**
+- src/pendel/notify/**
+- src/pendel/telegram_link.py
+- src/pendel/telegram_poll.py
+- src/pendel/migrations/**
+- tests/fixtures/**
+- Dockerfile
+- deploy/**
+- docs/**
+- pyproject.toml
+- uv.lock
+rank: 1
+prior_blocking:
+- 'src/pendel/static/css/style.css `.weekday-toggles label.chip { flex: 1 0 44px;
+  ... }`: at 360px the toggles are not equal, which breaks the task''s ''one wrapping
+  row of equal toggles'' on the phone width the charter is built for. I measured it
+  by rendering /commutes/new from the test overrides with the real CSS, at 360px.
+  The fieldset content is about 324px wide, so with the 8px chip margin only 5 toggles
+  fit on the first row. Mo–Fr render at 51px each. Sa and So wrap to a second row,
+  and flex-grow stretches each of them to 140px. At 1280px all seven sit in one row
+  at 51px, so the defect only shows on phones. Change the layout so every toggle has
+  the same width at 360px. One option is `display: grid; grid-template-columns: repeat(7,
+  minmax(44px, 1fr))` (or `repeat(auto-fill, minmax(44px, 1fr))`) with the chip''s
+  right margin zeroed in favour of a small `gap`. Another is to drop flex-grow so
+  the wrapped chips keep the same width. Then check the result with ns-screenshot
+  at 360px and 1280px, in light and dark.'
+- 'src/pendel/static/css/style.css: the weekday toggles hide the native checkbox unconditionally
+  (`label.chip input[type="checkbox"]` clips it). The only cues for the checked state,
+  the 2px border, the bold text and the ✓, come from `label.chip:has(input:checked)`
+  rules. In a browser without :has(), every weekday therefore looks unselected, whichever
+  days are checked. That violates lesson 5, which says to add a fallback whenever
+  CSS relies on :has(). The worker reported the gap but did not fix it. The markup
+  already places `<input>` directly before `<span>`, so the fix is cheap. Add sibling-selector
+  rules that work without :has(), for example `label.chip input:checked + span { font-weight:
+  700; }` and `label.chip input:checked + span::before { content: "\2713\00a0"; }`.
+  Keep the :has() rule for the border. This shared rule also fixes the T-0008 line
+  chips, which fits the task''s ''reuse the chip styling'' note.'
+saved_attempt: 49f30f2
+merged_sha: efed903
+merged_at: 2026-10-12T14:49:26+0200

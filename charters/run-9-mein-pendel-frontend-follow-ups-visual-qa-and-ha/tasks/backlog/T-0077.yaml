@@ -1,0 +1,44 @@
+depends_on:
+- T-0127
+new_tests_required: true
+attempts: 0
+notes:
+- 'Give `.departures li` an explicit column template (for example the same `auto auto
+  auto 1fr auto`) before the subgrid declaration, or inside `@supports not (grid-template-columns:
+  subgrid)`, so rows stay aligned when subgrid is unsupported.'
+- Add tests/test_design.py::test_departures_have_a_fallback_without_subgrid, with
+  a failure message. Keep test_departure_delay_and_platform_do_not_wrap passing.
+- Chromium supports subgrid, so the fallback cannot be rendered in the sandbox. Say
+  so in the report. Screenshot today-board at 360/1280 × light/dark to confirm the
+  normal render is unchanged.
+created: 2026-11-09T13:14:14+0100
+max_diff_lines: 150
+timeout_min: 45
+max_turns: 60
+status: ready
+id: T-0077
+project: mein-pendel
+charter_goal: G3
+roadmap_ref: M3
+title: Departure grid stays readable on browsers without subgrid
+why: 'G3: `.departures li` uses `grid-template-columns: subgrid` with no fallback.
+  On a browser without subgrid, each row loses its column template, so the line, time,
+  delay and platform run together.'
+acceptance:
+- uv run pytest -q
+- uv run pytest -q tests/test_design.py -k departures_have_a_fallback_without_subgrid
+allowed_paths:
+- src/pendel/static/css/style.css
+- tests/test_design.py
+protected_paths:
+- src/pendel/**/*.py
+- src/pendel/templates/**
+- tests/test_web_a11y.py
+- tests/fixtures/**
+- docs/CHARTER.md
+- deploy/**
+- Dockerfile
+- .github/**
+- pyproject.toml
+- uv.lock
+rank: 25

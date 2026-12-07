@@ -1,0 +1,65 @@
+depends_on:
+- T-0010
+- T-0020
+new_tests_required: true
+attempts: 0
+notes:
+- 'Build the site from the synthetic dataset in both languages (index.html and index.en.html).
+  For every <svg class="chart"> inside <main>, assert: tick labels on the x and y
+  axes, an x and a y axis title, at least one title that contains a unit (%, h/Uhr,
+  bikes/Räder or similar, taken from the catalog), and a .headline group. For every
+  chart with more than one weekday polyline, assert that the dasharrays are distinct
+  or that each line has a direct label. Assert that every chart figure is followed
+  by a <details> table fallback.'
+- The map page's profile SVG is filled in by JS, so it is out of scope here. G4 covers
+  it (see the ADR).
+- Move _figure_html and _label_fits into tests/helpers/svg.py. Make _label_fits use
+  charts.HEADLINE_CHAR_WIDTH. Remove the unused imports (re, chart_elements, cycle_dasharray)
+  from test_site_flow.py and test_site_bezirk.py.
+- Delete _scale_x, _scale_y, _PAD_* and VIEW_HEIGHT from charts.py only if grep shows
+  no remaining user. Do not change what any chart computes.
+- Do not weaken any existing assertion.
+created: 2026-10-10T23:59:28+0200
+max_diff_lines: 400
+timeout_min: 60
+max_turns: 60
+status: done
+id: T-0014
+project: berlin-bike-data
+charter_goal: G2
+roadmap_ref: M2
+title: 'G2 done-check: one sweep test asserting axes, unit titles, headline and weekday
+  dashes on every server-rendered chart SVG, plus test-helper cleanup'
+why: G2's definition of done needs a test that asserts that every chart SVG has tick
+  labels on both axes, an axis title with a unit and a headline annotation, that weekday
+  series differ by stroke-dasharray or carry direct labels, and that the table fallbacks
+  are still there. Today each chart is checked in its own file. Some helpers are copied
+  between files (_figure_html, _label_fits) and one hard-codes 0.55 instead of charts.HEADLINE_CHAR_WIDTH.
+  The old _scale_x/_scale_y/_PAD_*/VIEW_HEIGHT helpers in charts.py may now be dead.
+acceptance:
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_charts.py tests/test_site_flow.py
+  tests/test_site_bezirk.py
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q
+allowed_paths:
+- tests/test_site_charts.py
+- tests/helpers/svg.py
+- tests/test_site_flow.py
+- tests/test_site_bezirk.py
+- src/berlinbikes/site/charts.py
+protected_paths:
+- src/berlinbikes/analysis/**
+- src/berlinbikes/collector.py
+- src/berlinbikes/gbfs.py
+- src/berlinbikes/weather.py
+- src/berlinbikes/storage.py
+- src/berlinbikes/cells.py
+- Dockerfile
+- deploy/**
+- .github/**
+- '**/__pycache__/**'
+- pyproject.toml
+- uv.lock
+- data/**
+rank: 0
+merged_sha: 24caadd
+merged_at: 2026-10-11T07:57:43+0200

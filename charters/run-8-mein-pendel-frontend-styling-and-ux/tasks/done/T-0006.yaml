@@ -1,0 +1,63 @@
+depends_on: []
+new_tests_required: true
+attempts: 0
+notes:
+- Step 1 is /stops without an origin, step 2 is /stops with origin_stop_id, and step
+  3 is /commutes/new. The edit page (commute_edit) reuses commute_new.html; do NOT
+  show the indicator there (commute_id is defined).
+- The strings are 'Schritt {n} von 3' / 'Step {n} of 3'. Use markup such as <p class="steps">,
+  or optionally an <ol> of three items with aria-current="step" on the current one.
+- Create tests/test_web_setup_flow.py. Walk the flow with TestClient by following
+  the links from the stops results with the recorded locations fixture, as tests/test_web_commutes.py
+  does. Assert the indicator text on each screen in DE and EN, and stay offline.
+- Every new user-visible string goes into src/pendel/i18n.py in both 'de' and 'en'.
+- tests/test_design.py and tests/test_web_a11y.py may be extended but never weakened.
+  Keep the markup hooks other tests rely on (data-commute-id, data-status, data-stop-id,
+  data-channel-kind, class="departures", <p class="status-...">), unless this task
+  explicitly updates the tests that pin them.
+- Check every page you change with ns-screenshot at --width 360 and --width 1280,
+  with and without --dark, against a local `uv run uvicorn pendel.app:app` server.
+  Never commit screenshots and never add Playwright to the project.
+created: 2026-10-12T14:16:41+0200
+max_diff_lines: 300
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0006
+project: mein-pendel
+charter_goal: G3
+roadmap_ref: M3
+title: Setup flow step indicator ('Schritt 2 von 3') on the three setup screens
+why: 'G3: the three setup screens must show a step indicator. They are the origin
+  search (/stops), the destination search (/stops?origin_stop_id=...) and /commutes/new.
+  None of them has one.'
+acceptance:
+- uv run pytest -q tests/test_web_setup_flow.py
+- uv run pytest -q
+allowed_paths:
+- src/pendel/templates/stops.html
+- src/pendel/templates/commute_new.html
+- src/pendel/i18n.py
+- src/pendel/static/css/style.css
+- tests/test_web_setup_flow.py
+protected_paths:
+- src/pendel/engine.py
+- src/pendel/scheduler.py
+- src/pendel/runner.py
+- src/pendel/tracker.py
+- src/pendel/alternatives.py
+- src/pendel/db.py
+- src/pendel/commute.py
+- src/pendel/hafas/**
+- src/pendel/notify/**
+- src/pendel/telegram_link.py
+- src/pendel/telegram_poll.py
+- src/pendel/migrations/**
+- tests/fixtures/**
+- Dockerfile
+- deploy/**
+- docs/**
+- pyproject.toml
+- uv.lock
+merged_sha: 06904d7
+merged_at: 2026-10-12T14:34:06+0200

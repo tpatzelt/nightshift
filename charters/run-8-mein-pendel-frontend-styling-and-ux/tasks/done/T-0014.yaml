@@ -1,0 +1,68 @@
+depends_on:
+- T-0013
+new_tests_required: true
+attempts: 1
+notes:
+- Add GET /notifications/channels/{channel_id}/unlink. It renders the confirm.html
+  from T-0013 with the channel kind label and its masked target (use the existing
+  _mask_target and never show the raw target), a POST form to the existing unlink
+  endpoint with a .button-danger submit, and a .button-secondary cancel link to /notifications.
+- For a foreign or unknown channel id, or no uid cookie, the GET redirects to /notifications
+  with 303 and shows nothing about the channel.
+- On /notifications, the unlink control becomes a link (class button button-danger)
+  to the confirm page. It keeps the existing unlink aria-label and the data-channel-kind
+  hook.
+- 'The POST unlink behaviour stays unchanged. Never contact Telegram or ntfy: use
+  the existing fake channels.'
+- 'Name the new tests with ''confirm''. In DE and EN they check: the link goes to
+  the confirm page; the confirm page shows the masked target and removes nothing;
+  posting removes only that channel; foreign and unknown ids redirect.'
+- Every new string goes into i18n.py in both 'de' and 'en'.
+- Check the confirm page with ns-screenshot at --width 360 and --width 1280, with
+  and without --dark. Write the PNGs inside /work, view them, delete them before committing.
+- "attempt 1: gate failures:\n  - worker reported status='blocked', not 'done'"
+created: 2026-10-12T14:42:25+0200
+max_diff_lines: 350
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0014
+project: mein-pendel
+charter_goal: G3
+roadmap_ref: M3
+title: No-JS confirmation page before unlinking a notification channel
+why: 'G3 definition of done: unlink must go through a confirmation page without JS.
+  Right now the unlink button on /notifications posts straight to /notifications/channels/{id}/unlink.'
+acceptance:
+- uv run pytest -q tests/test_web_notifications.py -k confirm
+- uv run pytest -q tests/test_web_notifications.py tests/test_web_a11y.py tests/test_design.py
+- uv run pytest -q
+allowed_paths:
+- src/pendel/app.py
+- src/pendel/i18n.py
+- src/pendel/templates/notifications.html
+- src/pendel/templates/confirm.html
+- tests/test_web_notifications.py
+- tests/test_web_a11y.py
+protected_paths:
+- src/pendel/engine.py
+- src/pendel/scheduler.py
+- src/pendel/runner.py
+- src/pendel/tracker.py
+- src/pendel/alternatives.py
+- src/pendel/db.py
+- src/pendel/commute.py
+- src/pendel/hafas/**
+- src/pendel/notify/**
+- src/pendel/telegram_link.py
+- src/pendel/telegram_poll.py
+- src/pendel/migrations/**
+- tests/fixtures/**
+- Dockerfile
+- deploy/**
+- docs/**
+- pyproject.toml
+- uv.lock
+rank: 5
+merged_sha: 731056e
+merged_at: 2026-10-12T16:38:08+0200

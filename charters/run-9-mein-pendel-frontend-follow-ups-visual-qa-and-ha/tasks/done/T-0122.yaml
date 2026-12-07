@@ -1,0 +1,44 @@
+depends_on: []
+new_tests_required: true
+attempts: 0
+notes:
+- In test_plain_form_and_edit_page_keep_their_headings, add `assert 'name="return_trip"'
+  not in edit.text` with a message naming the lang.
+- In test_hint_escapes_stop_names, extract the <p class="return-hint">…</p> element
+  with a guarded regex (an `is not None` assert with a message), and assert the escaped
+  '&lt;b&gt;' string inside it.
+- 'Simplify _post_back: drop the remove-then-re-add of return_trip, which does nothing.
+  Factor the hidden-input regex shared by _post_back and test_valid_return_post_with_flag_saves_exactly_one_commute
+  into one small helper.'
+- Tests are made stricter, never looser. Find tests by name (lesson 12).
+created: 2026-11-09T19:50:58+0100
+max_diff_lines: 120
+timeout_min: 30
+max_turns: 40
+status: done
+id: T-0122
+project: mein-pendel
+charter_goal: G4
+roadmap_ref: M4
+title: 'Tighten tests/test_web_return_trip.py: edit page lacks the return_trip field,
+  hint escaping checked inside p.return-hint, simpler _post_back with a shared hidden-input
+  helper'
+why: Several T-0118 reviewer followups say these return-trip tests check less than
+  they claim. The edit page's 'no hidden field' rule is not tested. The escape test
+  searches the whole page, where the origin label also matches. _post_back has a no-op
+  remove/re-add step, and the hidden-input regex is duplicated.
+acceptance:
+- uv run pytest -q tests/test_web_return_trip.py
+- uv run pytest -q
+allowed_paths:
+- tests/test_web_return_trip.py
+protected_paths:
+- src/**
+- tests/test_design.py
+- tests/test_web_a11y.py
+- docs/CHARTER.md
+- Dockerfile
+- deploy/**
+rank: 15
+merged_sha: 2b0c038
+merged_at: 2026-11-09T20:03:16+0100

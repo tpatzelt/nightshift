@@ -1,0 +1,122 @@
+depends_on:
+- T-0009
+new_tests_required: true
+attempts: 1
+notes:
+- 'In commutes_create and commute_update, compute per-field errors and pass them to
+  the template as a dict. The fields are: no lines, no weekdays, invalid or missing
+  start time, invalid or missing end time, and invalid delay. The validation rules
+  themselves must not change.'
+- Place each error right after its field or legend, as an element with an id such
+  as err-window_start. Give the field (or its fieldset) aria-describedby pointing
+  to that id, plus aria-invalid="true". Keep a top summary with role="alert", because
+  test_web_a11y pins role="alert" on invalid submissions.
+- Use the same pattern for the ntfy topic input on /notifications.
+- Name the new tests with 'describedby'. In DE and EN, they assert that each invalid
+  field's aria-describedby id resolves to an element containing that field's error
+  text.
+- Every new user-visible string goes into src/pendel/i18n.py in both 'de' and 'en'.
+- tests/test_design.py and tests/test_web_a11y.py may be extended but never weakened.
+  Keep the markup hooks other tests rely on (data-commute-id, data-status, data-stop-id,
+  data-channel-kind, class="departures", <p class="status-...">), unless this task
+  explicitly updates the tests that pin them.
+- Check every page you change with ns-screenshot at --width 360 and --width 1280,
+  with and without --dark, against a local `uv run uvicorn pendel.app:app` server.
+  Never commit screenshots and never add Playwright to the project.
+- "attempt 1: reviewer said revise: I checked the code and it is correct. _commute_field_errors\
+  \ matches every rule in Commute.__post_init__ and the handlers' parsing: lines and\
+  \ weekdays not empty, weekdays 0-6, ISO times, delay a non-negative integer with\
+  \ empty meaning 5. The validation rules are unchanged. role=\"alert\" is kept on\
+  \ the top summary and on the ntfy error. Markup hooks are intact, the strings are\
+  \ in i18n in DE and EN, and the CSS adds no new color literals. The new tests run\
+  \ in DE and EN. They resolve each aria-describedby id to its <p>, check its exact\
+  \ text and aria-invalid, and check that no other field gets an error id. All of\
+  \ them would fail with the change reverted. All gates pass (564 tests). The only\
+  \ blocker is the visual check the charter requires: the worker admitted skipping\
+  \ it, and the sandbox stopped me from reading screenshots outside /work, so I could\
+  \ not do it myself. Once that check is done and reported, this is fit to merge.\n\
+  Blocking, fix all of these:\n  1. Visual check not done (charter Constraints say\
+  \ 'Every visual task checks its pages at 360px and 1280px, in light and dark mode';\
+  \ task notes ask for the same). The worker says in its assumptions that it skipped\
+  \ the check. This diff changes how commute_new.html and notifications.html look:\
+  \ new .field-error paragraphs after each fieldset and input, a new margin and font-weight,\
+  \ and the ntfy error moved from above the form to between the input and the submit\
+  \ button. So the rule applies. I could not do the check for the worker: as a read-only\
+  \ reviewer the sandbox only lets me read /work, and ns-screenshot writes to /tmp/shots.\
+  \ Fix: start `uv run uvicorn pendel.app:app` and submit an invalid commute form\
+  \ (empty lines and weekdays, empty start, end 25:00, delay 'abc') and an invalid\
+  \ ntfy topic ('bad topic!'). Alternatively, save those POST responses with the stylesheet\
+  \ inlined to a file under /work. Screenshot both pages with ns-screenshot at --width\
+  \ 360 and --width 1280, with and without --dark. Confirm that each error sits right\
+  \ under its own field, that nothing overflows at 360px, that the error text is readable\
+  \ in both modes, and that the ntfy error does not crowd the submit button. Fix any\
+  \ layout problem in style.css. Delete the PNGs and do not commit them (lesson 1).\
+  \ Then report in the output that the check was done."
+created: 2026-10-12T14:16:41+0200
+max_diff_lines: 500
+timeout_min: 60
+max_turns: 80
+status: done
+id: T-0010
+project: mein-pendel
+charter_goal: G3
+roadmap_ref: M3
+title: Field-level validation errors linked via aria-describedby
+why: 'G3: validation errors must sit next to their field and be linked with aria-describedby.
+  The commute form shows one generic commute_new_error at the top, and the ntfy topic
+  error is a section-level message.'
+acceptance:
+- uv run pytest -q tests/test_web_setup_flow.py -k describedby
+- uv run pytest -q tests/test_web_a11y.py tests/test_web_commutes.py tests/test_web_notifications.py
+- uv run pytest -q
+allowed_paths:
+- src/pendel/app.py
+- src/pendel/i18n.py
+- src/pendel/templates/commute_new.html
+- src/pendel/templates/notifications.html
+- src/pendel/static/css/style.css
+- tests/test_web_setup_flow.py
+- tests/test_web_commutes.py
+- tests/test_web_a11y.py
+- tests/test_web_notifications.py
+protected_paths:
+- src/pendel/engine.py
+- src/pendel/scheduler.py
+- src/pendel/runner.py
+- src/pendel/tracker.py
+- src/pendel/alternatives.py
+- src/pendel/db.py
+- src/pendel/commute.py
+- src/pendel/hafas/**
+- src/pendel/notify/**
+- src/pendel/telegram_link.py
+- src/pendel/telegram_poll.py
+- src/pendel/migrations/**
+- tests/fixtures/**
+- Dockerfile
+- deploy/**
+- docs/**
+- pyproject.toml
+- uv.lock
+rank: 2
+prior_blocking:
+- 'Visual check not done (charter Constraints say ''Every visual task checks its pages
+  at 360px and 1280px, in light and dark mode''; task notes ask for the same). The
+  worker says in its assumptions that it skipped the check. This diff changes how
+  commute_new.html and notifications.html look: new .field-error paragraphs after
+  each fieldset and input, a new margin and font-weight, and the ntfy error moved
+  from above the form to between the input and the submit button. So the rule applies.
+  I could not do the check for the worker: as a read-only reviewer the sandbox only
+  lets me read /work, and ns-screenshot writes to /tmp/shots. Fix: start `uv run uvicorn
+  pendel.app:app` and submit an invalid commute form (empty lines and weekdays, empty
+  start, end 25:00, delay ''abc'') and an invalid ntfy topic (''bad topic!''). Alternatively,
+  save those POST responses with the stylesheet inlined to a file under /work. Screenshot
+  both pages with ns-screenshot at --width 360 and --width 1280, with and without
+  --dark. Confirm that each error sits right under its own field, that nothing overflows
+  at 360px, that the error text is readable in both modes, and that the ntfy error
+  does not crowd the submit button. Fix any layout problem in style.css. Delete the
+  PNGs and do not commit them (lesson 1). Then report in the output that the check
+  was done.'
+saved_attempt: 7413bfb
+merged_sha: c6a2409
+merged_at: 2026-10-12T16:28:04+0200

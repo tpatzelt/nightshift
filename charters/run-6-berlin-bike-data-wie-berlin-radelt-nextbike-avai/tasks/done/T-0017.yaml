@@ -1,0 +1,92 @@
+depends_on:
+- T-0011
+new_tests_required: true
+attempts: 0
+notes:
+- This reworks parked T-0004. Its branch was never merged, so start from agent/integration.
+  The spec below is T-0004's spec plus the fixes its reviewer required across two
+  attempts.
+- 'Add the pyarrow runtime dependency (uv add pyarrow). In the commit message body,
+  justify it: the charter requires Parquet output and names pyarrow as preferred.
+  Every commit that adds a dependency needs a body.'
+- 'Layout: {BIKES_DATA_DIR}/{source}/{dataset}/date=YYYY-MM-DD/part-<snapshot_utc
+  HHMMSSffffff>.parquet. The date is the UTC date of snapshot_ts. For gaps, the filename
+  also includes the feed: part-<feed>-<gap_start HHMMSSffffff>.parquet.'
+- Never overwrite a file. Write to a temp file in the same directory whose name does
+  NOT end in .parquet, for example .tmp-<random>.partial. fsync it, then do a create-exclusive
+  move with os.link(tmp, final) followed by unlinking tmp. If final already exists,
+  raise SnapshotFileCollisionError and leave the existing file untouched.
+- Every reader (existing_snapshots, latest_snapshot and any helper) must read only
+  finished files, by globbing 'part-*.parquet' explicitly. At the start of write(),
+  delete any leftover '.tmp-*' files in the target partition directory.
+- 'Datasets and pyarrow schemas live in schemas.py. All timestamps are timestamp[us,
+  tz=UTC]. station_status: snapshot_ts, fetched_at, source, station_id, num_bikes_available,
+  num_docks_available, num_bikes_disabled (nullable), is_installed, is_renting, is_returning,
+  last_reported, and vehicle_types_available as list<struct<vehicle_type_id:string,count:int32>>
+  (nullable). station_information: snapshot_ts, source, station_id, name, lat, lon,
+  capacity (nullable). vehicle_types: snapshot_ts, source, vehicle_type_id, form_factor,
+  propulsion_type, name (nullable). free_bike_cells: snapshot_ts, fetched_at, source,
+  cell (string), vehicle_type_id, at_station (bool), num_bikes, num_disabled, num_reserved.
+  It has no bike_id and no per-bike coordinate column. gaps: source, feed, gap_start,
+  gap_end, reason (string), attempts (int32).'
+- 'API: write(dataset, source, table) -> path. existing_snapshots(source, dataset,
+  date) -> set: snapshot_ts values for snapshot datasets, and (feed, gap_start) tuples
+  for gaps. Say this in the docstring. latest_snapshot(source, dataset) -> ts | None
+  (for gaps, the latest gap_start). Reject with DuplicateSnapshotError any write whose
+  key already exists. That rejection is the dedupe guarantee.'
+- 'Cheap hardening from the reviewer followups: write() raises ValueError if the table''s
+  source column has any value other than the source argument, or if a gaps.reason
+  is not one of fetch_error, collector_down, stale_feed. Require exactly one snapshot_ts
+  (or one (feed, gap_start) per row for gaps) partition date per write.'
+- 'Tests: round-trip for every dataset; duplicate rejection; two snapshot_ts in the
+  same second that differ only in microseconds both write, and the first file stays
+  intact; gaps for station_status and free_bike_status at the same instant both write;
+  atomic write (an exception raised mid-write leaves no part file); a hard-crash leftover,
+  where you place a 0-byte and a truncated ''.tmp-x.partial'' file and a 0-byte ''.tmp-y.parquet''
+  in a partition and then assert that existing_snapshots, latest_snapshot and a later
+  write() all succeed; source mismatch and invalid reason are rejected; UTC partitioning
+  near midnight using ZoneInfo(''Europe/Berlin''), not a fixed offset.'
+- 'Assumption recorded by the planner: latest_snapshot may still scan the partitions,
+  but it should check only the newest date= directory that has a part file, so restart
+  cost stays bounded.'
+created: 2026-10-02T07:32:24+0200
+max_diff_lines: 650
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0017
+project: berlin-bike-data
+charter_goal: G1
+roadmap_ref: M1
+title: 'Parquet storage (rework of parked T-0004): schemas, append-only daily writer,
+  crash-safe temp files'
+why: G1 writes append-only daily Parquet files under BIKES_DATA_DIR and must survive
+  restarts with no duplicate rows and no gaps. The collector's restart path calls
+  existing_snapshots and latest_snapshot. A hard crash must therefore never leave
+  a file that makes those calls fail, and a write must never overwrite an existing
+  file. T-0004 was parked after two attempts on exactly these guarantees. This task
+  redoes it with every reviewer fix.
+acceptance:
+- uv run pytest -q tests/test_storage.py
+- uv run pytest -q
+allowed_paths:
+- src/berlinbikes/storage.py
+- src/berlinbikes/schemas.py
+- tests/test_storage.py
+- pyproject.toml
+- uv.lock
+protected_paths:
+- docs/CHARTER.md
+- LICENSE
+- README.md
+- tests/fixtures/**
+- '*.sql'
+- '*.sh'
+- '*.rb'
+- analysis/**
+- nyct2010_15b/**
+- taxi_zones/**
+- data/**
+rank: 0
+merged_sha: 94a703a
+merged_at: 2026-10-02T07:38:05+0200

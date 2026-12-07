@@ -1,0 +1,12 @@
+# ADR-0008: Split parked collector task T-0006 into poll step (T-0023), run loop + CLI (T-0024) and gap rows (T-0025)
+
+_Recorded 20261002-122659 by the NIGHTSHIFT planner._
+
+## Context
+T-0006 (collector loop, CLI, gap rows) was parked after attempt 2 hit the 80-turn limit. In attempt 1 the reviewer found two crash bugs: a DuplicateSnapshotError from colliding gap keys, and one from snapshot writes after a restart. They also found the stale_feed path untested, non-FeedError exceptions ending the loop, and zero-length fetch_error gaps. The repo now has gbfs.py, backoff.py, storage.py, schemas.py and cells.py, but no sources.py, collector.py or __main__.py. T-0007 and T-0009 are blocked behind T-0006, so the whole G1 critical path is stuck. No worker followups were reported.
+
+## Decision
+Replace T-0006 with three sequential tasks, each with a separate test file and a budget of 60 turns and 400-450 diff lines. T-0023 adds the Source protocol, NextbikeSource and Collector.poll_feed (fetch -> schema table -> write, with unchanged/duplicate as no-ops, which fixes review item 2), plus a shared tests/helpers fixture-replay transport and the no-bike_id-on-disk test. T-0024 adds the ttl-aware run loop with an injectable clock and stop event, per-feed exception isolation (item 4) and `python -m berlinbikes collect`. T-0025 adds fetch_error and stale_feed gap rows with backoff sleeps, collision-safe gap writes (item 1), the stale test (item 3) and zero-length gap skipping (item 5). T-0007 now depends on T-0025, and T-0009 also depends on T-0025. The order keeps G1 first (G1 > G3). pyproject.toml and uv.lock are protected in all three tasks because no new dependency is needed. Assumptions: the turn limit, not the diff size, was the binding constraint, so splitting the scope is the fix rather than raising budgets. T-0006 stays parked as superseded. update_task replaces the depends_on and notes lists wholesale, so T-0007's notes are restated in full.
+
+## Consequences
+Each slice is independently testable and fits a 60-turn budget. The G1 path becomes T-0023 -> T-0024 -> T-0025 -> T-0007, then T-0008 and T-0009 for Dott. The outage DoD test lands in T-0025 and the restart DoD test in T-0007. No milestones change, and the G3 tasks keep their dependencies and order. If T-0023 still runs out of turns, the next planner should split the dataset converters (station_status, station_information, vehicle_types) into their own task.

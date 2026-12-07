@@ -1,0 +1,110 @@
+depends_on: []
+new_tests_required: true
+attempts: 1
+notes:
+- 'Root cause: `label.chip input:checked + span::before` adds the glyph and its no-break
+  space only in the checked state. Reserve the space in both states. One option is
+  an unchecked `label.chip input + span::before` with the same content and `visibility:
+  hidden`. Keep the fallback that works without :has(): a checked chip must still
+  show the visible check mark.'
+- Add a test named test_chip_glyph_space_is_reserved_when_unchecked in tests/test_design.py.
+  Locate each rule first (lesson 13). Assert that the unchecked and the checked span::before
+  declare the same content, and that only the checked rule makes the glyph visible.
+- In test_chip_border_width_is_constant_when_checked, return the findall set directly
+  from `widths`. Add a comment saying that `<=` intentionally lets a checked rule
+  with no border width pass (T-0076 reviewer).
+- Render the real pages with `uv run python tests/visual_pages.py .shots/pages` and
+  the real stylesheet. Never build a page by hand or inline the CSS with re.sub, because
+  that garbled the \00a0 escapes in T-0063.
+- Before the fix, render and open commute-new at 360 light de and 1280 dark en to
+  confirm the shift. After the fix, render and open commute-new in all 8 combinations.
+  Append rows to docs/visual-qa/setup-flow.md and also note the step indicator in
+  each row. List any combination you skip as a followup (lesson 14).
+- Judge font weight from the CSS, not from screenshots (lesson 10).
+- "attempt 1: reviewer said revise: I ran no tests myself. The gates passed with all\
+  \ 720 tests green. The CSS change is correct and minimal. `label.chip input + span::before`\
+  \ reserves the same content with `visibility: hidden`, and the checked rule, which\
+  \ does not depend on :has(), makes the glyph visible. The `:checked` rule's higher\
+  \ specificity wins, and the border stays 1px. The new test locates both rules and\
+  \ fails if the fix is reverted. The tidy-up of the border-width test is what the\
+  \ task asked for. Blocking: the visual QA required by lesson 10 and the task notes\
+  \ was mostly skipped. There were no 'before' shots and only 2 of the 8 'after' shots.\
+  \ commute-edit, which really does render checked chips, was never looked at, so\
+  \ nobody has confirmed by eye that the fix works. I tried to screenshot commute-edit\
+  \ myself, but the guard blocks reading PNGs outside /work, and as a read-only reviewer\
+  \ I did not write into /work, so I could not check it either.\nBlocking, fix all\
+  \ of these:\n  1. Visual verification of the fix is missing (lesson 10, lesson 14,\
+  \ task notes, charter constraint 'every visual task checks its pages at 360px and\
+  \ 1280px, in light and dark mode'). The task title covers both commute-new and commute-edit.\
+  \ The notes ask for 'before' shots of commute-new at 360 light de and 1280 dark\
+  \ en, and 'after' shots in all 8 combinations. The worker rendered and opened only\
+  \ 2 'after' shots, both of commute-new, and no 'before' shots. That leaves 360 without\
+  \ a dark shot and 1280 without a light shot. The worker assumed that no visual page\
+  \ has a checked chip, and that is false. tests/visual_pages.py seeds commute-edit\
+  \ with line S3 and weekdays 0–4 checked. The rendered commute-edit.de.html and commute-edit.en.html\
+  \ each contain 6 `checked` attributes. So the one page where the defect and the\
+  \ fix can be seen (checked chips next to unchecked ones, same width, visible check\
+  \ mark) was never opened. Fix: run `uv run python tests/visual_pages.py .shots/pages`.\
+  \ Render and open commute-edit (and commute-new) before and after the CSS change\
+  \ at 360 and 1280, light and dark, de and en. Confirm by eye that checked and unchecked\
+  \ line and weekday chips are the same width and that the check mark shows. Then\
+  \ write one row per opened shot in docs/visual-qa/setup-flow.md or docs/visual-qa/commutes.md.\
+  \ List as a followup any combination that is still skipped."
+created: 2026-11-09T14:11:25+0100
+max_diff_lines: 250
+timeout_min: 45
+max_turns: 80
+status: done
+id: T-0080
+project: mein-pendel
+charter_goal: G1
+roadmap_ref: M1
+title: 'Fix: checked line and weekday chips are wider than unchecked ones on commute-new
+  and commute-edit, 360px and 1280px, light and dark, de and en'
+why: 'G1 asks for fixes to misalignment found by eye. `label.chip input:checked +
+  span::before { content: "\2713\00a0" }` adds a check-mark glyph only when a chip
+  is checked, so toggling a chip makes it wider and pushes its neighbours sideways
+  (T-0076 followup). The checked state must stay visible without :has() (G3), and
+  the border width must stay constant.'
+acceptance:
+- uv run pytest -q
+- uv run pytest -q tests/test_design.py -k chip_glyph_space
+- uv run pytest -q tests/test_design.py -k chip_border_width_is_constant
+allowed_paths:
+- src/pendel/static/css/style.css
+- tests/test_design.py
+- docs/visual-qa/setup-flow.md
+- docs/visual-qa/commutes.md
+protected_paths:
+- docs/CHARTER.md
+- Dockerfile
+- deploy/**
+- .github/**
+- pyproject.toml
+- uv.lock
+- tests/fixtures/**
+- tests/test_web_a11y.py
+- src/pendel/i18n.py
+- src/pendel/templates/impressum.html
+- src/pendel/templates/datenschutz.html
+prior_blocking:
+- 'Visual verification of the fix is missing (lesson 10, lesson 14, task notes, charter
+  constraint ''every visual task checks its pages at 360px and 1280px, in light and
+  dark mode''). The task title covers both commute-new and commute-edit. The notes
+  ask for ''before'' shots of commute-new at 360 light de and 1280 dark en, and ''after''
+  shots in all 8 combinations. The worker rendered and opened only 2 ''after'' shots,
+  both of commute-new, and no ''before'' shots. That leaves 360 without a dark shot
+  and 1280 without a light shot. The worker assumed that no visual page has a checked
+  chip, and that is false. tests/visual_pages.py seeds commute-edit with line S3 and
+  weekdays 0–4 checked. The rendered commute-edit.de.html and commute-edit.en.html
+  each contain 6 `checked` attributes. So the one page where the defect and the fix
+  can be seen (checked chips next to unchecked ones, same width, visible check mark)
+  was never opened. Fix: run `uv run python tests/visual_pages.py .shots/pages`. Render
+  and open commute-edit (and commute-new) before and after the CSS change at 360 and
+  1280, light and dark, de and en. Confirm by eye that checked and unchecked line
+  and weekday chips are the same width and that the check mark shows. Then write one
+  row per opened shot in docs/visual-qa/setup-flow.md or docs/visual-qa/commutes.md.
+  List as a followup any combination that is still skipped.'
+saved_attempt: 02ec1b5
+merged_sha: 05d6b8d
+merged_at: 2026-11-09T14:20:26+0100

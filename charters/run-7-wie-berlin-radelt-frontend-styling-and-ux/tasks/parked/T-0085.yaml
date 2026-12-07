@@ -1,0 +1,64 @@
+depends_on:
+- T-0089
+new_tests_required: true
+attempts: 2
+notes:
+- Add ('map.html','de') and ('map.en.html','en') to the parametrize list of test_index_column_headers_come_from_catalog,
+  and rename it to test_column_headers_come_from_catalog. Keep using the session-scoped
+  synthetic_site_dir fixture (lesson 11).
+- Compare each header to the values in the page's own language only (it already does
+  this with STRINGS[...][lang]).
+- Assert that the map page yields at least one header before the loop (lesson 13).
+- 'Should a map header turn out to be hard-coded copy, report blocked: src/ is outside
+  allowed_paths for this task.'
+- "attempt 1: gate failures:\n  - acceptance command failed (128): git diff --exit-code\
+  \ main -- src/"
+- 'attempt 1 gate output:
+
+  $ git diff --exit-code main -- src/   (exit 128)
+
+  fatal: bad revision ''main'''
+- "attempt 2: gate failures:\n  - acceptance command failed (128): git diff --exit-code\
+  \ main -- src/"
+- 'attempt 2 gate output:
+
+  $ git diff --exit-code main -- src/   (exit 128)
+
+  fatal: bad revision ''main'''
+- 'attempt 2 handoff from the worker:
+
+  T-0085 done; tests pass; src clean vs agent/integration'
+created: 2026-10-12T13:09:26+0200
+max_diff_lines: 80
+timeout_min: 30
+max_turns: 40
+status: parked
+id: T-0085
+project: berlin-bike-data
+charter_goal: G1
+roadmap_ref: M1
+title: Extend the column-header catalog test to map.html and map.en.html so the map
+  profile table headers must come from i18n.STRINGS
+why: 'G1: no string may fall back silently to the other language. test_index_column_headers_come_from_catalog
+  covers only index pages. The map page''s no-JS profile table has <th scope=col>
+  headers (''map.table.hour'', ''map.table.bikes'') that no test pins to the catalog.
+  This is the T-0082 worker''s and reviewer''s followup.'
+acceptance:
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_i18n.py -k column_headers
+- git diff --exit-code main -- src/
+allowed_paths:
+- tests/test_site_i18n.py
+protected_paths:
+- src/**
+- tests/conftest.py
+- tests/helpers/**
+- '**/__pycache__/**'
+- '**/*.pyc'
+- pyproject.toml
+- uv.lock
+- Dockerfile
+- deploy/**
+rank: 1
+saved_attempt: 835b52e
+park_reason: "gate failures:\n  - acceptance command failed (128): git diff --exit-code\
+  \ main -- src/"

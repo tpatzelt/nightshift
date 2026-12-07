@@ -1,0 +1,48 @@
+depends_on: []
+new_tests_required: false
+attempts: 0
+notes:
+- 'Write one small HTMLParser collector that records: the <meta name="viewport"> content;
+  each <link rel="stylesheet"> and each <script src> as attribute dicts; the hrefs
+  of <a> elements inside <noscript> (track depth); and all <a> hrefs.'
+- 'Assert: the viewport content is ''width=device-width, initial-scale=1''. The link
+  whose href is the unpkg leaflet.css URL carries the existing integrity value and
+  a crossorigin attribute. The script whose src is the unpkg leaflet.js URL carries
+  its existing integrity value and crossorigin. The script is the only external (http/https)
+  <script src> on the page. A noscript <a> links data/profiles.json. An <a> href contains
+  openstreetmap.org/copyright. Keep the existing _Controls and _TableFinder checks.
+  Run the test on map.html and map.en.html. Use the module-scoped map_site fixture.'
+- Keep the expected URL and hash values exactly as the current test has them. Do not
+  change src/. Break the test once locally (for example by expecting a wrong hash),
+  confirm it fails, and say so in the commit body (lesson 13).
+- Tests only, so no screenshots. Say that in the commit body. Follow lessons 1–4 and
+  15.
+created: 2026-10-12T12:37:33+0200
+max_diff_lines: 120
+timeout_min: 45
+max_turns: 40
+status: done
+id: T-0083
+project: berlin-bike-data
+charter_goal: G4
+roadmap_ref: M4
+title: 'test_map_page_structure: check viewport meta, pinned Leaflet link/script with
+  SRI, noscript data link and OSM attribution with an HTMLParser instead of substrings'
+why: The charter keeps Leaflet as the only third-party script, pinned with SRI, and
+  G4 requires the map page to work without JS. test_map_page_structure still checks
+  these with exact substrings such as '<meta name="viewport" content=...>' and '<noscript>',
+  which lesson 15 forbids. The check also does not tie each integrity hash to its
+  own element. The T-0079 worker raised this as a followup.
+acceptance:
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_map.py
+- test -z "$(git status --porcelain)"
+allowed_paths:
+- tests/test_site_map.py
+protected_paths:
+- src/**
+- deploy/**
+- Dockerfile
+- '**/__pycache__/**'
+rank: 2
+merged_sha: dae1e51
+merged_at: 2026-10-12T13:03:02+0200

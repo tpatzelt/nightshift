@@ -1,0 +1,91 @@
+depends_on: []
+new_tests_required: true
+attempts: 2
+notes:
+- 'Follow the existing pattern in src/berlinbikes/site/charts.py (availability_chart,
+  shortage_chart): a frozen dataclass with status/full_days/message/view_box plus
+  pre-scaled points or bars. builder.py adds it to the template context, and index.html
+  renders a new DE/EN <article> with an inline <svg viewBox=... role=''img'' aria-label=...>
+  inside a <figure> with a <figcaption> that says ''based on N full days'', followed
+  by <details><table> holding the same values.'
+- Colours only through CSS custom properties that already exist in static/site.css
+  (--series-1..--series-7, --accent, etc.). If you need a new token, define it for
+  both light and dark themes. No fixed px widths, no JS, no new dependencies.
+- If the metric status is not 'ok', render the metric's message with full_days/min_full_days
+  in a <p class='not-enough-data'>, as the existing sections do, and no svg for this
+  section.
+- Reuse the HTML parsing helpers from tests/test_site_article.py (_parse, _find_all,
+  _text, _preorder, _ancestors) by importing them, as tests/test_site_shortage.py
+  does. Never write into the session-scoped synthetic_data_dir. If a test needs extra
+  files, shutil.copytree it into tmp_path first.
+- Do not edit src/berlinbikes/analysis/**. If a metric is wrong, report it as a followup
+  instead.
+- Rows from availability_by_hour(connect(data_dir), by='bezirk') are (weekday, local_hour,
+  bezirk, mean_bikes_available, n_snapshots). Plot one polyline per Bezirk (sorted
+  by name) over hours 0-23, using the unweighted mean of the weekday 0-4 values for
+  each hour. Say 'Mo-Fr' in the caption and the table caption.
+- 'tests/test_site_bezirk.py: build from synthetic_data_dir. Find the table whose
+  caption mentions Bezirk and assert that it has one row per tests.synthetic.BEZIRKE
+  plus 24 hour columns, and that each cell equals the mean computed in the test from
+  availability_by_hour rows, formatted the way you display it. Assert that the svg
+  has one polyline per Bezirk, sits in a figure with a figcaption, and is followed
+  by the table. With an empty data dir, assert the not-enough-data text for this section.'
+- 'attempt 1: reviewer said revise: The implementation follows the existing chart
+  pattern and stays in scope. The table and SVG tests are good: synthetic BEZIRKE
+  has 3 entries and the citywide chart has 7 weekday polylines, so the polyline-count
+  check really targets the new chart, and the cell values are checked against availability_by_hour.
+  One part of the task is not met. The task asks for a test that, with an empty data
+  dir, checks the not-enough-data text for this section. test_empty_data_dir_shows_not_enough_data_and_no_bezirk_chart
+  only checks that ''not enough data yet'' / ''noch nicht genug daten'' / ''0/14''
+  appear somewhere on the page. The existing citywide and shortage sections already
+  print those strings (index.html lines 59 and 117), so the test still passes if the
+  new section''s {% else %} branch is deleted. Fix: find this section''s not-enough-data
+  text specifically. Either assert there are 3 <p class=''not-enough-data''> elements
+  (one per section), or find the <article> whose <h2> says ''Availability by Bezirk''
+  / ''Verfügbarkeit je Bezirk'' and check that it has a <p class=''not-enough-data''>
+  with ''0/14'' and no <svg>. Minor, optional: bezirk_availability_chart reads grid[(name,
+  hour)] for every hour, so it raises KeyError if a Bezirk has rows only on weekend
+  days or is missing a weekday hour. Consider skipping such Bezirke or handling the
+  missing values. If not, note it as a followup.'
+- "attempt 2: gate failures:\n  - worker reported status=None, not 'done'"
+created: 2026-10-03T18:19:18+0200
+max_diff_lines: 350
+timeout_min: 45
+max_turns: 60
+status: parked
+id: T-0061
+project: berlin-bike-data
+charter_goal: G4
+roadmap_ref: M4
+title: 'Article page: bikes available by local hour per Bezirk (Mon-Fri mean), plain
+  SVG lines with a table fallback'
+why: G3 computes availability per Bezirk (availability_by_hour(con, by='bezirk')),
+  but the article only shows the citywide chart. G4 requires the article to show the
+  charts behind every G3 metric, each with a table fallback.
+acceptance:
+- uv run pytest -q tests/test_site_bezirk.py
+- uv run pytest -q
+allowed_paths:
+- src/berlinbikes/site/**
+- tests/test_site_bezirk.py
+protected_paths:
+- docs/CHARTER.md
+- LICENSE
+- README.md
+- tests/fixtures/**
+- tests/synthetic.py
+- tests/conftest.py
+- pyproject.toml
+- uv.lock
+- '*.sql'
+- '*.sh'
+- '*.rb'
+- analysis/**
+- nyct2010_15b/**
+- taxi_zones/**
+- data/**
+- src/berlinbikes/analysis/**
+- src/berlinbikes/collector.py
+- src/berlinbikes/storage.py
+- src/berlinbikes/schemas.py
+park_reason: "gate failures:\n  - worker reported status=None, not 'done'"

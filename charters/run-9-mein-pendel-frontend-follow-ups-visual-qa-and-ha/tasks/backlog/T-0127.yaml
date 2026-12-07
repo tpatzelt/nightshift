@@ -1,0 +1,51 @@
+depends_on: []
+new_tests_required: false
+attempts: 0
+notes:
+- Start from T-0074's saved commits. Check whether they already do everything below.
+  If they do, rebase on main, run the acceptance commands and report. Do not redo
+  the work.
+- Find tests by name (lesson 12).
+- 'Find the `@media (max-width: 480px)` block by matching its braces, tolerant of
+  whitespace. Then find the `.departures .platform` rule inside that block, wherever
+  it sits. Assert `grid-column: 1 / -1` with the message ''at <=480px .departures
+  .platform must span the full row (grid-column: 1 / -1)''.'
+- Check that the test still fails when the grid-column declaration is removed from
+  a copy of the CSS, and say in the report that you checked. Do not commit that experiment.
+- In test_heading_line_height_uses_token, bind `root = _root_block()` once.
+created: 2026-11-09T23:44:23+0100
+max_diff_lines: 120
+timeout_min: 30
+max_turns: 40
+status: ready
+id: T-0127
+project: mein-pendel
+charter_goal: G4
+roadmap_ref: M4
+title: 'Finish T-0074: make test_departure_delay_and_platform_do_not_wrap locate the
+  480px block first and give its last assert a message; bind _root_block() once in
+  test_heading_line_height_uses_token'
+why: 'G4 test precision, from the T-0050 and T-0051 reviewer followups. The narrow-viewport
+  regex in test_departure_delay_and_platform_do_not_wrap only matches when `.departures
+  .platform` is the first rule in an `@media (max-width: 480px)` block spelled exactly
+  that way, so the test can fail for the wrong reason. Its last assert has no message.
+  T-0074 did this work but was parked twice only because the reviewer produced no
+  usable JSON. T-0077, T-0086 and T-0092 wait on it.'
+acceptance:
+- uv run pytest -q tests/test_design.py -k 'departure_delay_and_platform_do_not_wrap
+  or heading_line_height_uses_token'
+- uv run pytest -q
+allowed_paths:
+- tests/test_design.py
+protected_paths:
+- src/**
+- tests/test_web_a11y.py
+- tests/fixtures/**
+- docs/CHARTER.md
+- deploy/**
+- Dockerfile
+- .github/**
+- pyproject.toml
+- uv.lock
+continue_from: T-0074
+rank: 13

@@ -1,0 +1,63 @@
+depends_on: []
+new_tests_required: true
+attempts: 0
+notes:
+- 'In _MORNING_SHARE_CTE, replace the exact match with: for each (source, local_date)
+  on a weekday full day, the single latest snapshot_ts whose local_time is in [07:50:00,
+  08:00:00], inclusive on both ends. Days without one are skipped. If no day qualifies,
+  share_empty_at_0800 stays None. Keep the per-snapshot ratio (installed and empty
+  over installed) and the AVG across days unchanged. Update the morning_shortage docstring.'
+- On the synthetic 15-minute grid the 08:00:00 snapshot is still the one selected,
+  so the existing known answers in tests/test_metric_empty_morning.py must pass unchanged.
+  Do not edit that file.
+- 'tests/test_metric_morning_share.py: build tests.synthetic.build_dataset(tmp_path/''a'',
+  start_date=date(2026,1,5), days=14, n_stations=6, gap=False). Build an identical
+  copy in tmp_path/''b'', then rewrite every station_status part-*.parquet in the
+  copy with snapshot_ts shifted by -23 seconds (read with pyarrow, write back to the
+  same path). Assert that the copy''s share_empty_at_0800 is not None and equals the
+  original''s (pytest.approx). Add a case where the shift is -11 minutes, so the nearest
+  snapshot is at 07:49 and outside the window: the share must be None while status
+  stays ''ok''. Check that the first test fails against the old exact-match SQL.'
+created: 2026-10-03T18:19:18+0200
+max_diff_lines: 250
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0059
+project: berlin-bike-data
+charter_goal: G3
+roadmap_ref: M3
+title: 'morning_shortage: compute share_empty_at_0800 from the latest snapshot at
+  or before local 08:00, not an exact 08:00:00 match'
+why: G3's headline is the 8:00 morning shortage. empty.py's _MORNING_SHARE_CTE keeps
+  only snapshots whose local_time = TIME '08:00:00'. Real snapshot_ts values come
+  from the feed's last_updated and have arbitrary seconds, so on real data share_empty_at_0800
+  is always None, and the headline never publishes. Followup from the T-0058 review.
+acceptance:
+- uv run pytest -q tests/test_metric_morning_share.py
+- uv run pytest -q tests/test_metric_empty_morning.py tests/test_site_shortage.py
+- uv run pytest -q
+allowed_paths:
+- src/berlinbikes/analysis/empty.py
+- tests/test_metric_morning_share.py
+protected_paths:
+- docs/CHARTER.md
+- LICENSE
+- README.md
+- tests/fixtures/**
+- tests/synthetic.py
+- tests/conftest.py
+- pyproject.toml
+- uv.lock
+- '*.sql'
+- '*.sh'
+- '*.rb'
+- analysis/**
+- nyct2010_15b/**
+- taxi_zones/**
+- data/**
+- src/berlinbikes/site/**
+- tests/test_metric_empty_morning.py
+- tests/test_site_shortage.py
+merged_sha: 281e5fb
+merged_at: 2026-10-03T18:34:39+0200

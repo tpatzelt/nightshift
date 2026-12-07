@@ -1,0 +1,64 @@
+depends_on: []
+new_tests_required: true
+attempts: 0
+notes:
+- 'Sort items in today() with a stable sort by status rank: disrupted, failed, ok,
+  inactive, paused. This is an assumption: problems come first, then running commutes,
+  then ones that do not apply right now. Keep DB order within a rank.'
+- The last-checked time is the request's `now` (get_now) in Europe/Berlin. Render
+  it as <time datetime=ISO>HH:MM</time> inside new strings such as 'Stand {time}'
+  / 'As of {time}'. Show it only when the page actually shows commute cards.
+- The refresh is a plain <a href="/today"> link labelled 'Aktualisieren' / 'Refresh'.
+  It needs no JS and no form.
+- Name the new tests so that -k 'sort or last_checked or refresh' selects them.
+- Every new user-visible string goes into src/pendel/i18n.py in both 'de' and 'en'.
+- tests/test_design.py and tests/test_web_a11y.py may be extended but never weakened.
+  Keep the markup hooks other tests rely on (data-commute-id, data-status, data-stop-id,
+  data-channel-kind, class="departures", <p class="status-...">), unless this task
+  explicitly updates the tests that pin them.
+- Check every page you change with ns-screenshot at --width 360 and --width 1280,
+  with and without --dark, against a local `uv run uvicorn pendel.app:app` server.
+  Never commit screenshots and never add Playwright to the project.
+created: 2026-10-12T14:16:41+0200
+max_diff_lines: 300
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0001
+project: mein-pendel
+charter_goal: G2
+roadmap_ref: M2
+title: 'Today: sort disrupted first, show last-checked time and a no-JS refresh link'
+why: G2 requires a disrupted commute to sort above an OK one, the page to show when
+  it was last checked ('Stand 07:41'), and a refresh that works without JS. today()
+  in src/pendel/app.py currently appends items in DB order, and the template has no
+  timestamp and no refresh.
+acceptance:
+- uv run pytest -q tests/test_web_today.py -k 'sort or last_checked or refresh'
+- uv run pytest -q
+allowed_paths:
+- src/pendel/app.py
+- src/pendel/i18n.py
+- src/pendel/templates/today.html
+- tests/test_web_today.py
+protected_paths:
+- src/pendel/engine.py
+- src/pendel/scheduler.py
+- src/pendel/runner.py
+- src/pendel/tracker.py
+- src/pendel/alternatives.py
+- src/pendel/db.py
+- src/pendel/commute.py
+- src/pendel/hafas/**
+- src/pendel/notify/**
+- src/pendel/telegram_link.py
+- src/pendel/telegram_poll.py
+- src/pendel/migrations/**
+- tests/fixtures/**
+- Dockerfile
+- deploy/**
+- docs/**
+- pyproject.toml
+- uv.lock
+merged_sha: 3ee47f1
+merged_at: 2026-10-12T14:24:48+0200

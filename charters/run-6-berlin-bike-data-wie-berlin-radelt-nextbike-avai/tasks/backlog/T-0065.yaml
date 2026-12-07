@@ -1,0 +1,67 @@
+depends_on: []
+new_tests_required: true
+attempts: 0
+notes:
+- New module src/berlinbikes/analysis/profiles.py with station_profiles(con) and ortsteil_profiles(con),
+  each returning berlinbikes.analysis.guard(...) MetricResult and counting only full_days(con)
+  dates (follow flow.py's _full_days_values pattern).
+- 'station_profiles rows: (station_id, name, lat, lon, ortsteil, weekday 0-6, local_hour
+  0-23, mean_bikes_available, n_snapshots). Take name/lat/lon from each station''s
+  latest station_information row and ortsteil from station_areas (NULL if unmapped).
+  Convert local hour and weekday from UTC snapshot_ts via AT TIME ZONE ''Europe/Berlin'',
+  averaging per snapshot, never summing per hour, so DST days neither double-count
+  nor drop an hour (see availability.py).'
+- 'ortsteil_profiles rows: (ortsteil, weekday, local_hour, mean_bikes_available, n_snapshots),
+  where the per-snapshot value is the SUM of num_bikes_available over the Ortsteil''s
+  stations.'
+- 'Known answers on the session synthetic_data_dir (96 snapshots/day, EMPTY_WINDOW_LOCAL
+  half-open 07:45-08:30): read tests/synthetic.py to confirm, then assert literals
+  with a comment showing the derivation. For EMPTY_STATION_ID on weekdays: hour 7
+  = (3*EMPTY_STATION_BIKES + 0)/4, hour 8 = (0 + 0 + 2*EMPTY_STATION_BIKES)/4; on
+  Saturday hour 8 = EMPTY_STATION_BIKES. Also assert that on 2026-10-25 (25-hour DST
+  day, a Sunday) hour 2 has twice the snapshot count of hour 1 for one station, and
+  that the mean is unaffected. Add a 13-day insufficient_data test.'
+created: 2026-10-03T18:19:18+0200
+max_diff_lines: 400
+timeout_min: 45
+max_turns: 70
+status: ready
+id: T-0065
+project: berlin-bike-data
+charter_goal: G4
+roadmap_ref: M4
+title: Typical availability curves per station and per Ortsteil (weekday x local hour),
+  guarded by the 14-day minimum, for the interactive map
+why: G4's interactive map answers 'will there be a bike at my station at 8:00 on Monday?'.
+  That needs each station's and Ortsteil's mean bikes available per weekday and local
+  hour, with station name and coordinates. No such query exists yet.
+acceptance:
+- uv run pytest -q tests/test_metric_profiles.py
+- uv run pytest -q
+allowed_paths:
+- src/berlinbikes/analysis/profiles.py
+- tests/test_metric_profiles.py
+protected_paths:
+- docs/CHARTER.md
+- LICENSE
+- README.md
+- tests/fixtures/**
+- tests/synthetic.py
+- tests/conftest.py
+- pyproject.toml
+- uv.lock
+- '*.sql'
+- '*.sh'
+- '*.rb'
+- analysis/**
+- nyct2010_15b/**
+- taxi_zones/**
+- data/**
+- src/berlinbikes/analysis/__init__.py
+- src/berlinbikes/analysis/db.py
+- src/berlinbikes/analysis/coverage.py
+- src/berlinbikes/analysis/empty.py
+- src/berlinbikes/analysis/flow.py
+- src/berlinbikes/analysis/availability.py
+- src/berlinbikes/site/**
+rank: 4

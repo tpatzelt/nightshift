@@ -1,0 +1,43 @@
+depends_on: []
+new_tests_required: false
+attempts: 0
+notes:
+- Strip every collected option text the same way, select_texts and selected alike.
+  Update the _StationOptions docstring to say it also records the (value, text) of
+  options carrying `selected`.
+- Do not loosen any assertion. Tests only; say 'no screenshots needed' in the commit
+  body.
+- Run the full suite once after committing, as lesson 4 says, or say in the commit
+  body why you did not.
+created: 2026-10-12T07:45:43+0200
+max_diff_lines: 40
+timeout_min: 30
+max_turns: 30
+status: done
+id: T-0069
+project: berlin-bike-data
+charter_goal: G4
+roadmap_ref: M4
+title: 'Map station-option test tidy: one whitespace convention for select texts and
+  the selected option, and a docstring that names the selected pairs'
+why: G4 needs the no-JS map select and default selection to stay pinned. In tests/test_site_map.py,
+  _StationOptions strips the selected option's text but not the select_texts entries,
+  and its docstring leaves out the recorded selected (value, text) pairs. One convention
+  keeps the select tests from passing or failing on whitespace alone.
+acceptance:
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_map.py
+- test -z "$(git status --porcelain)"
+allowed_paths:
+- tests/test_site_map.py
+protected_paths:
+- src/**
+- tests/helpers/**
+- tests/conftest.py
+- '**/__pycache__/**'
+- docs/**
+- deploy/**
+- Dockerfile
+- pyproject.toml
+- uv.lock
+merged_sha: ccaebe9
+merged_at: 2026-10-12T08:25:33+0200

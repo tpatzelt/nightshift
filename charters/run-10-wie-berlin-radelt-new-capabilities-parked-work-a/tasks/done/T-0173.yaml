@@ -1,0 +1,39 @@
+depends_on:
+- T-0171
+new_tests_required: true
+attempts: 0
+notes:
+- 'Add methodology.p.dock in de and en: the share of installed snapshots on full days
+  with a non-null num_docks_available in which is_returning is true and num_docks_available
+  >= 1, per local weekday and hour, and null below {min_snapshots} snapshots. Model
+  it on test_defines_ebike_chance: compare against STRINGS[...][lang].format(...)
+  and assert that the other language''s text is absent (lesson 6).'
+created: 2026-11-11T04:07:03+0100
+max_diff_lines: 200
+timeout_min: 40
+max_turns: 50
+status: done
+id: T-0173
+project: berlin-bike-data
+charter_goal: G1
+roadmap_ref: M12
+title: 'Dock chance part 5: the methodology page defines the dock chance in DE and
+  EN'
+why: M12's exit criteria require the methodology page to define the new measure in
+  both languages, as it does for the bike and e-bike chances.
+acceptance:
+- PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_methodology.py -k dock
+allowed_paths:
+- src/berlinbikes/site/templates/methodology.html
+- src/berlinbikes/site/i18n.py
+- tests/test_site_methodology.py
+protected_paths:
+- src/berlinbikes/analysis/**
+- src/berlinbikes/collector.py
+- src/berlinbikes/site/static/**
+- deploy/**
+- Dockerfile
+- .github/**
+rank: 3
+merged_sha: 5a8bcff
+merged_at: 2026-11-11T05:35:41+0100

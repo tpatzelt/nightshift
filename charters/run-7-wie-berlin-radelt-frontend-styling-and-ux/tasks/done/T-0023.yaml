@@ -1,0 +1,61 @@
+depends_on:
+- T-0031
+new_tests_required: true
+attempts: 0
+notes:
+- Implement the WCAG relative-luminance formula once, in tests/helpers/svg.py or in
+  the test itself. No new dependency.
+- 'Parse the token values from the :root block and the dark block of site.css, and
+  read the background from the --bg token in each block. Map each token to its role
+  (text, muted, link, chart ink, series-N, avail-N marker colors) by name. Fail if
+  a series or avail token used by charts.py, map.html or map.js has no contrast check.
+  Thresholds: 4.5:1 for text, muted text and links, 3:1 for chart ink, series and
+  avail colors, in both modes.'
+- The map legend swatches and the markers use fill-opacity 0.85. Either check the
+  colour blended over --bg at that opacity, or switch the swatches and markers to
+  full opacity. Say which in the commit body.
+- 'In tests/test_site_map.py::test_avail_tokens_exist_in_both_themes_and_have_contrast,
+  replace the hard-coded #ffffff/#121212 with the parsed --bg tokens (or reuse the
+  new helper), and assert that each re.search matched before calling .group.'
+- When a token fails, change only its value. Do not rename or remove tokens, and keep
+  the existing theme-token tests green.
+- If you change any token value, shoot index.html and a Leaflet-stripped map.html
+  at 360px and 1280px, light and dark, into site-out/shots/ (lessons 6 and 15).
+created: 2026-10-11T07:02:34+0200
+max_diff_lines: 300
+timeout_min: 60
+max_turns: 50
+status: done
+id: T-0023
+project: berlin-bike-data
+charter_goal: G5
+roadmap_ref: M5
+title: 'Contrast test: text, muted text, links, chart ink and every series color against
+  both backgrounds, light and dark; fix tokens that fail'
+why: 'G5 requires WCAG AA: 4.5:1 for text and 3:1 for graphics and series colors,
+  in both modes. After T-0015, every color lives in :root tokens and the dark block,
+  so one test can parse them and check every pair.'
+acceptance:
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_contrast.py
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q
+allowed_paths:
+- src/berlinbikes/site/static/site.css
+- src/berlinbikes/site/charts.py
+- src/berlinbikes/site/templates/map.html
+- tests/test_site_contrast.py
+- tests/test_site_map.py
+- tests/helpers/svg.py
+protected_paths:
+- src/berlinbikes/analysis/**
+- src/berlinbikes/collector.py
+- src/berlinbikes/gbfs.py
+- src/berlinbikes/weather.py
+- src/berlinbikes/storage.py
+- src/berlinbikes/cells.py
+- deploy/**
+- Dockerfile
+- '**/__pycache__/**'
+- '**/*.pyc'
+rank: 1
+merged_sha: 4196eaa
+merged_at: 2026-10-11T22:24:50+0200

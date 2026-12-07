@@ -1,0 +1,59 @@
+depends_on:
+- T-0029
+new_tests_required: true
+attempts: 0
+notes:
+- In tests/test_site_layout.py test_not_enough_data_component_shows_progress_and_day_count,
+  build the expected count string from MIN_FULL_DAYS, or from i18n.t('common.days_collected',
+  ...) in each language, instead of the literal '0/14 ...' (lessons 7 and 13).
+- Replace the weak `"progress" in css` check with an assertion that site.css has a
+  `.not-enough-data progress` rule (or the selector the component actually uses).
+- 'In _chart.html, keep the visible day count and stop screen readers from reading
+  it twice: give the <progress> an aria-label from the catalog, with de and en, or
+  mark the duplicate text aria-hidden.'
+- In tests/test_site_map.py test_profiles_json_without_data, replace the check for
+  the literal source text `showNotEnoughData(data.full_days, data.min_full_days)`
+  with `not re.search(r'\b14\b', js)`, plus a check that profiles.json carries min_full_days.
+- Do not change what the component computes or the 14-day guard itself.
+created: 2026-10-11T17:56:26+0200
+max_diff_lines: 200
+timeout_min: 45
+max_turns: 50
+status: done
+id: T-0030
+project: berlin-bike-data
+charter_goal: G3
+roadmap_ref: M3
+title: 'Not-enough-data component tidy-up: tests derive the day count from MIN_FULL_DAYS,
+  a real CSS rule check, and no double-read progress fallback'
+why: The G3 done-check requires the not-enough-data component to show progress with
+  the day count. Its tests hard-code '0/14' and only check that the word 'progress'
+  appears in site.css. The <progress> fallback text also repeats the visible count,
+  so screen readers read it twice.
+acceptance:
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_layout.py tests/test_site_map.py
+  tests/test_site_i18n.py
+- timeout 1800 env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q -x
+allowed_paths:
+- src/berlinbikes/site/templates/_chart.html
+- src/berlinbikes/site/i18n.py
+- src/berlinbikes/site/static/site.css
+- tests/test_site_layout.py
+- tests/test_site_map.py
+protected_paths:
+- src/berlinbikes/analysis/**
+- src/berlinbikes/collector.py
+- src/berlinbikes/gbfs.py
+- src/berlinbikes/weather.py
+- src/berlinbikes/storage.py
+- src/berlinbikes/cells.py
+- Dockerfile
+- deploy/**
+- .github/**
+- '**/__pycache__/**'
+- pyproject.toml
+- uv.lock
+- data/**
+rank: 1
+merged_sha: 525256e
+merged_at: 2026-10-11T19:22:33+0200

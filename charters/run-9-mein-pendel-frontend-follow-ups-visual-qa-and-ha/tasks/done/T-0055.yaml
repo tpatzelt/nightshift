@@ -1,0 +1,46 @@
+depends_on: []
+new_tests_required: true
+attempts: 0
+notes:
+- 'Match on section prefix: /commutes or /commutes/... marks the commutes item. /today
+  and /notifications behave as before. Do not mark anything on /, /about, /impressum
+  or /datenschutz.'
+- Add test_subpage_marks_section_nav_item to tests/test_web_shell.py, parametrized
+  over de and en and over /commutes/new, /commutes/<id> and /commutes/<id>/edit, using
+  a real commute created via the existing fixtures. Assert exactly one aria-current="page"
+  and that it is on the /commutes link. Give every assert a failure message naming
+  the path and language.
+- Keep test_aria_current_only_on_matching_item passing unchanged, or make it stricter.
+created: 2026-11-09T09:50:16+0100
+max_diff_lines: 200
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0055
+project: mein-pendel
+charter_goal: G2
+roadmap_ref: M2
+title: Sub-pages /commutes/new, /commutes/<id>, /commutes/<id>/edit and their error
+  re-renders mark 'Meine Pendel' / 'My commutes' as aria-current
+why: 'G2''s definition of done: a test must assert that each sub-page marks exactly
+  one nav item with aria-current="page". base.html sets `current = request.url.path.rstrip(''/'')`
+  and compares it for equality, so /commutes/new marks no item. The T-0035 reviewer
+  confirmed this from the rendered HTML.'
+acceptance:
+- uv run pytest -q tests/test_web_shell.py -k subpage_marks_section_nav_item
+- uv run pytest -q tests/test_web_shell.py
+- uv run pytest -q
+allowed_paths:
+- src/pendel/templates/base.html
+- tests/test_web_shell.py
+protected_paths:
+- tests/test_web_a11y.py
+- tests/test_design.py
+- docs/CHARTER.md
+- Dockerfile
+- deploy/**
+- pyproject.toml
+- uv.lock
+rank: 15
+merged_sha: 56cfd76
+merged_at: 2026-11-09T13:39:25+0100

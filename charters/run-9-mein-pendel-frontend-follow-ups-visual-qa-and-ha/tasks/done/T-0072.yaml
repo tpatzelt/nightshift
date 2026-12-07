@@ -1,0 +1,43 @@
+depends_on: []
+new_tests_required: true
+attempts: 0
+notes:
+- Only add messages, split asserts and rename. Never loosen or delete an assertion
+  in test_design.py.
+- Rename `_expected_switch_href` to `_expected_switch_href_attr` and update its callers.
+- Find tests by name. Line anchors in docs/test-precision.md have drifted.
+created: 2026-11-09T10:28:36+0100
+max_diff_lines: 250
+timeout_min: 40
+max_turns: 50
+status: done
+id: T-0072
+project: mein-pendel
+charter_goal: G4
+roadmap_ref: M4
+title: Add failure messages and split combined asserts in design, setup-flow, notifications
+  and language tests; rename _expected_switch_href
+why: 'G4: docs/test-precision.md lists bare asserts in tests/test_design.py (paused
+  badge, _button_tag, reduced motion, primary nav), a combined two-condition assert
+  and a lang-less guard in test_ntfy_topic_error_describedby_resolves, a heading/lang-less
+  check in test_linking_sections_have_three_numbered_steps, and the misnamed helper
+  `_expected_switch_href`, which returns an attribute string.'
+acceptance:
+- uv run pytest -q tests/test_design.py tests/test_web_setup_flow.py tests/test_web_notifications.py
+  tests/test_web_language.py
+- uv run pytest -q
+- '! grep -n ''def _expected_switch_href('' tests/test_web_language.py'
+allowed_paths:
+- tests/test_design.py
+- tests/test_web_setup_flow.py
+- tests/test_web_notifications.py
+- tests/test_web_language.py
+protected_paths:
+- docs/CHARTER.md
+- src/**
+- tests/fixtures/**
+- pyproject.toml
+- uv.lock
+rank: 10
+merged_sha: 86d6cfc
+merged_at: 2026-11-09T18:54:40+0100

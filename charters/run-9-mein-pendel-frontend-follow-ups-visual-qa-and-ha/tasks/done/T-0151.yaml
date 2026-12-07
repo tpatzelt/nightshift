@@ -1,0 +1,92 @@
+depends_on: []
+new_tests_required: true
+attempts: 1
+notes:
+- 'Fix it once in style.css (lesson 9). Add `.field-error::before` with a warning
+  glyph that screen readers skip: `content: "\26A0\FE0E"; content: "\26A0\FE0E" /
+  "";` with a token margin-inline-end. Add `input[aria-invalid="true"]` with a 2px
+  solid border in var(--color-error). Check the error colour against the input background
+  for AA non-text contrast (3:1) in both modes.'
+- 'Test in test_design.py: locate each rule first (lesson 13), then assert the content
+  holds the glyph and the border uses var(--color-error).'
+- 'Screenshots before and after: commutes-skip-error, commute-new-errors and commute-edit-errors,
+  360/1280 x light/dark x de/en (lessons 1–4 and 10). Update the T-0140 rows with
+  an after-fix section, and add a row to defects.md.'
+- "attempt 1: reviewer said revise: The CSS fix is correct and small. .field-error::before\
+  \ has the glyph with empty alt text and a token margin. input[aria-invalid=\"true\"\
+  ] gets a 2px --color-error border and comes after the base input rule, which has\
+  \ equal specificity (0,1,1). Every .field-error paragraph is wrapped in {% if %},\
+  \ so no stray glyph appears on valid fields. The input background is --color-bg,\
+  \ so the contrast test checks the right pair. The tests locate the rules and would\
+  \ fail if the change were reverted; the contrast test is a guard rather than a regression\
+  \ test. The scope stays within allowed_paths. The one blocker is the visual QA:\
+  \ no before shots, and 4 of 24 after shots. Each page is missing a width or mode\
+  \ the charter requires, and the task explicitly names before/after across all combinations.\
+  \ I tried to take a confirming screenshot myself, but the guard blocks reading files\
+  \ outside /work and I am read-only, so I did not inspect any rendering independently.\n\
+  Blocking, fix all of these:\n  1. docs/visual-qa/commutes.md, the T-0151 section:\
+  \ the visual check falls short of what the task, lesson 10 and the charter require.\
+  \ The task notes ask for screenshots before and after the fix of commutes-skip-error,\
+  \ commute-new-errors and commute-edit-errors at 360/1280 × light/dark × de/en. Lesson\
+  \ 10 requires confirming the defect by eye before and after. The charter says every\
+  \ visual task checks its pages at 360px and 1280px, in light and dark mode. The\
+  \ worker took no before shots and only 4 of 24 after shots. That leaves commute-new-errors\
+  \ with no 1280 or dark check, and commute-edit-errors with no 1280 or light check,\
+  \ so nobody has seen, for example, the 2px border on a 1280px dark commute-new form.\
+  \ Render and open the before shots with the fix reverted locally. Then render and\
+  \ open after shots that cover every page at both widths, both modes and both languages,\
+  \ all 24 as the task asks. Write one row per opened shot, each with a detail specific\
+  \ to that shot (lessons 2–3), and record before and after counts."
+- 'attempt 1 handoff from the worker:
+
+  T-0151 done: CSS, tests, docs. Only final checks remain.'
+created: 2026-11-10T01:29:14+0100
+max_diff_lines: 250
+timeout_min: 45
+max_turns: 70
+status: done
+id: T-0151
+project: mein-pendel
+charter_goal: G1
+roadmap_ref: M1
+title: 'Fix: field errors have no icon and invalid inputs no error border on commutes-skip-error
+  and commute-new/edit errors, 360px and 1280px, light and dark, de and en'
+why: T-0140 found that the skip-until error is red text with no icon, and that the
+  date input carrying aria-invalid looks like a valid one. The same shared rules cover
+  the commute form errors. The error is a sentence with role=alert, so this is not
+  a colour-only WCAG failure, but the field is not marked visually.
+acceptance:
+- uv run pytest -q tests/test_design.py tests/test_web_a11y.py
+- test -z "$(git ls-files | grep -E '\.png$' | grep -v '^src/pendel/static/icons/')"
+- uv run pytest -q
+allowed_paths:
+- src/pendel/static/css/style.css
+- tests/test_design.py
+- docs/visual-qa/commutes.md
+- docs/visual-qa/setup-flow.md
+- docs/visual-qa/defects.md
+protected_paths:
+- docs/CHARTER.md
+- src/pendel/templates/**
+- src/pendel/migrations/**
+- Dockerfile
+- deploy/**
+- pyproject.toml
+- uv.lock
+prior_blocking:
+- 'docs/visual-qa/commutes.md, the T-0151 section: the visual check falls short of
+  what the task, lesson 10 and the charter require. The task notes ask for screenshots
+  before and after the fix of commutes-skip-error, commute-new-errors and commute-edit-errors
+  at 360/1280 × light/dark × de/en. Lesson 10 requires confirming the defect by eye
+  before and after. The charter says every visual task checks its pages at 360px and
+  1280px, in light and dark mode. The worker took no before shots and only 4 of 24
+  after shots. That leaves commute-new-errors with no 1280 or dark check, and commute-edit-errors
+  with no 1280 or light check, so nobody has seen, for example, the 2px border on
+  a 1280px dark commute-new form. Render and open the before shots with the fix reverted
+  locally. Then render and open after shots that cover every page at both widths,
+  both modes and both languages, all 24 as the task asks. Write one row per opened
+  shot, each with a detail specific to that shot (lessons 2–3), and record before
+  and after counts.'
+saved_attempt: d5a752b
+merged_sha: 67d645a
+merged_at: 2026-11-10T04:31:29+0100

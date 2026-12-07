@@ -1,0 +1,175 @@
+depends_on:
+- T-0001
+new_tests_required: true
+attempts: 2
+notes:
+- 'Give the six index <article>s stable, language-neutral ids: availability, shortage,
+  bezirke, flow, weather, footprint. Later tasks and G3 section anchors rely on them.'
+- In the availability, shortage and bezirke articles, replace every lang="de"/lang="en"
+  span or section pair (headings, prose, aria-labels, figcaptions, legends, table
+  captions and headers, summaries) with one t() call. Keep every existing string in
+  both languages, word for word.
+- Take weekday names from catalog keys (for example weekday.short.0..6), not from
+  charts.py, which you must not edit (the G2 tasks own it).
+- Everywhere on index.html, including flow/weather/footprint, render the not-enough-data
+  text with a catalog key (de 'noch nicht genug Daten', en 'not enough data yet')
+  followed by the existing '(N/14)' count instead of {{ chart.message }}. Do not edit
+  analysis/__init__.py.
+- 'Update the tests that assert both ''not enough data yet'' and ''noch nicht genug
+  daten'' in index.html so they assert German text in index.html and English text
+  in index.en.html. Keep each assertion''s strength: every string checked before is
+  still checked, on the page where it now lives.'
+- 'In tests/test_site_i18n.py, add a test that in index.html and index.en.html the
+  articles #availability, #shortage and #bezirke contain no element whose lang differs
+  from the page''s <html lang>.'
+- "attempt 1: reviewer said revise: ['The availability, shortage and bezirke articles\
+  \ are cleanly converted to t() keys. The stable article ids are in place, weekday\
+  \ names come from catalog keys, and every not-enough-data message on index.html\
+  \ uses `common.not_enough_data`, so analysis/ and charts.py are untouched.', 'The\
+  \ test changes keep every earlier assertion and move each to the page where its\
+  \ text now lives. They also add the reverse checks, so no strength is lost. The\
+  \ new i18n test would fail against the old bilingual template, so it is meaningful.',\
+  \ 'All gates passed. The diff stays within allowed_paths.', \"Assumption: the worker\
+  \ kept 'Ortsteil' and 'Bezirk' column headers untranslated as proper nouns. That\
+  \ is a conservative choice and acceptable.\", \"The one blocking defect is that\
+  \ the shortage aria-label lost 'Mo-Fr' / 'Mon-Fri' and changed its hyphen, against\
+  \ the word-for-word requirement. The fix is small.\"]\nBlocking, fix all of these:\n\
+  \  1. src/berlinbikes/site/i18n.py, key `shortage.aria`: the task says to keep every\
+  \ existing string word for word, and this key doesn't. It changes the shortage chart's\
+  \ accessible name, and the worker's assumption that 'the text is the same as before'\
+  \ is wrong. Before this change, charts.py built the label from `_window_label(MORNING_WINDOW)`.\
+  \ That produced 'Leerstehende Stationen am Morgen, Mo-Fr 7:30-8:30 Uhr, Top N /\
+  \ Stations empty in the morning, Mon-Fri 7:30-8:30, top N'. The new key renders\
+  \ 'Leerstehende Stationen am Morgen, 7:30–8:30 Uhr, Top N' and 'Stations empty in\
+  \ the morning, 7:30–8:30, top N'. The weekday range (Mo-Fr / Mon-Fri) is gone, and\
+  \ the ASCII hyphen has become an en dash. A screen-reader user no longer hears that\
+  \ the ranking covers weekdays only. Fix: set the key to de 'Leerstehende Stationen\
+  \ am Morgen, Mo-Fr 7:30-8:30 Uhr, Top {n}' and en 'Stations empty in the morning,\
+  \ Mon-Fri 7:30-8:30, top {n}'. Add an assertion in tests/test_site_shortage.py that\
+  \ the shortage SVG aria-label on index.html contains 'Mo-Fr 7:30-8:30' and on index.en.html\
+  \ contains 'Mon-Fri 7:30-8:30'."
+- 'attempt 1 handoff from the worker:
+
+  T-0002: template, catalog, tests done; waiting on full pytest (slow, ~10min). Then
+  commit.'
+- "attempt 2: gate failures:\n  - working tree is not clean: ['M src/berlinbikes/__pycache__/__main__.cpython-314.pyc',\
+  \ ' M src/berlinbikes/__pycache__/areas.cpython-314.pyc', ' M src/berlinbikes/__pycache__/collector.cpython-314.pyc',\
+  \ ' M src/berlinbikes/__pycache__/config.cpython-314.pyc', ' M src/berlinbikes/__pycache__/gbfs.cpython-314.pyc']\n\
+  \  - src/berlinbikes/__pycache__/__init__.cpython-314.pyc is outside allowed_paths\n\
+  \  - src/berlinbikes/__pycache__/backoff.cpython-314.pyc is outside allowed_paths\n\
+  \  - src/berlinbikes/__pycache__/cells.cpython-314.pyc is outside allowed_paths\n\
+  \  - src/berlinbikes/__pycache__/schemas.cpython-314.pyc is outside allowed_paths\n\
+  \  - src/berlinbikes/__pycache__/storage.cpython-314.pyc is outside allowed_paths\n\
+  \  - src/berlinbikes/__pycache__/weather.cpython-314.pyc is outside allowed_paths\n\
+  \  - src/berlinbikes/analysis/__pycache__/__init__.cpython-314.pyc is outside allowed_paths\n\
+  \  - src/berlinbikes/analysis/__pycache__/__init__.cpython-314.pyc is in protected_paths\n\
+  \  - src/berlinbikes/analysis/__pycache__/availability.cpython-314.pyc is outside\
+  \ allowed_paths\n  - src/berlinbikes/analysis/__pycache__/availability.cpython-314.pyc\
+  \ is in protected_paths\n  - src/berlinbikes/analysis/__pycache__/coverage.cpython-314.pyc\
+  \ is outside allowed_paths\n  - src/berlinbikes/analysis/__pycache__/coverage.cpython-314.pyc\
+  \ is in protected_paths\n  - src/berlinbikes/analysis/__pycache__/db.cpython-314.pyc\
+  \ is outside allowed_paths\n  - src/berlinbikes/analysis/__pycache__/db.cpython-314.pyc\
+  \ is in protected_paths\n  - src/berlinbikes/analysis/__pycache__/empty.cpython-314.pyc\
+  \ is outside allowed_paths\n  - src/berlinbikes/analysis/__pycache__/empty.cpython-314.pyc\
+  \ is in protected_paths\n  - src/berlinbikes/analysis/__pycache__/flow.cpython-314.pyc\
+  \ is outside allowed_paths\n  - src/berlinbikes/analysis/__pycache__/flow.cpython-314.pyc\
+  \ is in protected_paths\n  - src/berlinbikes/analysis/__pycache__/footprint.cpython-314.pyc\
+  \ is outside allowed_paths\n  - src/berlinbikes/analysis/__pycache__/footprint.cpython-314.pyc\
+  \ is in protected_paths\n  - src/berlinbikes/analysis/__pycache__/profiles.cpython-314.pyc\
+  \ is outside allowed_paths\n  - src/berlinbikes/analysis/__pycache__/profiles.cpython-314.pyc\
+  \ is in protected_paths\n  - src/berlinbikes/analysis/__pycache__/weather_effect.cpython-314.pyc\
+  \ is outside allowed_paths\n  - src/berlinbikes/analysis/__pycache__/weather_effect.cpython-314.pyc\
+  \ is in protected_paths\n  - src/berlinbikes/analysis/__pycache__/weather_join.cpython-314.pyc\
+  \ is outside allowed_paths\n  - src/berlinbikes/analysis/__pycache__/weather_join.cpython-314.pyc\
+  \ is in protected_paths\n  - src/berlinbikes/site/__pycache__/__init__.cpython-314.pyc\
+  \ is outside allowed_paths\n  - src/berlinbikes/site/__pycache__/builder.cpython-314.pyc\
+  \ is outside allowed_paths\n  - src/berlinbikes/site/__pycache__/charts.cpython-314.pyc\
+  \ is outside allowed_paths\n  - src/berlinbikes/site/__pycache__/profiles.cpython-314.pyc\
+  \ is outside allowed_paths\n  - src/berlinbikes/site/__pycache__/sources.cpython-314.pyc\
+  \ is outside allowed_paths\n  - tests/__pycache__/__init__.cpython-314.pyc is outside\
+  \ allowed_paths\n  - tests/__pycache__/conftest.cpython-314-pytest-9.1.1.pyc is\
+  \ outside allowed_paths\n  - tests/__pycache__/synthetic.cpython-314.pyc is outside\
+  \ allowed_paths\n  - tests/__pycache__/test_site_article.cpython-314-pytest-9.1.1.pyc\
+  \ is outside allowed_paths\n  - tests/__pycache__/test_site_bezirk.cpython-314-pytest-9.1.1.pyc\
+  \ is outside allowed_paths\n  - tests/__pycache__/test_site_shortage.cpython-314-pytest-9.1.1.pyc\
+  \ is outside allowed_paths"
+created: 2026-10-10T14:14:50+0200
+max_diff_lines: 600
+timeout_min: 50
+max_turns: 70
+status: parked
+id: T-0002
+project: berlin-bike-data
+charter_goal: G1
+roadmap_ref: M1
+title: 'Article page part 1: availability, 8am shortage and Bezirk articles in one
+  language; not-enough-data text from the catalog'
+why: 'G1: index.html prints every paragraph, caption, legend and table header twice.
+  This task converts the first three articles to t() keys. It also replaces the bilingual
+  NOT_ENOUGH_DATA_MESSAGE (''not enough data yet / noch nicht genug Daten'') on all
+  of index.html with a catalog string, so the German page reads only German and the
+  English page only English.'
+acceptance:
+- uv run pytest -q tests/test_site_i18n.py tests/test_site_article.py tests/test_site_shortage.py
+  tests/test_site_bezirk.py
+- uv run pytest -q
+allowed_paths:
+- src/berlinbikes/site/templates/index.html
+- src/berlinbikes/site/i18n.py
+- tests/test_site_i18n.py
+- tests/test_site_article.py
+- tests/test_site_shortage.py
+- tests/test_site_bezirk.py
+- tests/test_site_layout.py
+- tests/test_site_footprint.py
+- tests/test_site_flow.py
+- tests/test_site_weather.py
+protected_paths:
+- src/berlinbikes/analysis/**
+- src/berlinbikes/collector.py
+- src/berlinbikes/gbfs.py
+- src/berlinbikes/weather.py
+- src/berlinbikes/storage.py
+- src/berlinbikes/cells.py
+- src/berlinbikes/site/charts.py
+- Dockerfile
+- deploy/**
+- .github/**
+- docs/CHARTER.md
+- pyproject.toml
+- uv.lock
+- data/**
+- upstream-nyc/**
+prior_blocking:
+- 'src/berlinbikes/site/i18n.py, key `shortage.aria`: the task says to keep every
+  existing string word for word, and this key doesn''t. It changes the shortage chart''s
+  accessible name, and the worker''s assumption that ''the text is the same as before''
+  is wrong. Before this change, charts.py built the label from `_window_label(MORNING_WINDOW)`.
+  That produced ''Leerstehende Stationen am Morgen, Mo-Fr 7:30-8:30 Uhr, Top N / Stations
+  empty in the morning, Mon-Fri 7:30-8:30, top N''. The new key renders ''Leerstehende
+  Stationen am Morgen, 7:30–8:30 Uhr, Top N'' and ''Stations empty in the morning,
+  7:30–8:30, top N''. The weekday range (Mo-Fr / Mon-Fri) is gone, and the ASCII hyphen
+  has become an en dash. A screen-reader user no longer hears that the ranking covers
+  weekdays only. Fix: set the key to de ''Leerstehende Stationen am Morgen, Mo-Fr
+  7:30-8:30 Uhr, Top {n}'' and en ''Stations empty in the morning, Mon-Fri 7:30-8:30,
+  top {n}''. Add an assertion in tests/test_site_shortage.py that the shortage SVG
+  aria-label on index.html contains ''Mo-Fr 7:30-8:30'' and on index.en.html contains
+  ''Mon-Fri 7:30-8:30''.'
+saved_attempt: 24f8914
+park_reason: "gate failures:\n  - working tree is not clean: ['M src/berlinbikes/__pycache__/__main__.cpython-314.pyc',\
+  \ ' M src/berlinbikes/__pycache__/areas.cpython-314.pyc', ' M src/berlinbikes/__pycache__/collector.cpython-314.pyc',\
+  \ ' M src/berlinbikes/__pycache__/config.cpython-314.pyc', ' M src/berlinbikes/__pycache__/gbfs.cpython-314.pyc']\n\
+  \  - src/berlinbikes/__pycache__/__init__.cpython-314.pyc is outside allowed_paths\n\
+  \  - src/berlinbikes/__pycache__/backoff.cpython-314.pyc is outside allowed_paths\n\
+  \  - src/berlinbikes/__pycache__/cells.cpython-314.pyc is outside allowed_paths\n\
+  \  - src/berlinbikes/__pyc\n  […clipped…]\n.pyc is outside allowed_paths\n  - src/berlinbikes/site/__pycache__/builder.cpython-314.pyc\
+  \ is outside allowed_paths\n  - src/berlinbikes/site/__pycache__/charts.cpython-314.pyc\
+  \ is outside allowed_paths\n  - src/berlinbikes/site/__pycache__/profiles.cpython-314.pyc\
+  \ is outside allowed_paths\n  - src/berlinbikes/site/__pycache__/sources.cpython-314.pyc\
+  \ is outside allowed_paths\n  - tests/__pycache__/__init__.cpython-314.pyc is outside\
+  \ allowed_paths\n  - tests/__pycache__/conftest.cpython-314-pytest-9.1.1.pyc is\
+  \ outside allowed_paths\n  - tests/__pycache__/synthetic.cpython-314.pyc is outside\
+  \ allowed_paths\n  - tests/__pycache__/test_site_article.cpython-314-pytest-9.1.1.pyc\
+  \ is outside allowed_paths\n  - tests/__pycache__/test_site_bezirk.cpython-314-pytest-9.1.1.pyc\
+  \ is outside allowed_paths\n  - tests/__pycache__/test_site_shortage.cpython-314-pytest-9.1.1.pyc\
+  \ is outside allowed_paths"

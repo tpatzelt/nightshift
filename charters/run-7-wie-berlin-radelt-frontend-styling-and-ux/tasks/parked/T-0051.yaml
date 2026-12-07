@@ -1,0 +1,45 @@
+depends_on:
+- T-0049
+new_tests_required: true
+attempts: 2
+notes:
+- In _OutlineParser, record each heading's event index alongside it, replacing the
+  separate h2_index, and assert h1 index < first_p_index < h2 index < table_index.
+- 'Locate the media block that contains ''.sources-table td::before'' instead of the
+  first ''@media (max-width''. Assert the block exists before checking it (lesson
+  13), and match the `.sources-table tbody, .sources-table tr, .sources-table td {
+  display: block; }` rule as one declaration.'
+- Tests only. Do not edit site.css or the templates. No screenshots are needed. Say
+  so in the commit body.
+- 'attempt 1: reviewer produced no usable JSON'
+- "attempt 2: gate failures:\n  - worker reported status=None, not 'done'"
+created: 2026-10-12T04:30:23+0200
+max_diff_lines: 80
+timeout_min: 60
+max_turns: 40
+status: parked
+id: T-0051
+project: berlin-bike-data
+charter_goal: G5
+roadmap_ref: M5
+title: 'Methodology tests: assert the h1 comes before the first paragraph, and find
+  the narrow-screen media block by its .sources-table td::before rule'
+why: 'G5 gives the methodology page the same typographic care as the article, and
+  the tests pin its outline. T-0045''s rewrite dropped the old check that the h1 comes
+  before the first <p>. test_sources_table_stacks_with_data_labels_on_narrow_screens
+  takes the first `@media (max-width` in the file and checks `display: block` as a
+  loose substring, so a new earlier media query would make it check the wrong block.
+  The T-0045 and T-0046 reviewers flagged both.'
+acceptance:
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_methodology.py
+- test -z "$(git status --porcelain)"
+allowed_paths:
+- tests/test_site_methodology.py
+protected_paths:
+- src/**
+- deploy/**
+- Dockerfile
+- '**/__pycache__/**'
+- '**/*.pyc'
+saved_attempt: d56d7d4
+park_reason: "gate failures:\n  - worker reported status=None, not 'done'"

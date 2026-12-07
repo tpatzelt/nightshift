@@ -1,0 +1,87 @@
+depends_on:
+- T-0029
+new_tests_required: false
+attempts: 1
+notes:
+- Scope is exactly three files. Do not touch test_collector_loop.py, test_collector_gaps.py
+  or the restart tests. Later tasks (T-0034, T-0035, T-0036, T-0037) handle those.
+- Budget your turns. While iterating, run only tests/test_collector_poll.py, and run
+  the full suite once at the end. Do not read unrelated src files beyond sources.py
+  and the helpers.
+- 'In tests/conftest.py, add `@pytest.fixture(params=[''nextbike_bn'', ''dott_berlin''],
+  ids=lambda p: p) def source_name(request): return request.param`. Keep the autouse
+  block_network fixture unchanged.'
+- In tests/helpers/__init__.py, add make_source(source_name, settings). It returns
+  the real NextbikeSource(settings) or DottSource(settings) from berlinbikes.sources
+  and raises ValueError for an unknown name.
+- In test_collector_poll.py, delete SOURCE_NAME. Give each test a source_name argument,
+  and pass source_name into the module helpers (_make_collector, _snapshot_day, _partition_dir,
+  _part_files) as a parameter. Build the source with make_source(source_name, settings).
+  Derive counts from load_fixture(source_name, ...). Keep every existing test name
+  and assertion.
+- If a dott_berlin case fails because of a real collector bug, do not edit src/. Mark
+  only that case xfail(strict=True) with the reason and report a followup.
+- 'Parked T-0030 has the background: /plan/parked/T-0030.yaml.'
+- 'attempt 1: reviewer said revise: Most of the diff is good. The conftest source_name
+  fixture, make_source in tests/helpers and the parametrization of _make_collector,
+  _snapshot_day, _partition_dir and _part_files match the task, and all four gates
+  are green. One blocking problem: the xfail on test_station_missing_num_docks_available_is_stored_as_null[dott_berlin]
+  breaks the task''s rules. The task allows xfail(strict=True) only for a dott_berlin
+  case that fails because of a real collector bug. The worker says themselves that
+  this is not a collector bug. I checked: all 568 stations in tests/fixtures/gbfs/dott_berlin/station_status.json
+  lack num_docks_available. So the dott case fails with a KeyError at `del stations[0]["num_docks_available"]`
+  inside the test''s own setup and never reaches the collector. The strict xfail ''passes''
+  for any exception at all, so it permanently hides a case that tests nothing, and
+  it marks a bug that does not exist. The background in /plan/parked/T-0030.yaml says:
+  ''skip only that assertion for that source, never the whole test.'' Requested fix:
+  (1) Remove the request.applymarker xfail. (2) Replace `del stations[0]["num_docks_available"]`
+  with `stations[0].pop("num_docks_available", None)` so setup works for both sources.
+  (3) Keep `assert rows[missing_station_id] is None` and `assert other_values` for
+  both sources. (4) Keep `assert all(isinstance(value, int) ...)` for nextbike_bn.
+  For dott_berlin, replace it with a check that the other values are None, which matches
+  the fixture (`if source_name == "dott_berlin": assert all(v is None ...) else: <existing
+  int assertion>`), with a one-line comment on why. Then the dott case really exercises
+  the collector''s nullable num_docks_available path, every test name and the nextbike
+  assertions stay unchanged, and the suite has no xfail. Re-run tests/test_collector_poll.py
+  (expect 10 passed, 0 xfailed) and then the full suite. Drop the fixture-change followup,
+  since it would not be needed.'
+created: 2026-10-02T22:57:00+0200
+max_diff_lines: 250
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0033
+project: berlin-bike-data
+charter_goal: G1
+roadmap_ref: M1
+title: 'Dott source part 2a (rework of parked T-0030): shared source_name fixture,
+  make_source helper, and test_collector_poll.py run for both sources'
+why: G1's definition of done says the Dott source passes the same tests behind the
+  interface. test_collector_poll.py is hard-wired to SOURCE_NAME = 'nextbike_bn'.
+  T-0030 tried to parametrize three files at once and hit the 60-turn limit twice,
+  so this task covers the shared fixture plus one file only.
+acceptance:
+- uv run pytest -q tests/test_collector_poll.py
+- uv run pytest -q tests/test_collector_poll.py -k dott_berlin
+- uv run pytest -q tests/test_collector_poll.py -k nextbike_bn
+- uv run pytest -q
+allowed_paths:
+- tests/conftest.py
+- tests/helpers/__init__.py
+- tests/test_collector_poll.py
+protected_paths:
+- docs/CHARTER.md
+- LICENSE
+- README.md
+- tests/fixtures/**
+- src/**
+- '*.sql'
+- '*.sh'
+- '*.rb'
+- analysis/**
+- nyct2010_15b/**
+- taxi_zones/**
+- data/**
+rank: 0
+merged_sha: 60fdf97
+merged_at: 2026-10-02T23:04:40+0200

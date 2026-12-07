@@ -1,0 +1,99 @@
+depends_on:
+- T-0143
+- T-0157
+new_tests_required: true
+attempts: 1
+notes:
+- Create tests/test_site_opendata_links.py using the session fixtures built_synthetic_site
+  and built_empty_site from conftest.py. Do not call build_site again.
+- For every page in builder.PAGES and every lang, parse the page with html.parser.
+  Collect every href that ends in .csv, and assert that each resolves to an existing
+  file under the site dir. Assert that the methodology page links to all OPEN_TABLES
+  names. On the empty build, assert that no page has a .csv href. Every assertion
+  names the page and language.
+- 'Screenshot index, map and methodology in DE and EN, at 360px and 1280px, light
+  and dark, in both data states: 48 PNGs under site-out/shots/. Open every one and
+  list them. Fix only defects in how the download links look, via site.css. Report
+  any other defect as a followup.'
+- "attempt 1: reviewer said revise: The test file is sound. It parses each page with\
+  \ html.parser, takes every .csv href and checks that it resolves to a file the build\
+  \ wrote. It covers all PAGES × both languages, checks that methodology links every\
+  \ OPEN_TABLES name in DE and EN, guards against passing vacuously, and checks the\
+  \ empty build for no links and no written CSVs. Every failure message names the\
+  \ page and language. It uses the session fixtures and makes no build_site call.\
+  \ The code would fail if the links or the guard regressed. The visual half of the\
+  \ task, which the title names as part of the M11 wrap-up, was not done: the worker\
+  \ opened only 4 of 48 PNGs and stated that the links on index and methodology were\
+  \ never seen at a readable size. The worker reported this honestly, but it leaves\
+  \ the acceptance intent unmet, so the verdict is revise, limited to finishing the\
+  \ visual check.\nBlocking, fix all of these:\n  1. Visual check (task notes item\
+  \ 3, lesson 8, and the title's 'with a visual check of the download links on index,\
+  \ map and methodology pages'): the worker rendered 48 PNGs but by their own report\
+  \ opened only 4: syn-map-360, syn-index-360, syn-methodology-360-dark and syn-map.en-1280-dark.\
+  \ None of those 4 actually shows the download links at a size that can be judged.\
+  \ On index, the links sit inside the collapsed 'Werte als Tabelle' <details>, so\
+  \ the full-page shot never shows them. The methodology full-page shots are about\
+  \ 18000px tall and were downscaled too far to read. No empty-state shot was opened\
+  \ at all. In practice, the visual check of the download links did not happen on\
+  \ any of the three pages. To fix it: re-shoot the methodology #open-data section\
+  \ and one index chart section as viewport shots (--height 800, no --full-page).\
+  \ For index, open the details first, or take the shot from a page state where the\
+  \ values table is visible. Do this at 360px and 1280px, light and dark, DE and EN,\
+  \ in both data states. Open every PNG the task names, list each one you opened with\
+  \ what you saw, and only then report the link styling as defect-free or fix it in\
+  \ site.css. You do not need to change anything in the test file."
+- 'attempt 1 handoff from the worker:
+
+  T-0152: test committed (23 pass). 48 shots taken in site-out/shots; only 4 opened;
+  no CSS defect seen.'
+created: 2026-11-11T00:35:42+0100
+max_diff_lines: 250
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0152
+project: berlin-bike-data
+charter_goal: G1
+roadmap_ref: M11
+title: 'M11 wrap-up: every data/*.csv link on every page resolves to a written file,
+  and no page links to data/ below the guard, with a visual check of the download
+  links on index, map and methodology pages'
+why: The M11 exit criteria require working download links in both languages and none
+  below the guard. One test across all pages pins that the links and the written files
+  agree. The visual pass also covers the 360px light and DE map shots that T-0146
+  left unopened.
+acceptance:
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_opendata_links.py
+allowed_paths:
+- tests/test_site_opendata_links.py
+- src/berlinbikes/site/static/site.css
+protected_paths:
+- src/berlinbikes/analysis/**
+- src/berlinbikes/collector.py
+- src/berlinbikes/site/opendata.py
+- deploy/**
+- Dockerfile
+- .github/**
+- pyproject.toml
+- uv.lock
+- tests/fixtures/**
+rank: 1
+prior_blocking:
+- 'Visual check (task notes item 3, lesson 8, and the title''s ''with a visual check
+  of the download links on index, map and methodology pages''): the worker rendered
+  48 PNGs but by their own report opened only 4: syn-map-360, syn-index-360, syn-methodology-360-dark
+  and syn-map.en-1280-dark. None of those 4 actually shows the download links at a
+  size that can be judged. On index, the links sit inside the collapsed ''Werte als
+  Tabelle'' <details>, so the full-page shot never shows them. The methodology full-page
+  shots are about 18000px tall and were downscaled too far to read. No empty-state
+  shot was opened at all. In practice, the visual check of the download links did
+  not happen on any of the three pages. To fix it: re-shoot the methodology #open-data
+  section and one index chart section as viewport shots (--height 800, no --full-page).
+  For index, open the details first, or take the shot from a page state where the
+  values table is visible. Do this at 360px and 1280px, light and dark, DE and EN,
+  in both data states. Open every PNG the task names, list each one you opened with
+  what you saw, and only then report the link styling as defect-free or fix it in
+  site.css. You do not need to change anything in the test file.'
+saved_attempt: 140dd62
+merged_sha: ebc526f
+merged_at: 2026-11-11T03:14:29+0100

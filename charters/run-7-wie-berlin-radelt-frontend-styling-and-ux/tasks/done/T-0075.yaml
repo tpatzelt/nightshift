@@ -1,0 +1,54 @@
+depends_on: []
+new_tests_required: false
+attempts: 0
+notes:
+- The test file only; the template src/berlinbikes/site/templates/_chart.html (lines
+  67-71) stays unchanged.
+- Add a small HTMLParser collector in tests/test_site_layout.py. For each <p> whose
+  class list contains 'not-enough-data', record the progress element's value/max/aria-label
+  attributes (or None), and the text and aria-hidden attribute of the span whose class
+  list contains 'ned-count'.
+- 'Keep every current assertion''s meaning: six blocks with a progress element per
+  index page in each language, value ''0'', max str(MIN_FULL_DAYS), aria-label equal
+  to the count, a ned-count span with aria-hidden=''true'' and the count as its text.
+  Derive the count from i18n.t(''common.days_collected'', lang, days=0, needed=MIN_FULL_DAYS)
+  as the test already does.'
+- Assert the collector found the blocks before checking their contents (lesson 13).
+  Break the template output once locally (for example, feed the collector a block
+  without the span) and confirm the test fails. Record that in the commit body.
+- Reuse the session-scoped empty_site fixture. Do not rebuild the site.
+- Tests only, no visual change, so no screenshots are needed. Say so in the commit
+  body, along with the lesson-4 full-suite sentence.
+created: 2026-10-12T10:32:34+0200
+max_diff_lines: 120
+timeout_min: 60
+max_turns: 30
+status: done
+id: T-0075
+project: berlin-bike-data
+charter_goal: G3
+roadmap_ref: M3
+title: 'Not-enough-data component test: replace the regex/substring block matching
+  with an HTMLParser collector over p.not-enough-data'
+why: G3's definition of done says the not-enough-data component shows progress with
+  the day count. tests/test_site_layout.py::test_not_enough_data_component_shows_progress_and_day_count
+  currently finds the blocks with re.findall(r'<p class="not-enough-data">(.*?)</p>')
+  and checks exact attribute strings such as '<progress value="0" max="..."'. The
+  test breaks if the attributes are reordered, and lesson 15 forbids matching tags
+  by substring.
+acceptance:
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_layout.py
+- git diff --quiet -- src
+allowed_paths:
+- tests/test_site_layout.py
+protected_paths:
+- src/**
+- tests/__pycache__/**
+- tests/helpers/**
+- tests/conftest.py
+- docs/**
+- deploy/**
+- Dockerfile
+rank: 0
+merged_sha: c992ba7
+merged_at: 2026-10-12T10:35:13+0200

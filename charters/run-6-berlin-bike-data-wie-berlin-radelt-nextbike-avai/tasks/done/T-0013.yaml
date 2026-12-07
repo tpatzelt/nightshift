@@ -1,0 +1,61 @@
+depends_on:
+- T-0012
+- T-0042
+new_tests_required: true
+attempts: 0
+notes:
+- 'availability_by_hour(con, by=''city''|''bezirk'') returns a MetricResult through
+  the guard from T-0012. Rows: (weekday 0=Mon..6=Sun, local_hour 0-23, [bezirk], mean_bikes_available,
+  n_snapshots). mean_bikes_available is the mean over snapshots in that local hour
+  of the per-snapshot total num_bikes_available (citywide, or summed over the Bezirk''s
+  stations via station_areas).'
+- Convert snapshot_ts to Europe/Berlin inside DuckDB (timezone(...) or AT TIME ZONE).
+  Average per snapshot, never by summing per hour, so the repeated hour 02 on the
+  25-hour day is not double-counted and the missing hour on the 23-hour day just has
+  fewer snapshots.
+- Write a table-driven test against the synthetic_data_dir fixture with expected values
+  derived from the tests.synthetic constants, e.g. the BZ-A/BZ-B weekday morning shift
+  and constant hours elsewhere.
+- 'DST test: build a small dataset over the last Sunday of October and of March with
+  tests.synthetic.build_dataset. Assert that the snapshot counts per local hour on
+  those days are exactly right (hour 02 twice as many on the 25-hour day, absent on
+  the 23-hour day) and that the means are unaffected.'
+- Do not edit tests/synthetic.py or tests/conftest.py. If a known answer there is
+  wrong, stop and leave a followup.
+created: 2026-10-02T06:59:00+0200
+max_diff_lines: 400
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0013
+project: berlin-bike-data
+charter_goal: G3
+roadmap_ref: M3
+title: 'Metric: bikes available by local hour and weekday, citywide and per Bezirk,
+  DST-safe'
+why: G3 requires bikes available by hour and weekday, citywide and per Bezirk, with
+  times stored in UTC but presented in Europe/Berlin. The constraints require the
+  25-hour and 23-hour DST days to neither double-count nor drop an hour.
+acceptance:
+- uv run pytest -q tests/test_metric_availability.py
+- uv run pytest -q
+allowed_paths:
+- src/berlinbikes/analysis/availability.py
+- tests/test_metric_availability.py
+protected_paths:
+- docs/CHARTER.md
+- LICENSE
+- README.md
+- tests/fixtures/**
+- tests/synthetic.py
+- tests/conftest.py
+- '*.sql'
+- '*.sh'
+- '*.rb'
+- analysis/**
+- nyct2010_15b/**
+- taxi_zones/**
+- data/**
+rank: 0
+merged_sha: cba7a55
+merged_at: 2026-10-03T08:29:18+0200

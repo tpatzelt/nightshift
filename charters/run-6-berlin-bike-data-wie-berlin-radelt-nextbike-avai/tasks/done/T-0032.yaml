@@ -1,0 +1,68 @@
+depends_on:
+- T-0029
+new_tests_required: true
+attempts: 0
+notes:
+- Read /plan/parked/T-0009.yaml, attempt-1 review point (3).
+- 'Factor run_collect into a testable helper. Suggested: run_sources(collectors, stop,
+  clock, restart_delay_s=120). It starts one thread per Collector, each calling a
+  supervising function, and joins them all once stop is set. run_collect builds one
+  Collector per enabled_sources(settings) entry. Each Collector gets its own GbfsClient
+  (source.gbfs_url, settings.user_agent) and shares one Storage(settings.data_dir),
+  which partitions by source.'
+- 'Decided behaviour, record it in the ADR-style docstring: if Collector.run raises,
+  the supervisor logs it with logger.exception (source name only, never a payload),
+  waits restart_delay_s using stop.wait (not time.sleep), and calls run again on the
+  same Collector until stop is set. A crash in one source never affects the other
+  thread.'
+- tests/test_main_sources.py builds real Collectors with make_collector from tests/helpers,
+  using fixture_replay_transport('nextbike_bn') and fixture_replay_transport('dott_berlin')
+  with FakeClock, plus a stop Event. It asserts three things. (a) Both sources write
+  under {tmp_path}/nextbike_bn/ and {tmp_path}/dott_berlin/. (b) When every dott_berlin
+  request returns 503, nextbike_bn still writes snapshots and no nextbike_bn gap row
+  is written. (c) A collector whose run raises RuntimeError on its first call is logged
+  (caplog) and restarted, and the other source's thread is still alive and writing.
+  Bound every test with max_iterations or a stop timer so it cannot hang, and keep
+  each one under a few seconds.
+- Also test that with default settings (BIKES_DOTT_ENABLED unset), the collectors
+  run_collect would build cover only nextbike_bn. Test the builder function, not a
+  live run.
+created: 2026-10-02T22:04:25+0200
+max_diff_lines: 300
+timeout_min: 40
+max_turns: 50
+status: done
+id: T-0032
+project: berlin-bike-data
+charter_goal: G1
+roadmap_ref: M1
+title: 'Dott source part 4 (rework of parked T-0009): run_collect polls every enabled
+  source in its own thread, isolated, and restarts a crashed source loop'
+why: G1 needs Dott to run as a second source next to nextbike. One source failing
+  must not stop or gap the other, and the collector must survive errors. run_collect
+  currently builds only NextbikeSource. The T-0009 review found that the threaded
+  wiring was untested and that an exception in one thread would kill that thread silently.
+acceptance:
+- uv run pytest -q tests/test_main_sources.py
+- uv run pytest -q
+allowed_paths:
+- src/berlinbikes/__main__.py
+- tests/test_main_sources.py
+- tests/helpers/__init__.py
+protected_paths:
+- docs/CHARTER.md
+- LICENSE
+- README.md
+- tests/fixtures/**
+- src/berlinbikes/collector.py
+- src/berlinbikes/schemas.py
+- '*.sql'
+- '*.sh'
+- '*.rb'
+- analysis/**
+- nyct2010_15b/**
+- taxi_zones/**
+- data/**
+rank: 1
+merged_sha: b8da45d
+merged_at: 2026-10-02T23:26:10+0200

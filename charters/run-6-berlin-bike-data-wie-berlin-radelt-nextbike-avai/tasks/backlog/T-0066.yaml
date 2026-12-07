@@ -1,0 +1,59 @@
+depends_on:
+- T-0064
+- T-0065
+new_tests_required: true
+attempts: 0
+notes:
+- 'In build_site(), write site_dir/''data''/''profiles.json''. If the metric is ok:
+  {"status":"ok","full_days":N,"stations":[{"id","name","lat","lon","ortsteil","curve":[7
+  weekday lists Mon..Sun of 24 values]}],"ortsteile":[{"name","curve"}]}, with values
+  rounded to 1 decimal and null for missing cells. Otherwise: {"status":"insufficient_data","full_days":N,"message":...}.
+  Return the path in build_site''s written list.'
+- 'Keep it compact: no indentation, separators=('','','':''). At real scale (about
+  1,050 stations) it must stay well under 3 MB. Add a test that estimates this from
+  the synthetic size per station.'
+- Never write bike ids. Only the station-level fields above.
+- 'tests/test_site_profiles_json.py: build from synthetic_data_dir and assert that
+  the EMPTY_STATION_ID curve matches station_profiles() rows at weekday 0 hours 7
+  and 8, that every curve is 7x24, and that the stations count equals the distinct
+  stations. With an empty data dir, assert status insufficient_data.'
+created: 2026-10-03T18:19:18+0200
+max_diff_lines: 300
+timeout_min: 45
+max_turns: 60
+status: ready
+id: T-0066
+project: berlin-bike-data
+charter_goal: G4
+roadmap_ref: M4
+title: Site build writes data/profiles.json (station and Ortsteil weekday x hour curves)
+  for the interactive map
+why: G4's interactive map is static and has no build step, so the nightly build must
+  emit the curves from T-0065 as a compact JSON file next to the pages.
+acceptance:
+- uv run pytest -q tests/test_site_profiles_json.py
+- uv run pytest -q
+allowed_paths:
+- src/berlinbikes/site/**
+- tests/test_site_profiles_json.py
+protected_paths:
+- docs/CHARTER.md
+- LICENSE
+- README.md
+- tests/fixtures/**
+- tests/synthetic.py
+- tests/conftest.py
+- pyproject.toml
+- uv.lock
+- '*.sql'
+- '*.sh'
+- '*.rb'
+- analysis/**
+- nyct2010_15b/**
+- taxi_zones/**
+- data/**
+- src/berlinbikes/analysis/**
+- src/berlinbikes/collector.py
+- src/berlinbikes/storage.py
+- src/berlinbikes/schemas.py
+rank: 5

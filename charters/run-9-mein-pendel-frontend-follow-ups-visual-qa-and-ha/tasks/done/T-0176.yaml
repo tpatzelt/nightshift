@@ -1,0 +1,54 @@
+depends_on:
+- T-0175
+new_tests_required: true
+attempts: 0
+notes:
+- db.clear_skips_all(conn, user_id) -> int sets skipped_on='' and skipped_until=''
+  for every commute of user_id. Check _skipped_on_to_db(None) for the stored empty
+  value and use it.
+- Register @app.post('/commutes/unskip-all') above @app.post('/commutes/{commute_id}').
+  Owner-scoped. Redirect 303 to /commutes. Without a uid, nothing changes.
+- 'i18n: commutes_unskip_all_button ''Alle Aussetzungen aufheben'' / ''Undo all skips''.
+  Show the button in its own plain POST form next to the skip-all form, only when
+  at least one of the rider''s non-paused commutes is currently skipped (item.skipped_today
+  true for some card). Use the existing per-card logic and do not recompute dates
+  differently.'
+- 'Tests whose names contain ''unskip_all'', parametrised over lang: the button is
+  absent with no skip, and present exactly once when one card is skipped; after the
+  POST every row of the rider has an empty skip and another user''s skip is kept;
+  no cookie changes nothing. Messages on every assert.'
+- Render commutes-list and open it at 360px dark de and 1280px light en. Report what
+  you saw.
+created: 2026-11-10T06:02:54+0100
+max_diff_lines: 300
+timeout_min: 40
+max_turns: 70
+status: done
+id: T-0176
+project: mein-pendel
+charter_goal: G6
+roadmap_ref: M12
+title: '''Alle Aussetzungen aufheben'' / ''Undo all skips'': POST /commutes/unskip-all
+  clears every skip of the rider, shown only while one is skipped, de and en'
+why: A rider back early from holiday must be able to undo the skip on all commutes
+  in one step, just as they set it in one step (M12 exit criteria).
+acceptance:
+- uv run pytest -q
+- uv run pytest -q tests/test_web_skip_all.py -k unskip_all
+allowed_paths:
+- src/pendel/db.py
+- src/pendel/app.py
+- src/pendel/i18n.py
+- src/pendel/templates/commutes.html
+- src/pendel/static/css/style.css
+- tests/test_web_skip_all.py
+- tests/test_db.py
+protected_paths:
+- src/pendel/migrations/**
+- tests/test_web_a11y.py
+- tests/test_design.py
+- deploy/**
+- Dockerfile
+rank: 4
+merged_sha: 6c79d73
+merged_at: 2026-11-10T06:21:15+0100

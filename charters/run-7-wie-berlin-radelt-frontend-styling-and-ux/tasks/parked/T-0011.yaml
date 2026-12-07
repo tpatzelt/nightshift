@@ -1,0 +1,184 @@
+depends_on: []
+new_tests_required: false
+attempts: 2
+notes:
+- Run `git rm -r --cached` on each tracked __pycache__ directory (src/berlinbikes,
+  src/berlinbikes/analysis, src/berlinbikes/site, tests, tests/helpers). Leave the
+  files on disk.
+- 'Append two lines to .gitignore under the existing ''# berlinbikes'' block: `__pycache__/`
+  and `*.pyc`. Do not reorder or reformat the rest of the file.'
+- Do not touch any .py source, template, stylesheet or test. This task only changes
+  git tracking and .gitignore.
+- Only one test file runs in acceptance, on purpose. Do not run the full ~13-minute
+  suite. Nothing that is imported changes.
+- Before committing, run `git status --porcelain`. It may list only the .pyc deletions
+  and .gitignore.
+- "attempt 1: gate failures:\n  - test file tests/__pycache__/__init__.cpython-314.pyc\
+  \ was deleted\n  - test file tests/__pycache__/conftest.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/synthetic.cpython-314.pyc was deleted\n\
+  \  - test file tests/__pycache__/test_analysis_guard.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_areas.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_areas_berlin.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_backoff.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_cells.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_collector_gaps.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_collector_loop.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_collector_poll.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_config.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_deploy_files.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_dott_source.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_fixtures_gbfs.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_gbfs_client.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_gbfs_schedule.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_main_build_site.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_main_sources.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_main_weather.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_metric_availability.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_metric_empty.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_metric_empty_morning.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_metric_flow.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_metric_footprint.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_metric_morning_share.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_metric_profiles.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_metric_weather.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_network_guard.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_restart.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_restart_gaps.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_serve.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_site_article.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_site_bezirk.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_site_flow.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_site_footprint.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_site_layout.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_site_map.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_site_methodology.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_site_shortage.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_site_weather.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_storage.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_storage_budget.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_synthetic.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_synthetic_known_answers.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_weather_client.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_weather_join.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_weather_parse.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/helpers/__pycache__/__init__.cpython-314.pyc\
+  \ was deleted"
+- "attempt 2: gate failures:\n  - test file tests/__pycache__/__init__.cpython-314.pyc\
+  \ was deleted\n  - test file tests/__pycache__/conftest.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/synthetic.cpython-314.pyc was deleted\n\
+  \  - test file tests/__pycache__/test_analysis_guard.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_areas.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_areas_berlin.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_backoff.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_cells.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_collector_gaps.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_collector_loop.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_collector_poll.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_config.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_deploy_files.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_dott_source.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_fixtures_gbfs.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_gbfs_client.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_gbfs_schedule.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_main_build_site.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_main_sources.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_main_weather.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_metric_availability.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_metric_empty.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_metric_empty_morning.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_metric_flow.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_metric_footprint.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_metric_morning_share.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_metric_profiles.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_metric_weather.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_network_guard.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_restart.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_restart_gaps.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_serve.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_site_article.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_site_bezirk.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_site_flow.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_site_footprint.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_site_layout.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_site_map.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_site_methodology.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_site_shortage.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_site_weather.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_storage.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_storage_budget.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_synthetic.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_synthetic_known_answers.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_weather_client.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_weather_join.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_weather_parse.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/helpers/__pycache__/__init__.cpython-314.pyc\
+  \ was deleted"
+created: 2026-10-10T16:34:41+0200
+max_diff_lines: 300
+timeout_min: 20
+max_turns: 25
+status: parked
+id: T-0011
+project: berlin-bike-data
+charter_goal: G1
+roadmap_ref: M1
+title: Untrack the committed __pycache__/*.pyc files and ignore __pycache__/ so test
+  runs leave the working tree clean
+why: 'G1: T-0002 did the conversion and passed review on the content, but it was parked
+  on gate failures. Running the tests rewrites 77 tracked .pyc files under src/berlinbikes/**/__pycache__
+  and tests/**/__pycache__. That leaves the working tree dirty and puts files outside
+  allowed_paths. Every remaining G1–G5 task runs the tests, so each will be parked
+  the same way until these files are no longer tracked.'
+acceptance:
+- test -z "$(git ls-files | grep -E '__pycache__|\.pyc$')"
+- grep -qxF '__pycache__/' .gitignore
+- grep -qxF '*.pyc' .gitignore
+- uv run pytest -q tests/test_site_i18n.py
+- test -z "$(git status --porcelain)"
+allowed_paths:
+- .gitignore
+- src/berlinbikes/__pycache__/*.pyc
+- src/berlinbikes/analysis/__pycache__/*.pyc
+- src/berlinbikes/site/__pycache__/*.pyc
+- tests/__pycache__/*.pyc
+- tests/helpers/__pycache__/*.pyc
+protected_paths:
+- src/berlinbikes/analysis/*.py
+- src/berlinbikes/collector.py
+- src/berlinbikes/gbfs.py
+- src/berlinbikes/weather.py
+- src/berlinbikes/storage.py
+- src/berlinbikes/cells.py
+- src/berlinbikes/site/**/*.py
+- src/berlinbikes/site/templates/**
+- src/berlinbikes/site/static/**
+- tests/*.py
+- tests/helpers/*.py
+- Dockerfile
+- deploy/**
+- .github/**
+- docs/CHARTER.md
+- pyproject.toml
+- uv.lock
+- data/**
+- upstream-nyc/**
+rank: 0
+saved_attempt: f34c1ef
+park_reason: "gate failures:\n  - test file tests/__pycache__/__init__.cpython-314.pyc\
+  \ was deleted\n  - test file tests/__pycache__/conftest.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/synthetic.cpython-314.pyc was deleted\n\
+  \  - test file tests/__pycache__/test_analysis_guard.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_areas.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_areas_berlin.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_backoff.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test f\n  […clipped…]\n/__pycache__/test_site_shortage.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_site_weather.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_storage.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_storage_budget.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_synthetic.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_synthetic_known_answers.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_weather_client.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_weather_join.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_weather_parse.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/helpers/__pycache__/__init__.cpython-314.pyc\
+  \ was deleted"

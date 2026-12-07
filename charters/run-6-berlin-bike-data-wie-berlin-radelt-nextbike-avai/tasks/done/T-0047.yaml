@@ -1,0 +1,70 @@
+depends_on:
+- T-0012
+- T-0042
+new_tests_required: true
+attempts: 0
+notes:
+- 'Follow the pattern in src/berlinbikes/analysis/availability.py: put the module-level
+  SQL string in DuckDB, compute n_days = len(full_days(con)), and return guard(name,
+  n_days, lambda: con.execute(sql).fetchall()). Keep it to one SQL CTE chain and do
+  not write Python loops over snapshots.'
+- A snapshot counts as empty when num_bikes_available = 0 and is_installed is true.
+  Its duration is LEAD(snapshot_ts) OVER (PARTITION BY station_id ORDER BY snapshot_ts)
+  minus snapshot_ts. Drop the interval (count 0) when it exceeds 2x the dataset's
+  median snapshot interval or overlaps a gaps row (ADR-0003 point 5). The last snapshot
+  of a station contributes 0.
+- empty_minutes_by_station(con) rows are (station_id, bezirk, ortsteil, empty_minutes_total,
+  empty_minutes_per_day). empty_minutes_by_ortsteil(con) rows are (ortsteil, bezirk,
+  empty_minutes_total, empty_minutes_per_day). per_day = total / full days. Sort by
+  total descending, then by id ascending. Use station_areas for bezirk and ortsteil.
+  Include only stations or Ortsteile with nonzero minutes.
+- Do NOT add a window parameter or a morning_shortage function in this task. T-0048
+  adds both.
+- 'Tests, table-driven against the session synthetic_data_dir fixture (96 snapshots
+  a day, 28 days): S-EMPTY-0800 is the only station with nonzero minutes, it ranks
+  first, and its total equals 45 minutes x the number of weekdays among the full days.
+  Compute that count from full_days(con), not a hard-coded number. EMPTY_STATION_ORTSTEIL
+  ranks first among Ortsteile with the same total. Also add a test that a 13-day build_dataset(n_stations=6,
+  snapshots_per_day=96, gap=False) returns status ''insufficient_data''.'
+- For speed, write tests against the session fixture or small build_dataset calls
+  (n_stations=6). Do not build real-scale data.
+- Do not edit tests/synthetic.py or tests/conftest.py. If a known answer there is
+  wrong, stop and leave a followup.
+created: 2026-10-03T09:02:55+0200
+max_diff_lines: 350
+timeout_min: 60
+max_turns: 80
+status: done
+id: T-0047
+project: berlin-bike-data
+charter_goal: G3
+roadmap_ref: M3
+title: 'Empty station minutes part 1 (rework of parked T-0014): empty_minutes_by_station
+  and empty_minutes_by_ortsteil, ranked, through the 14-day guard'
+why: G3 requires 'empty station minutes' (a station with 0 bikes) ranked by station
+  and Ortsteil. T-0014 bundled this with the time-window filter and the 8:00 headline
+  and hit the turn limit twice. This half covers only the all-day ranking. The headline
+  comes next in T-0048.
+acceptance:
+- uv run pytest -q tests/test_metric_empty.py
+- uv run pytest -q
+allowed_paths:
+- src/berlinbikes/analysis/empty.py
+- tests/test_metric_empty.py
+protected_paths:
+- docs/CHARTER.md
+- LICENSE
+- README.md
+- tests/fixtures/**
+- tests/synthetic.py
+- tests/conftest.py
+- '*.sql'
+- '*.sh'
+- '*.rb'
+- analysis/**
+- nyct2010_15b/**
+- taxi_zones/**
+- data/**
+rank: 0
+merged_sha: 2881a76
+merged_at: 2026-10-03T09:22:30+0200

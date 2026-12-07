@@ -1,0 +1,72 @@
+depends_on:
+- T-0013
+new_tests_required: true
+attempts: 0
+notes:
+- You start from T-0002's saved commits. The article conversion is done and has been
+  reviewed. Do not redo or restructure it.
+- If the saved commits modify, add or delete any .pyc file, drop those changes so
+  the final diff against the base has no .pyc paths. T-0013 untracked src/ bytecode.
+  tests/__pycache__ is still tracked and must stay byte-identical, so restore it with
+  `git checkout <base> -- tests/__pycache__ tests/helpers/__pycache__` if needed.
+- Run every pytest as `env PYTHONDONTWRITEBYTECODE=1 uv run pytest ...` so no tracked
+  .pyc is rewritten.
+- Set `shortage.aria` to de 'Leerstehende Stationen am Morgen, Mo-Fr 7:30-8:30 Uhr,
+  Top {n}' and en 'Stations empty in the morning, Mon-Fri 7:30-8:30, top {n}'. Use
+  ASCII hyphens, exactly as written.
+- In tests/test_site_shortage.py, assert that the shortage SVG aria-label contains
+  'Mo-Fr 7:30-8:30' on index.html and 'Mon-Fri 7:30-8:30' on index.en.html.
+- Run the targeted test files first. Start the full suite (~13 min) once, at the end.
+created: 2026-10-10T16:34:41+0200
+max_diff_lines: 600
+timeout_min: 50
+max_turns: 50
+status: done
+id: T-0012
+project: berlin-bike-data
+charter_goal: G1
+roadmap_ref: M1
+title: 'Finish T-0002: restore the weekday range in the shortage aria-label and pin
+  it in a test'
+why: 'G1: T-0002 already converted the availability, shortage and Bezirk articles
+  to single-language t() keys. Its saved commits passed review except for one blocking
+  defect: catalog key `shortage.aria` dropped ''Mo-Fr'' / ''Mon-Fri'' and swapped
+  the ASCII hyphen for an en dash. Each translation must keep existing strings word
+  for word. The rest was parked only because tracked .pyc files tripped the gates,
+  which T-0011 removes.'
+acceptance:
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_i18n.py tests/test_site_article.py
+  tests/test_site_shortage.py tests/test_site_bezirk.py
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q
+- test -z "$(git status --porcelain)"
+allowed_paths:
+- src/berlinbikes/site/templates/index.html
+- src/berlinbikes/site/i18n.py
+- tests/test_site_i18n.py
+- tests/test_site_article.py
+- tests/test_site_shortage.py
+- tests/test_site_bezirk.py
+- tests/test_site_layout.py
+- tests/test_site_footprint.py
+- tests/test_site_flow.py
+- tests/test_site_weather.py
+protected_paths:
+- src/berlinbikes/analysis/**
+- src/berlinbikes/collector.py
+- src/berlinbikes/gbfs.py
+- src/berlinbikes/weather.py
+- src/berlinbikes/storage.py
+- src/berlinbikes/cells.py
+- src/berlinbikes/site/charts.py
+- Dockerfile
+- deploy/**
+- .github/**
+- docs/CHARTER.md
+- pyproject.toml
+- uv.lock
+- data/**
+- upstream-nyc/**
+continue_from: T-0002
+rank: 1
+merged_sha: 6d2009e
+merged_at: 2026-10-10T17:35:00+0200

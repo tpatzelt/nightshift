@@ -1,0 +1,76 @@
+depends_on: []
+new_tests_required: true
+attempts: 2
+notes:
+- Extend the existing overflow rule so it also covers tables inside <details>, for
+  example `main > table, details > table { ... }`. Keep the sources-table narrow-screen
+  stacking rule exactly as it is.
+- 'Add tabindex="0" to every fallback <table> inside <details> in index.html and to
+  #profile-table in map.html. Each one already has a <caption>, which gives the focusable
+  region its name. Add `table:focus-visible` to the existing focus-visible outline
+  rule. Do not introduce a color literal (the G3 test forbids them outside the token
+  blocks).'
+- 'Test (tests/test_site_layout.py): use an HTMLParser collector on the built synthetic
+  site (reuse the session fixtures, lesson 11) to assert that every <table> inside
+  a <details> on index.html, index.en.html, map.html and map.en.html has tabindex="0"
+  and a <caption>. Assert that at least one such table was found (lesson 13). Also
+  assert that site.css has a rule whose selector list covers `details > table` and
+  whose declarations include overflow-x: auto.'
+- 'Visual task (lesson 5): build an empty-data site and a synthetic-data site into
+  site-out/, then shoot index.html and map.html (Leaflet lines stripped, lesson 14)
+  at --width 360 and --width 1280, light and --dark, into site-out/shots/. Open the
+  tables first (screenshot a copy with `<details open>` if needed), open every PNG
+  with Read, confirm the page does not scroll horizontally at 360px, and list the
+  PNGs in the commit body.'
+- Run targeted tests first. Run the full suite once at the end (lesson 4).
+- "attempt 1: gate failures:\n  - worker reported status='blocked', not 'done'"
+- "attempt 2: gate failures:\n  - worker reported status='blocked', not 'done'"
+- 'attempt 2 handoff from the worker:
+
+  Done: index.html tabindex, css, layout tests. Blocked: map.html #profile-table tabindex
+  breaks tests/test_site_map.py:46 exact substring (not in allowed_paths). Need that
+  test relaxed, then add tabindex="0" to map.html and "map" to the test parametrize.'
+created: 2026-10-12T05:47:43+0200
+max_diff_lines: 150
+timeout_min: 90
+max_turns: 60
+status: parked
+id: T-0057
+project: berlin-bike-data
+charter_goal: G5
+roadmap_ref: M5
+title: Fallback tables inside <details> scroll sideways within the column at 360px
+  and are keyboard-focusable scroll regions
+why: 'G5 asks for accessibility on a phone first, and the 360px layout constraint
+  applies to every page. The site.css overflow rule `main > table { display: block;
+  overflow-x: auto; ... }` only matches tables that are direct children of main. Every
+  chart''s fallback table in index.html and the map page''s #profile-table sit inside
+  <details>, so the rule never reaches them, and a wide hour-by-weekday table can
+  push the page wider than 360px. The T-0046 worker flagged this. A scrolling region
+  also has to be reachable by keyboard: give it tabindex="0", let the table''s <caption>
+  name it, and have it show the existing visible focus outline.'
+acceptance:
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_layout.py
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_map.py
+- test -z "$(git status --porcelain)"
+allowed_paths:
+- src/berlinbikes/site/static/site.css
+- src/berlinbikes/site/templates/index.html
+- src/berlinbikes/site/templates/map.html
+- tests/test_site_layout.py
+protected_paths:
+- src/berlinbikes/analysis/**
+- src/berlinbikes/collector.py
+- src/berlinbikes/gbfs.py
+- src/berlinbikes/weather.py
+- src/berlinbikes/storage.py
+- src/berlinbikes/cells.py
+- src/berlinbikes/site/templates/impressum.html
+- src/berlinbikes/site/templates/datenschutz.html
+- deploy/**
+- Dockerfile
+- '**/__pycache__/**'
+- '**/*.pyc'
+rank: 2
+saved_attempt: 2e3d540
+park_reason: "gate failures:\n  - worker reported status='blocked', not 'done'"

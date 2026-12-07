@@ -1,0 +1,43 @@
+depends_on: []
+new_tests_required: true
+attempts: 0
+notes:
+- Only edit test_skip_link_is_first_link_and_targets_main in tests/test_web_shell.py.
+  Do not weaken any existing assertion.
+- Compare html.unescape(text).strip() with translate(lang, 'skip_link').
+- 'Match the class as a token: r''class="[^"]*\bskip-link\b''.'
+- Add an assertion that no <a href>, <button>, <input> (other than type=hidden), <select>,
+  <textarea> or element with tabindex>=0 appears in <body> before the skip link. An
+  html.parser pass is fine.
+- Read lessons 4 and 7 before starting. Production code is untouched, so no screenshots
+  are needed.
+created: 2026-10-12T17:19:16+0200
+max_diff_lines: 120
+timeout_min: 30
+max_turns: 40
+status: done
+id: T-0023
+project: mein-pendel
+charter_goal: G1
+roadmap_ref: M1
+title: 'Harden the skip-link shell test: unescape text, match class as a token, check
+  the first focusable element of any kind'
+why: 'G1/G5 idle work (tests): the skip-link test in tests/test_web_shell.py compares
+  raw translate() output to escaped HTML. It requires class="skip-link" to be the
+  whole attribute and checks only the first <a>. A later translation with ''&'', a
+  second class, or a <button>/<input> placed before the skip link would either break
+  the test falsely or slip past it.'
+acceptance:
+- uv run pytest -q tests/test_web_shell.py tests/test_web_a11y.py
+- uv run pytest -q
+allowed_paths:
+- tests/test_web_shell.py
+protected_paths:
+- src/**
+- tests/test_design.py
+- tests/test_web_a11y.py
+- Dockerfile
+- deploy/**
+- docs/CHARTER.md
+merged_sha: 25ebea3
+merged_at: 2026-10-12T17:20:37+0200

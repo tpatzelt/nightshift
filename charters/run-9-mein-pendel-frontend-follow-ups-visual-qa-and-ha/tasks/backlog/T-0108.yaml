@@ -1,0 +1,48 @@
+depends_on:
+- T-0086
+- T-0092
+- T-0107
+new_tests_required: false
+attempts: 0
+notes:
+- Find the tests by name (lesson 12).
+- 'test_setup_flow_scenarios_show_their_state: match checked checkboxes with a regex
+  on the whole <input …> tag that requires type="checkbox" and a checked attribute
+  in any order. Loop over weekday values 0–4 and assert each one is checked, with
+  a message naming the value and lang. Keep the exact total. Add a message to the
+  final ''name="lines"'' not-in assert.'
+- 'test_unchecked_chip_offset_is_recorded_as_accepted_decision: locate the rule first,
+  then assert that the comment block directly before it (nothing but whitespace between
+  the comment''s end and the selector) names the decision. Stricter, never looser.'
+- Run each changed test against a mutated input to confirm that it can still fail,
+  and say so in the report.
+created: 2026-11-09T18:18:21+0100
+max_diff_lines: 150
+timeout_min: 30
+max_turns: 40
+status: ready
+id: T-0108
+project: mein-pendel
+charter_goal: G4
+roadmap_ref: M4
+title: Tighten test_setup_flow_scenarios_show_their_state and test_unchecked_chip_offset_is_recorded_as_accepted_decision
+why: 'G4: T-0100''s reviewer found that test_setup_flow_scenarios_show_their_state
+  counts checked boxes by an exact '' checked>'' serialisation, checks only Monday
+  and Friday one by one, and ends with an assert that has no message. T-0101''s reviewer
+  found that the chip-offset decision test matches a comment anywhere within 400 characters
+  instead of the comment block directly above the rule.'
+acceptance:
+- uv run pytest -q
+- uv run pytest -q tests/test_visual_pages.py tests/test_design.py
+allowed_paths:
+- tests/test_visual_pages.py
+- tests/test_design.py
+protected_paths:
+- src/**
+- tests/visual_pages.py
+- tests/fixtures/**
+- tests/test_web_a11y.py
+- docs/**
+- Dockerfile
+- deploy/**
+rank: 12

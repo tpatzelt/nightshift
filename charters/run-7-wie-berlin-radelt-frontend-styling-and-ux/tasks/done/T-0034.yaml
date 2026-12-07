@@ -1,0 +1,102 @@
+depends_on: []
+new_tests_required: true
+attempts: 1
+notes:
+- 'Add a :focus-visible rule for a, button, select, input and summary: an outline
+  in var(--accent) with an offset. Use only existing tokens and no raw color literal,
+  because test_no_color_literal_outside_root_blocks enforces this.'
+- 'Touch targets: .site-header nav a, .lang-switch, footer a, .map-controls select/input
+  and .show-ortsteil each get min-height: 2.75rem (44px) with inline-flex/align-items:center,
+  or padding that reaches it. Use rem, not px widths, because of the 360px layout
+  test.'
+- 'While you are editing .map-controls, fold the duplicate `.map-controls select {
+  max-width: 100%; font: inherit; }` into the combined rule above it. Make no other
+  restructuring.'
+- 'Add `@media (prefers-reduced-motion: reduce)` that sets transition and animation
+  to none and scroll-behavior to auto on all elements, including .skip-link''s transform
+  transition if you add one.'
+- 'Tests in tests/test_site_meta.py read the built site.css through the shared session
+  fixture. Extract each relevant rule body with a regex and assert that it exists
+  before you check its contents (lesson 14): a :focus-visible rule with outline, min-height
+  >= 2.75rem on the nav/lang-switch/controls selectors, and a reduced-motion media
+  block.'
+- Screenshot index.html and map.html at 360px and 1280px, light and dark, with a link
+  focused if ns-screenshot allows it (lessons 6 and 15).
+- "attempt 1: reviewer said revise: Focus-visible outline, reduced-motion block and\
+  \ the 44px min-height are implemented with existing tokens only, and the duplicate\
+  \ .map-controls select rule was folded in as asked. The tests would fail if the\
+  \ change were reverted, so they are meaningful. One concrete regression blocks merge:\
+  \ the display:inline-flex on .show-ortsteil overrides the button's `hidden` attribute,\
+  \ so an empty button now always shows on the map page. I confirmed this from the\
+  \ CSS, map.html and map.js but did not take a screenshot. The fix is one line plus\
+  \ a test.\nBlocking, fix all of these:\n  1. src/berlinbikes/site/static/site.css\
+  \ line 115: the new combined touch-target rule sets `display: inline-flex` on `.show-ortsteil`.\
+  \ In map.html (line 84) that element is `<button id=\"show-ortsteil\" class=\"show-ortsteil\"\
+  \ hidden>`, and map.js `showOrtsteilButton()` hides and shows it only through the\
+  \ `hidden` property. An author `display` declaration beats the user-agent `[hidden]\
+  \ { display: none }` rule, so the button is now always rendered. Scenarios: without\
+  \ JS, and with JS whenever the selected station has no Ortsteil or an Ortsteil itself\
+  \ is picked, the map page shows an empty 44px button above the profile chart. That\
+  \ is a visible regression and an empty unlabeled control for screen readers and\
+  \ keyboard users. Fix: add `.show-ortsteil[hidden] { display: none; }`, the same\
+  \ pattern as the existing `.not-enough-data[hidden]`. Alternatively, remove `.show-ortsteil`\
+  \ from the display part of the rule and give it only min-height. Add a test in tests/test_site_meta.py\
+  \ asserting that a `.show-ortsteil[hidden]` rule with `display: none` exists, or\
+  \ more generally that every selector given a display value in the touch-target rule\
+  \ and carrying `hidden` in a template also has a `[hidden]` override."
+- 'attempt 1 handoff from the worker:
+
+  T-0034 done: css + tests committed; screenshot unviewable (guard blocks /tmp).'
+created: 2026-10-11T23:47:57+0200
+max_diff_lines: 250
+timeout_min: 60
+max_turns: 60
+status: done
+id: T-0034
+project: berlin-bike-data
+charter_goal: G5
+roadmap_ref: M5
+title: Visible focus states, 44px touch targets for nav and map controls, and a prefers-reduced-motion
+  block in site.css
+why: G5 asks for visible focus states, 44px touch targets for controls and nav, and
+  respect for prefers-reduced-motion. site.css has none of these today. Only .skip-link:focus
+  is styled. Nav links, the language switch, footer links, the map selects, the search
+  input and the show-ortsteil button have no minimum size.
+acceptance:
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_meta.py
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_layout.py
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_contrast.py tests/test_site_map.py
+allowed_paths:
+- src/berlinbikes/site/static/site.css
+- tests/test_site_meta.py
+protected_paths:
+- src/berlinbikes/analysis/**
+- src/berlinbikes/collector.py
+- src/berlinbikes/gbfs.py
+- src/berlinbikes/weather.py
+- src/berlinbikes/storage.py
+- src/berlinbikes/cells.py
+- deploy/**
+- Dockerfile
+- src/berlinbikes/site/templates/impressum.html
+- src/berlinbikes/site/templates/datenschutz.html
+rank: 0
+prior_blocking:
+- 'src/berlinbikes/site/static/site.css line 115: the new combined touch-target rule
+  sets `display: inline-flex` on `.show-ortsteil`. In map.html (line 84) that element
+  is `<button id="show-ortsteil" class="show-ortsteil" hidden>`, and map.js `showOrtsteilButton()`
+  hides and shows it only through the `hidden` property. An author `display` declaration
+  beats the user-agent `[hidden] { display: none }` rule, so the button is now always
+  rendered. Scenarios: without JS, and with JS whenever the selected station has no
+  Ortsteil or an Ortsteil itself is picked, the map page shows an empty 44px button
+  above the profile chart. That is a visible regression and an empty unlabeled control
+  for screen readers and keyboard users. Fix: add `.show-ortsteil[hidden] { display:
+  none; }`, the same pattern as the existing `.not-enough-data[hidden]`. Alternatively,
+  remove `.show-ortsteil` from the display part of the rule and give it only min-height.
+  Add a test in tests/test_site_meta.py asserting that a `.show-ortsteil[hidden]`
+  rule with `display: none` exists, or more generally that every selector given a
+  display value in the touch-target rule and carrying `hidden` in a template also
+  has a `[hidden]` override.'
+saved_attempt: ce91e37
+merged_sha: 8e7d732
+merged_at: 2026-10-12T00:01:18+0200

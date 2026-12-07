@@ -1,0 +1,94 @@
+depends_on:
+- T-0103
+new_tests_required: true
+attempts: 1
+notes:
+- Extend return_href in _commute_list_item with one repeated 'weekdays' param per
+  saved weekday (0–6) and a 'delay_threshold_min' param.
+- 'In commutes_new_form, when ready: if every ''weekdays'' query value is an int from
+  0 to 6 and there is at least one, use them as selected_weekdays, in the same type
+  _DEFAULT_WEEKDAYS uses. Otherwise keep _DEFAULT_WEEKDAYS. If ''delay_threshold_min''
+  is a non-negative int, use it. Otherwise keep _DEFAULT_DELAY_THRESHOLD_MIN. Invalid
+  values fall back silently and never raise a 400. The window stays the default next-half-hour
+  window.'
+- The plain /stops flow sends neither param, so its defaults must not change. The
+  existing setup-flow and default tests must stay green unchanged.
+- 'Tests in tests/test_web_return_trip.py, each assert with a message: a Sat+Sun commute
+  with delay 12 gives a return form with exactly the 0..6 checkboxes checked that
+  match {5,6} (check each weekday value on its own, not a total) and delay 12; invalid
+  values (''9'', ''x'', ''-1'') fall back to Mon–Fri and 5; with no params, the defaults
+  stay as before.'
+- "attempt 1: reviewer said revise: No previous review exists. The change serves G6/M7\
+  \ and stays inside the allowed paths, with nothing out of scope. Without the change,\
+  \ the href test and the form tests would both fail, so they test the new behaviour.\
+  \ Each weekday is checked on its own and every assert has a message. The template\
+  \ renders `value=\"N\" checked>`, which matches the regex the tests use. When the\
+  \ params are absent the defaults are unchanged, so the /stops flow is unaffected.\
+  \ One defect blocks: a 4300+ digit param crashes the page with a 500, which breaks\
+  \ the task's 'never raise' rule. The fix is small.\nBlocking, fix all of these:\n\
+  \  1. src/pendel/app.py, commutes_new_form: a long digit string in a query param\
+  \ crashes the form with an unhandled error. The code calls `int(v)` on any ASCII-digit\
+  \ `weekdays` value and `int(delay_param)` on any ASCII-digit `delay_threshold_min`.\
+  \ Python refuses to convert strings longer than 4300 digits and raises ValueError.\
+  \ I reproduced this: `GET /commutes/new?origin_stop_id=…&origin_name=…&destination_stop_id=…&destination_name=…&delay_threshold_min=`\
+  \ followed by 5000 '1's returns HTTP 500. The same happens with a `weekdays=` value\
+  \ of that length. The task says invalid values must fall back silently and never\
+  \ raise. Fix: for weekdays, compare the string itself against '0' to '6' instead\
+  \ of calling int. For the delay, cap the length (for example `len(delay_param) <=\
+  \ 4`) or wrap the int call in try/except ValueError and fall back to `_DEFAULT_DELAY_THRESHOLD_MIN`.\
+  \ Add a parametrized case to test_invalid_params_fall_back_to_defaults in tests/test_web_return_trip.py\
+  \ with a 5000-digit value for both params, and assert status 200 with Mon–Fri and\
+  \ delay 5."
+- 'attempt 1 handoff from the worker:
+
+  T-0104 done: app.py return_href + form parsing, tests added; all acceptance green.'
+created: 2026-11-09T18:18:21+0100
+max_diff_lines: 250
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0104
+project: mein-pendel
+charter_goal: G6
+roadmap_ref: M7
+title: Return-trip form pre-selects the outward commute's weekdays and delay threshold
+why: G6 feature M7. The return trip almost always runs on the same days with the same
+  tolerance. /commutes/new currently always defaults to Mon–Fri and 5 minutes, so
+  a weekend or custom-threshold rider has to re-tick everything. Carrying the weekdays
+  and delay as validated query params saves those clicks, without touching the database.
+acceptance:
+- uv run pytest -q
+- uv run pytest -q tests/test_web_return_trip.py tests/test_web_commutes.py tests/test_web_setup_flow.py
+- grep -q 'weekdays' src/pendel/templates/commutes.html || grep -q 'weekdays' src/pendel/app.py
+allowed_paths:
+- src/pendel/app.py
+- tests/test_web_return_trip.py
+protected_paths:
+- src/pendel/migrations/**
+- src/pendel/db.py
+- src/pendel/i18n.py
+- tests/fixtures/**
+- tests/test_web_a11y.py
+- tests/test_design.py
+- tests/test_web_commutes.py
+- Dockerfile
+- deploy/**
+- docs/CHARTER.md
+rank: 1
+prior_blocking:
+- 'src/pendel/app.py, commutes_new_form: a long digit string in a query param crashes
+  the form with an unhandled error. The code calls `int(v)` on any ASCII-digit `weekdays`
+  value and `int(delay_param)` on any ASCII-digit `delay_threshold_min`. Python refuses
+  to convert strings longer than 4300 digits and raises ValueError. I reproduced this:
+  `GET /commutes/new?origin_stop_id=…&origin_name=…&destination_stop_id=…&destination_name=…&delay_threshold_min=`
+  followed by 5000 ''1''s returns HTTP 500. The same happens with a `weekdays=` value
+  of that length. The task says invalid values must fall back silently and never raise.
+  Fix: for weekdays, compare the string itself against ''0'' to ''6'' instead of calling
+  int. For the delay, cap the length (for example `len(delay_param) <= 4`) or wrap
+  the int call in try/except ValueError and fall back to `_DEFAULT_DELAY_THRESHOLD_MIN`.
+  Add a parametrized case to test_invalid_params_fall_back_to_defaults in tests/test_web_return_trip.py
+  with a 5000-digit value for both params, and assert status 200 with Mon–Fri and
+  delay 5.'
+saved_attempt: b294866
+merged_sha: 2e93d95
+merged_at: 2026-11-09T18:30:25+0100

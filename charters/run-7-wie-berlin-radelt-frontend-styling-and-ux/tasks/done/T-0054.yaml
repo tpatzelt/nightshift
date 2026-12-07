@@ -1,0 +1,52 @@
+depends_on:
+- T-0055
+new_tests_required: true
+attempts: 0
+notes:
+- Tests only. No screenshots are needed; say so in the commit body.
+- depends_on now points at T-0055 (done), which re-issued the parked T-0053. The methodology
+  tests at HEAD already include T-0055's outline and media-block changes, so build
+  on them.
+- Use dataclasses.fields(DataSource) to collect every field name ending in _de that
+  has a matching _en field. Assert the pair set is not empty and includes license,
+  used_for and url_note (lesson 13).
+- 'For each source and pair: if one value is non-empty, the other must be non-empty
+  too, so no translation is missing. A non-empty _de value must appear in methodology.html
+  and the _en value in methodology.en.html. Where the values differ, each must be
+  absent from the other language''s page. Use f''{source.name}.{field}'' as the failure
+  message.'
+- Also fail if a DataSource has a _de field with no _en partner, or the other way
+  round.
+- Reuse the existing methodology_html / methodology_en_html fixtures. Never rebuild
+  the site (lesson 11).
+- Compare against HTML-unescaped page text (html.unescape) so values with '&' or quotes
+  are not missed.
+created: 2026-10-12T05:06:53+0200
+max_diff_lines: 80
+timeout_min: 60
+max_turns: 40
+status: done
+id: T-0054
+project: berlin-bike-data
+charter_goal: G1
+roadmap_ref: M1
+title: 'Generic G1 sweep: every DataSource *_de/*_en field pair shows only its own
+  language on each methodology page'
+why: G1 says no translation goes missing and no page mixes languages. The per-field
+  methodology tests cover license, used_for and url_note by name, so a new _de/_en
+  field added to DataSource would not be checked. The T-0049 worker and reviewer both
+  asked for a generic sweep over dataclasses.fields(DataSource).
+acceptance:
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_methodology.py
+- test -z "$(git status --porcelain)"
+allowed_paths:
+- tests/test_site_methodology.py
+protected_paths:
+- src/**
+- deploy/**
+- Dockerfile
+- '**/__pycache__/**'
+- '**/*.pyc'
+rank: 0
+merged_sha: 784c82b
+merged_at: 2026-10-12T05:48:30+0200
