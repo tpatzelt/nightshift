@@ -1,0 +1,75 @@
+depends_on:
+- T-0010
+new_tests_required: true
+attempts: 0
+notes:
+- Keep the existing .button-primary. Add .button-secondary (the plain bordered look)
+  and .button-danger (error-coloured border and text, or an error fill, using only
+  --color-error, --color-bg and the other existing tokens). Raw color literals outside
+  :root and the dark block fail test_no_raw_color_literals_outside_root_and_dark_blocks.
+- Danger must not be shown by color alone. Give it a visible text or icon cue as well,
+  for example a leading inline-SVG or Unicode trash/✕ marked aria-hidden, while the
+  accessible name stays the existing aria-label.
+- 'Use primary for the one main action per screen: the commute save/create submit,
+  the ntfy submit and the Telegram link button. Use secondary for edit, pause/resume,
+  change stops, retry and send test. Use danger for commute delete, channel unlink
+  and ''delete my data''. Keep every existing aria-label and form action unchanged.'
+- Add test_button_variants_* tests in test_design.py. They should check that .button-primary,
+  .button-secondary and .button-danger each have a rule, that primary and danger use
+  different color tokens, and that the rendered /commutes (with one saved commute)
+  and /notifications (with one linked channel) put button-danger on the delete and
+  unlink buttons.
+- Primary, danger and focus colors must keep WCAG AA contrast in both modes. If you
+  add a pair, add it to the existing contrast test.
+- Check /commutes, /notifications, /commutes/new and / with ns-screenshot at --width
+  360 and --width 1280, with and without --dark. Write the PNGs inside /work, view
+  them, delete them before committing.
+created: 2026-10-12T14:42:25+0200
+max_diff_lines: 300
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0012
+project: mein-pendel
+charter_goal: G3
+roadmap_ref: M3
+title: Distinct primary, secondary and danger button styles applied across templates
+why: 'G3: primary and secondary buttons must look different, and destructive actions
+  must be styled as such. Today every button shares one grey .button/button rule.
+  Only the empty-state CTA uses .button-primary, and delete, unlink and ''delete my
+  data'' look the same as harmless actions.'
+acceptance:
+- uv run pytest -q tests/test_design.py -k button_variants
+- uv run pytest -q tests/test_design.py tests/test_web_a11y.py tests/test_web_commutes.py
+  tests/test_web_notifications.py tests/test_web_delete.py
+- uv run pytest -q
+allowed_paths:
+- src/pendel/static/css/style.css
+- src/pendel/templates/commutes.html
+- src/pendel/templates/notifications.html
+- src/pendel/templates/commute_new.html
+- src/pendel/templates/index.html
+- src/pendel/templates/stops.html
+- tests/test_design.py
+protected_paths:
+- src/pendel/engine.py
+- src/pendel/scheduler.py
+- src/pendel/runner.py
+- src/pendel/tracker.py
+- src/pendel/alternatives.py
+- src/pendel/db.py
+- src/pendel/commute.py
+- src/pendel/hafas/**
+- src/pendel/notify/**
+- src/pendel/telegram_link.py
+- src/pendel/telegram_poll.py
+- src/pendel/migrations/**
+- tests/fixtures/**
+- Dockerfile
+- deploy/**
+- docs/**
+- pyproject.toml
+- uv.lock
+rank: 3
+merged_sha: bbc63c8
+merged_at: 2026-10-12T16:31:14+0200

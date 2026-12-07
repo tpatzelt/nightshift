@@ -1,0 +1,44 @@
+depends_on:
+- T-0185
+new_tests_required: true
+attempts: 0
+notes:
+- 'Add STRINGS[''footprint.intro''] with de and en values (lesson 4). It is one sentence
+  saying what the section shows: the daily count of stations and bikes in the feed,
+  split by type. Render it as <p> directly after the footprint h2, in both data states,
+  the way the other sections render their intro.'
+- 'Add test_footprint_intro_in_both_states, which parses #footprint with html.parser
+  on index.html and index.en.html in both data states and compares the first paragraph
+  to STRINGS[''footprint.intro''][lang] (lesson 6), with a message naming page and
+  state.'
+- Take viewport shots of the footprint section at 360 and 1280, light and dark, DE
+  and EN, d7 and d28. Report what you saw.
+created: 2026-11-11T06:11:38+0100
+max_diff_lines: 80
+timeout_min: 30
+max_turns: 40
+status: ready
+id: T-0186
+project: berlin-bike-data
+charter_goal: G3
+roadmap_ref: M3
+title: 'index.html and index.en.html, 360px and 1280px, light and dark, below the
+  14-day guard: the footprint section has no intro sentence, unlike the other five
+  sections'
+why: 'Charter constraint: every page must look finished in both states. T-0160 found
+  that below the guard the footprint article shows only a heading and the not-enough-data
+  box, because its only prose, footprint.summary, needs data.'
+acceptance:
+- PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_footprint.py -k footprint_intro
+- PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_i18n.py
+allowed_paths:
+- src/berlinbikes/site/i18n.py
+- src/berlinbikes/site/templates/index.html
+- tests/test_site_footprint.py
+protected_paths:
+- src/berlinbikes/analysis/**
+- tests/test_site_i18n.py
+- deploy/**
+- Dockerfile
+- .github/**
+rank: 6

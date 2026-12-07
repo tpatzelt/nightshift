@@ -1,0 +1,94 @@
+depends_on:
+- T-0170
+new_tests_required: true
+attempts: 1
+notes:
+- 'Root cause to confirm: the UA default margin on input[type=checkbox] (Chromium:
+  3px 3px 3px 4px). Reset it in a rule scoped to `.commute-form > label.checkbox-row
+  input[type="checkbox"]` with `margin: 0`. Do not touch the chip checkboxes (label.chip),
+  which are clipped visually.'
+- 'Add a test whose name contains `checkbox_row`. It should locate that rule''s body
+  with the existing _rule_bodies helper and assert `margin: 0`, with a failure message.'
+- 'Before and after: open commute-new and commute-edit-holidays at 360 and 1280, light
+  and dark, de and en. Give the checkbox''s left edge against the other fields'' left
+  edge, and move the defects.md Open row to the fixed table, citing T-0164.'
+- "attempt 1: reviewer said revise: The CSS fix is correct and narrowly scoped: one\
+  \ rule, chip checkboxes untouched (label.chip already sets margin: 0 and is visually\
+  \ clipped). The new test locates the exact rule with _rule_bodies, has a failure\
+  \ message, and fails if the rule is removed. All gates pass and no PNG files are\
+  \ tracked. There was no earlier Open row for this defect in defects.md, so adding\
+  \ it straight to the fixed table is fine. The one blocking problem is verification:\
+  \ the task and lessons 2, 3 and 10 require before-and-after shots in all eight combinations\
+  \ for both scenarios, and the worker opened only two after shots and no before shot.\
+  \ As a read-only reviewer I could not open screenshots: the guard blocks reading\
+  \ PNGs outside /work, and I did not write into the worktree. So I judged the fix\
+  \ from the CSS only.\nBlocking, fix all of these:\n  1. docs/visual-qa/commutes.md,\
+  \ section \"Re-check (T-0164)\": the visual check the task requires was not done.\
+  \ The task notes ask for before-and-after shots of commute-new and commute-edit-holidays\
+  \ at 360 and 1280px, light and dark, de and en. Lesson 10 says to confirm the defect\
+  \ by eye before and after the fix, and lesson 2 says to cover every viewport, mode\
+  \ and language the task names. The worker took no before shot and only 2 of the\
+  \ 16 after shots (the before values x=20 and x=420 come from earlier audits). defects.md\
+  \ still records the fix for all eight combinations, so it claims coverage nobody\
+  \ checked. To fix: render the before state (with the new rule temporarily removed,\
+  \ or from HEAD~1's style.css) and the after state with `uv run python tests/visual_pages.py\
+  \ .shots/pages` and `ns-screenshot ... .shots/<name>.png`. Do this for both scenarios\
+  \ in all eight combinations, and open every shot. Add one row per opened shot that\
+  \ gives the checkbox's left edge against the input above it, plus one detail specific\
+  \ to that shot (lesson 3), and report the count opened vs rendered. If a combination\
+  \ still shows a misalignment, keep the defects.md row open for it instead of marking\
+  \ it fixed."
+created: 2026-11-10T04:58:20+0100
+max_diff_lines: 200
+timeout_min: 45
+max_turns: 80
+status: done
+id: T-0164
+project: mein-pendel
+charter_goal: G1
+roadmap_ref: M1
+title: 'Fix: the ''Skip on Berlin public holidays'' checkbox sits 4px right of the
+  other fields on commute-new and commute-edit-holidays, 360px and 1280px, light and
+  dark, de and en'
+why: G1 lists misalignment. T-0150 and T-0155 measured the checkbox at x=20 against
+  x=16 for the other form fields. The cause is the native checkbox's default UA margin
+  inside `.commute-form > label.checkbox-row`.
+acceptance:
+- uv run pytest -q
+- uv run pytest -q tests/test_design.py -k checkbox_row
+- uv run python tests/visual_pages.py .shots/pages
+- test -z "$(git ls-files | grep -E '\.png$' | grep -v '^src/pendel/static/icons/')"
+- test -z "$(git ls-files .shots)"
+allowed_paths:
+- src/pendel/static/css/style.css
+- tests/test_design.py
+- docs/visual-qa/commutes.md
+- docs/visual-qa/defects.md
+protected_paths:
+- src/pendel/templates/**
+- src/pendel/*.py
+- tests/test_web_a11y.py
+- Dockerfile
+- deploy/**
+- pyproject.toml
+- uv.lock
+rank: 8
+prior_blocking:
+- 'docs/visual-qa/commutes.md, section "Re-check (T-0164)": the visual check the task
+  requires was not done. The task notes ask for before-and-after shots of commute-new
+  and commute-edit-holidays at 360 and 1280px, light and dark, de and en. Lesson 10
+  says to confirm the defect by eye before and after the fix, and lesson 2 says to
+  cover every viewport, mode and language the task names. The worker took no before
+  shot and only 2 of the 16 after shots (the before values x=20 and x=420 come from
+  earlier audits). defects.md still records the fix for all eight combinations, so
+  it claims coverage nobody checked. To fix: render the before state (with the new
+  rule temporarily removed, or from HEAD~1''s style.css) and the after state with
+  `uv run python tests/visual_pages.py .shots/pages` and `ns-screenshot ... .shots/<name>.png`.
+  Do this for both scenarios in all eight combinations, and open every shot. Add one
+  row per opened shot that gives the checkbox''s left edge against the input above
+  it, plus one detail specific to that shot (lesson 3), and report the count opened
+  vs rendered. If a combination still shows a misalignment, keep the defects.md row
+  open for it instead of marking it fixed.'
+saved_attempt: 74dde76
+merged_sha: f4f4b46
+merged_at: 2026-11-10T06:53:03+0100

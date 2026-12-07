@@ -1,0 +1,48 @@
+depends_on: []
+new_tests_required: true
+attempts: 0
+notes:
+- Carry the flag as a hidden input (name=return_trip value=1), emitted only when return_trip
+  is set and commute_id is not defined. In commutes_create's error branch, set context['return_trip']
+  = form.get('return_trip', [''])[0] == '1'. It works without JS.
+- 'Test, parametrized over lang: GET the return form, POST it back with the hidden
+  field and no weekdays. Expect 400, the return heading from i18n for that lang, and
+  the hint. Then the same POST without return_trip, which keeps the generic heading.
+  Use exact markers and messages that name lang (lessons 5 to 7).'
+- 'Also add the cheap regression test from the T-0110 review: a stop name ''<b>X</b>''
+  renders in the hint as ''&lt;b&gt;X&lt;/b&gt;''.'
+- A valid POST must still save exactly one commute. The edit page must not gain the
+  hidden field.
+created: 2026-11-09T19:16:20+0100
+max_diff_lines: 200
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0118
+project: mein-pendel
+charter_goal: G6
+roadmap_ref: M7
+title: Return-trip form keeps its return-trip heading and hint after a POST /commutes
+  validation error, de and en
+why: After a validation error, POST /commutes re-renders commute_new.html without
+  return_trip, so a rider fixing a mistake on the return form sees the generic 'Verbindung
+  speichern'/'Save a commute' heading and loses the hint. This is a worker and reviewer
+  followup from T-0110.
+acceptance:
+- uv run pytest -q tests/test_web_return_trip.py
+- uv run pytest -q
+allowed_paths:
+- src/pendel/app.py
+- src/pendel/templates/commute_new.html
+- tests/test_web_return_trip.py
+protected_paths:
+- tests/test_design.py
+- tests/test_web_a11y.py
+- src/pendel/db.py
+- src/pendel/migrations/**
+- docs/CHARTER.md
+- Dockerfile
+- deploy/**
+rank: 1
+merged_sha: 36789d5
+merged_at: 2026-11-09T19:25:11+0100

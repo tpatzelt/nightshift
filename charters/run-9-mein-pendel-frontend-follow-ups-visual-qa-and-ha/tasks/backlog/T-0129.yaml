@@ -1,0 +1,49 @@
+depends_on: []
+new_tests_required: false
+attempts: 0
+notes:
+- Find tests by name (lesson 12).
+- Extract the visible text of every `.result-link` row (tag-stripped and unescaped,
+  chevron excluded) and assert that the list equals exactly ['S+U Alexanderplatz',
+  'S+U Alexanderplatz (Berlin)'] in fixture order, or the exact names the synthetic_locations.json
+  fixture yields, with a message naming lang.
+- 'Assert the stops heading for that lang only: ''Haltestelle suchen'' for de and
+  ''Search for a stop'' for en, never either (lesson 7).'
+- Check that the stricter test fails if the stop row is removed from the rendered
+  HTML, e.g. by filtering the fixture in a scratch copy. Do not commit that experiment.
+  Say in the report that you checked.
+- In tests/test_visual_pages.py, add a one-line comment above `re.sub(r"<[^>]*>",
+  "", heading.group(1))` saying it is meant only for simple inline markup (T-0126
+  reviewer).
+created: 2026-11-09T23:44:23+0100
+max_diff_lines: 100
+timeout_min: 30
+max_turns: 40
+status: ready
+id: T-0129
+project: mein-pendel
+charter_goal: G4
+roadmap_ref: M4
+title: 'Tighten the stop-result filtering test: match the stop row''s own link text
+  exactly and assert one translated stops-page string per language'
+why: G4 test precision, from the T-0126 reviewer followups. In test_stops_page_renders_stop_and_station_results_filtering_other_types,
+  `"S+U Alexanderplatz" in response.text` is always true when the station row 'S+U
+  Alexanderplatz (Berlin)' is present, so it cannot tell whether the stop row rendered.
+  The test checks only `<html lang>`, so a page with untranslated text would pass.
+acceptance:
+- uv run pytest -q tests/test_web_stops.py -k stops_page_renders_stop_and_station_results_filtering_other_types
+- uv run pytest -q
+allowed_paths:
+- tests/test_web_stops.py
+- tests/test_visual_pages.py
+protected_paths:
+- src/**
+- tests/fixtures/**
+- tests/test_web_a11y.py
+- tests/test_design.py
+- docs/CHARTER.md
+- Dockerfile
+- deploy/**
+- pyproject.toml
+- uv.lock
+rank: 14

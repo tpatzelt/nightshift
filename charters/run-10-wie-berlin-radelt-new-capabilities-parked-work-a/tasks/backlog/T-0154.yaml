@@ -1,0 +1,45 @@
+depends_on:
+- T-0153
+new_tests_required: true
+attempts: 0
+notes:
+- The Ortsteil order check compares (ortsteil, bezirk) tuples. Find share_am's index
+  from the registry's columns, not from a literal position.
+- test_build_writes_one_csv_per_table additionally asserts that the S-EMPTY-0800 row
+  of station_reliability.csv has share_am == '0.38' as text.
+- test_write_open_data_stays_in_site_dir lists every file under tmp_path before and
+  after the call. It asserts that only site/data/*.csv appeared, and every assertion
+  has a failure message.
+- _render_contexts asserts len(seen) == len(PAGES) * len(LANGS), with a message.
+- Capture the contexts once per data state in module-scoped fixtures, using pytest.MonkeyPatch.context(),
+  so each state is built only once. Say in the report how long the file took before
+  and after.
+created: 2026-11-11T00:35:42+0100
+max_diff_lines: 200
+timeout_min: 45
+max_turns: 50
+status: ready
+id: T-0154
+project: berlin-bike-data
+charter_goal: G6
+roadmap_ref: M6
+title: 'tests/test_site_opendata.py: compare (ortsteil, bezirk) pairs, look up share_am
+  by column name, pin the literal ''0.38'' CSV cell, list files before and after write_open_data,
+  require one render per page and language, and reuse one build for the context tests'
+why: 'Followups from the T-0140, T-0141 and T-0148 reviews: several checks are weaker
+  than they claim, and the context tests rebuild the site, which makes the file take
+  about 5.5 minutes. Tests are made stricter, never looser.'
+acceptance:
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_opendata.py
+allowed_paths:
+- tests/test_site_opendata.py
+protected_paths:
+- src/**
+- tests/conftest.py
+- deploy/**
+- Dockerfile
+- .github/**
+- pyproject.toml
+- uv.lock
+- tests/fixtures/**
+rank: 12

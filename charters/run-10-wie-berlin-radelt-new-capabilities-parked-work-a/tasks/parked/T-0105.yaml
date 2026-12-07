@@ -1,0 +1,72 @@
+depends_on:
+- T-0104
+new_tests_required: true
+attempts: 2
+notes:
+- 'Pass LIKELY_PCT and ALTERNATIVES_SHOWN and the map.plan.* strings (with {placeholders})
+  into the existing #map-i18n JSON from the template, and add them to the map-i18n
+  completeness test''s expectations. map.js must contain no literal user-visible text
+  and no hard-coded threshold numbers (test_map_js_has_no_inline_bilingual_strings
+  and the no-''14'' check must keep passing).'
+- 'In render(), when a station (not an Ortsteil) is selected, compute odds and alternatives
+  from state.data exactly like plan_ride. Hide #plan when an Ortsteil is selected.'
+- 'Tests: parse the #map-i18n JSON on both map pages and check every plan key equals
+  STRINGS[key][lang] for that page, and the thresholds equal site.plan constants.'
+- 'Visual check needs a local server, because fetch() fails from file://: `uv run
+  python -m http.server -d "$BIKES_SITE_DIR" 8765 &`, then run ns-screenshot --wait-ms
+  1500 ''http://127.0.0.1:8765/map.html#station=S-EMPTY-0800&wd=0&h=8'' and the .en.html
+  equivalent at 360 and 1280, light and dark. Report what you saw. Leaflet tiles may
+  not load; that is fine.'
+- "attempt 1: gate failures:\n  - worker reported status='blocked', not 'done'"
+- 'attempt 1 handoff from the worker:
+
+  T-0105 attempt 1: no code changes. Blocked: adding plan keys to #map-i18n breaks
+  the exact-set assertion at tests/test_site_map.py:241 (test_map_i18n_json_is_per_language_and_complete),
+  which is outside allowed_paths. Needs that test updated (add the plan keys) or the
+  path allowed. Plan: add LIKELY_PCT, ALTERNATIVES_SHOWN and map.plan.* to the JSON
+  in map.html, mirror plan_ride in map.js render(), hide #plan for Ortsteil, tests
+  in test_site_plan.py.'
+- "attempt 2: gate failures:\n  - worker reported status='blocked', not 'done'"
+- 'attempt 2 handoff from the worker:
+
+  T-0105 attempt 2: no code. Blocked: tests/test_site_map.py:241 pins exact #map-i18n
+  key set; outside allowed_paths. Needs that test updated or path allowed.'
+created: 2026-11-10T15:26:20+0100
+max_diff_lines: 300
+timeout_min: 50
+max_turns: 60
+status: parked
+id: T-0105
+project: berlin-bike-data
+charter_goal: G1
+roadmap_ref: M7
+title: 'Ride planner part 4: map.js updates the plan panel on station, weekday, hour
+  and hash changes'
+why: A rider picks their own station and time (need 1). The panel must follow the
+  controls and the URL hash, using the same rule as site.plan.plan_ride and catalog
+  strings passed through the map-i18n JSON.
+acceptance:
+- uv run pytest -q tests/test_site_plan.py tests/test_site_map.py tests/test_site_i18n.py
+allowed_paths:
+- src/berlinbikes/site/static/map.js
+- src/berlinbikes/site/templates/map.html
+- src/berlinbikes/site/i18n.py
+- tests/test_site_plan.py
+protected_paths:
+- src/berlinbikes/analysis/**
+- src/berlinbikes/site/plan.py
+- src/berlinbikes/site/profiles.py
+- src/berlinbikes/site/templates/impressum.html
+- src/berlinbikes/site/templates/datenschutz.html
+- src/berlinbikes/collector.py
+- tests/synthetic.py
+- tests/conftest.py
+- pyproject.toml
+- uv.lock
+- Dockerfile
+- deploy/**
+- .github/**
+- docs/CHARTER.md
+- upstream-nyc/**
+rank: 4
+park_reason: "gate failures:\n  - worker reported status='blocked', not 'done'"

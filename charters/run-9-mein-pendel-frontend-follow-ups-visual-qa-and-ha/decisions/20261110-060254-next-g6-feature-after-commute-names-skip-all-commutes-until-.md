@@ -1,0 +1,12 @@
+# Next G6 feature after commute names: skip all commutes until a date (M12), queued behind M11's last two tasks
+
+_Recorded 20261110-060254 by the NIGHTSHIFT planner._
+
+## Context
+T-0173 is merged, so M11's 40-character-name exit criterion is met. Two M11 tasks remain: T-0168 (delete-confirm shows the name) and T-0169 (the banner mentions the name limit). The charter wants the backlog to always hold the fastest path to G6, one feature at a time. The product already has per-card skip-today, skip-until and holiday skip, and return trips mean most riders have at least two commutes. Going on holiday today means filling in one skip-until form per card. Alternatives considered: (a) a notification history page showing recently sent alerts, which needs a new table, tracker writes and a new page, so it is larger and riskier; (b) per-commute channel choice, which helps few riders because most link one channel; (c) an optional all-clear message, which goes against the product's promise to message only when something is disrupted; (d) duplicating a commute, which return trips already mostly cover. Skip-all reuses the existing skipped_on/skipped_until columns, scheduler rule and /today rendering, needs no schema change, and removes repeated work every rider has on every holiday.
+
+## Decision
+Add M12 (G6) 'Skip all until a date' with four small tasks: T-0174 owner-scoped storage and the POST /commutes/skip-all route, registered above the /commutes/{commute_id} route to avoid a 422 from route shadowing; T-0175 the form and its error on /commutes, reusing the existing error string; T-0176 undo all; T-0177 the eight-combination visual check of three new committed scenarios. T-0174 depends on T-0168 and T-0169, so implementation starts only once M11 is finished. Assumptions: skip-all overwrites any existing per-card skip on non-paused commutes, and leaves paused commutes alone; 'Undo all' clears every skip of the rider. T-0173's followups are added to the G5 decisions task T-0172. Lesson 3 now forbids 'same' rows, a pattern reviewers flagged in T-0161 and T-0173.
+
+## Consequences
+The backlog keeps a ready G6 path when M11 closes, without two features being built at once. No migration is needed, and the scheduler and /today need no code change. If T-0168 or T-0169 park, M12 waits behind them, which is the intended order. The next planner run should mark M11 done once T-0168 and T-0169 merge, and M12 done after T-0177.

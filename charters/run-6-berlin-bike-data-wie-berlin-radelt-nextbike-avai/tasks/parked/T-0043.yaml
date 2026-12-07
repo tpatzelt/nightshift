@@ -1,0 +1,77 @@
+depends_on: []
+new_tests_required: true
+attempts: 2
+notes:
+- 'Live calls: make at most 2 GET requests in total, only to api.brightsky.dev, with
+  curl and a descriptive User-Agent such as ''berlin-bike-data/0.1 (+https://github.com/tpatzelt/berlin-bike-data)''.
+  Do not loop and do not retry more than once. (1) https://api.brightsky.dev/weather?lat=52.52&lon=13.405&date=2026-03-28&last_date=2026-03-31&tz=UTC
+  saved as tests/fixtures/brightsky/weather_2026-03-28.json (spring forward, 2026-03-29).
+  (2) https://api.brightsky.dev/weather?lat=52.52&lon=13.405&date=2025-10-25&last_date=2025-10-28&tz=UTC
+  saved as tests/fixtures/brightsky/weather_2025-10-25.json (fall back, 2025-10-26).'
+- Save each response body byte-for-byte as returned. Do not pretty-print it, because
+  the compact JSON keeps the diff small. If a request fails or api.brightsky.dev is
+  unreachable, stop and report blocked. Do not fabricate a fixture.
+- 'tests/fixtures/brightsky/README.md: give the exact request URLs, the recording
+  date, the source (Bright Sky, api.brightsky.dev, serving DWD open data) and the
+  license/terms (DWD data under the GeoNutzV/CC BY 4.0 terms that Bright Sky states).
+  Keep it to a few lines.'
+- 'src/berlinbikes/weather.py: WEATHER_SCHEMA = pa.schema([hour_ts timestamp[us, tz=UTC],
+  precipitation_mm float64 nullable, temperature_c float64 nullable, condition string
+  nullable]). parse_weather(payload: dict) -> pa.Table returns one row per Bright
+  Sky ''weather'' record, sorted by hour_ts, with timestamps converted to UTC. Raise
+  WeatherParseError (a ValueError) on a missing ''weather'' key, a duplicate hour_ts,
+  or a timestamp not on the full hour. Add BERLIN_LAT = 52.52 and BERLIN_LON = 13.405
+  constants.'
+- 'Tests (fully offline, loading the fixtures from disk): (a) each fixture parses
+  to strictly consecutive UTC hours with no gap and no duplicate, (b) converted to
+  Europe/Berlin, the local day 2026-03-29 has 23 rows and 2025-10-26 has 25 rows,
+  (c) two hand-picked hours per fixture match literal values copied from the fixture,
+  (d) WeatherParseError is raised for the three invalid inputs.'
+- 'Assumption to record: Bright Sky''s last_date is treated as exclusive. If the fixture
+  shows otherwise, adjust the test, not the request window, and say so in the report.'
+- 'No new dependency: use pyarrow and stdlib only.'
+- "attempt 1: gate failures:\n  - worker reported status='blocked', not 'done'"
+- "attempt 2: gate failures:\n  - worker reported status='blocked', not 'done'"
+created: 2026-10-03T07:44:43+0200
+max_diff_lines: 350
+timeout_min: 45
+max_turns: 60
+status: parked
+id: T-0043
+project: berlin-bike-data
+charter_goal: G2
+roadmap_ref: M2
+title: 'Bright Sky weather: record DST-spanning fixtures and parse hourly records
+  into a UTC weather table'
+why: G2 requires hourly Berlin weather from the Bright Sky API, and its definition
+  of done requires weather joins to be correct across a DST boundary. That needs recorded
+  real responses that span both DST transitions and a parser with a fixed UTC hourly
+  schema. Nothing weather-related exists in src/berlinbikes yet.
+acceptance:
+- test -s tests/fixtures/brightsky/README.md
+- ls tests/fixtures/brightsky/weather_2026-03-28.json tests/fixtures/brightsky/weather_2025-10-25.json
+- uv run pytest -q tests/test_weather_parse.py
+- uv run pytest -q
+allowed_paths:
+- src/berlinbikes/weather.py
+- tests/test_weather_parse.py
+- tests/fixtures/brightsky/**
+protected_paths:
+- docs/CHARTER.md
+- LICENSE
+- README.md
+- tests/fixtures/gbfs/**
+- tests/synthetic.py
+- tests/conftest.py
+- '*.sql'
+- '*.sh'
+- '*.rb'
+- analysis/**
+- nyct2010_15b/**
+- taxi_zones/**
+- data/**
+- src/berlinbikes/collector.py
+- src/berlinbikes/storage.py
+- src/berlinbikes/gbfs.py
+rank: 4
+park_reason: "gate failures:\n  - worker reported status='blocked', not 'done'"

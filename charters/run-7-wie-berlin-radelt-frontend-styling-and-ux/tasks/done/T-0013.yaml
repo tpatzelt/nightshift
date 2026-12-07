@@ -1,0 +1,67 @@
+depends_on: []
+new_tests_required: false
+attempts: 0
+notes:
+- Run `git rm -r --cached src/berlinbikes/__pycache__ src/berlinbikes/analysis/__pycache__
+  src/berlinbikes/site/__pycache__`. That is the only untracking in this task.
+- Do NOT delete, untrack or modify anything under tests/, including tests/__pycache__
+  and tests/helpers/__pycache__. The gate rejects any deleted file under tests/, and
+  that is why T-0011 was parked twice.
+- 'Append two lines to .gitignore under the existing ''# berlinbikes'' block: `__pycache__/`
+  and `*.pyc`. Do not reorder or reformat the rest of the file.'
+- Run pytest only as `env PYTHONDONTWRITEBYTECODE=1 uv run pytest ...` so the tracked
+  tests/ .pyc files are not rewritten. If `git status --porcelain` shows any tests/
+  .pyc as modified or deleted, restore it with `git checkout -- tests/` before committing.
+- Do not run the full ~13-minute suite. No imported code changes.
+- new_tests_required is false because this task only changes git tracking and .gitignore.
+created: 2026-10-10T16:37:19+0200
+max_diff_lines: 300
+timeout_min: 20
+max_turns: 25
+status: done
+id: T-0013
+project: berlin-bike-data
+charter_goal: G1
+roadmap_ref: M1
+title: Untrack the 28 committed src/berlinbikes/**/__pycache__/*.pyc files and ignore
+  __pycache__/ (tests/ bytecode stays tracked)
+why: 'G1: the remaining G1 tasks (T-0012, T-0003 to T-0006) cannot pass the gates
+  while test runs rewrite tracked bytecode. T-0011 tried to untrack all 77 .pyc files
+  and was parked twice. The gate rejects any deleted path under tests/, including
+  tests/__pycache__. This narrower task untracks only the 28 .pyc files under src/
+  and adds ignore rules. The tracked tests/ bytecode is kept clean by running pytest
+  with PYTHONDONTWRITEBYTECODE=1.'
+acceptance:
+- test -z "$(git ls-files 'src/*.pyc')"
+- test "$(git ls-files 'tests/*.pyc' | wc -l)" -eq 49
+- grep -qxF '__pycache__/' .gitignore
+- grep -qxF '*.pyc' .gitignore
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_i18n.py
+- test -z "$(git status --porcelain)"
+allowed_paths:
+- .gitignore
+- src/berlinbikes/__pycache__/*.pyc
+- src/berlinbikes/analysis/__pycache__/*.pyc
+- src/berlinbikes/site/__pycache__/*.pyc
+protected_paths:
+- src/berlinbikes/analysis/*.py
+- src/berlinbikes/collector.py
+- src/berlinbikes/gbfs.py
+- src/berlinbikes/weather.py
+- src/berlinbikes/storage.py
+- src/berlinbikes/cells.py
+- src/berlinbikes/site/**/*.py
+- src/berlinbikes/site/templates/**
+- src/berlinbikes/site/static/**
+- tests/**
+- Dockerfile
+- deploy/**
+- .github/**
+- docs/CHARTER.md
+- pyproject.toml
+- uv.lock
+- data/**
+- upstream-nyc/**
+rank: 0
+merged_sha: 48ca162
+merged_at: 2026-10-10T16:38:08+0200

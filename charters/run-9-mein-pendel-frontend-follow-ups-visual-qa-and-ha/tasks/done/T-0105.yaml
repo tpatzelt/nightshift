@@ -1,0 +1,55 @@
+depends_on:
+- T-0104
+new_tests_required: true
+attempts: 0
+notes:
+- Add a scenario 'commute-return-new' to tests/visual_pages.py that requests the return_href
+  of a seeded commute with Sat+Sun weekdays. Its new origin (the old destination)
+  must have fixture departures so lines render. If no seeded commute's destination
+  has fixture departures, seed one whose destination is _BUSY. In tests/test_visual_pages.py,
+  assert that the scenario shows the swapped origin name and the pre-checked weekdays,
+  each with a message.
+- 'Render with `uv run python tests/visual_pages.py .shots/pages` (lesson 4). Shoot
+  commutes-list and commute-return-new at 360 and 1280, light and dark, de and en:
+  16 shots, each with an explicit .shots/ path (lesson 1). Open every one.'
+- Add a 'T-0105' section to docs/visual-qa/commutes.md with one row per opened shot.
+  Each row records a detail that only fits that shot (lessons 2 and 3), for example
+  whether the .actions row wraps at 360 and where the German 'Rückfahrt anlegen' label
+  breaks.
+- This is an audit task. Do not fix defects (lesson 8). File each one as a followup
+  naming the page, viewport, mode, language and defect.
+created: 2026-11-09T18:18:21+0100
+max_diff_lines: 250
+timeout_min: 45
+max_turns: 70
+status: done
+id: T-0105
+project: mein-pendel
+charter_goal: G6
+roadmap_ref: M7
+title: Visual check of the return-trip link on commutes-list and the return-trip form,
+  360px and 1280px, light and dark, de and en
+why: 'G6''s M7 exit criteria and the charter''s visual-task constraint: the new control
+  on /commutes and the swapped, pre-filled form must be seen in all eight combinations.
+  A fourth action in the card''s .actions row could wrap or overflow at 360px, especially
+  with long German labels.'
+acceptance:
+- uv run pytest -q
+- uv run pytest -q tests/test_visual_pages.py
+- grep -q 'commute-return-new' tests/visual_pages.py
+- grep -q 'T-0105' docs/visual-qa/commutes.md
+allowed_paths:
+- tests/visual_pages.py
+- tests/test_visual_pages.py
+- docs/visual-qa/commutes.md
+protected_paths:
+- src/**
+- tests/fixtures/**
+- tests/test_web_a11y.py
+- tests/test_design.py
+- Dockerfile
+- deploy/**
+- docs/CHARTER.md
+rank: 2
+merged_sha: e2af160
+merged_at: 2026-11-09T18:37:26+0100

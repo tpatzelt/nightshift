@@ -1,0 +1,59 @@
+depends_on:
+- T-0117
+new_tests_required: true
+attempts: 2
+notes:
+- In renderPlan, add an appendEbike helper next to appendWait. It reads station.ebike_odds[weekday][hour]
+  as the precomputed integer (lesson 11), falls back to the ebike_unknown string when
+  the field or the cell is null, and is called on every return path of renderPlan,
+  just as appendWait is.
+- Take the strings only from the map-i18n plan block (lesson 4). Add no literal labels.
+- No npm, Node or browser in tests. Pin the behaviour by parsing renderPlan's body
+  and asserting that appendEbike() is called once on each of its return paths, and
+  that 'ebike_odds' and the ebike_unknown key are read. Say in the docstring that
+  this is a structural check.
+- 'Visual check: run ns-screenshot full-page on map.html and map.en.html at 360px
+  and 1280px, light and dark, with a hash that selects a background station (e-bike
+  pct branch). Report which PNGs you opened.'
+- "attempt 1: gate failures:\n  - worker reported status='blocked', not 'done'"
+- "attempt 2: gate failures:\n  - worker reported status='blocked', not 'done'"
+- 'attempt 2 handoff from the worker:
+
+  Attempt 2: map.js appendEbike + structural test already committed (e3e235f). Could
+  not run acceptance: uv cannot download deps (no network), .venv has no pytest. Screenshots
+  not taken.'
+created: 2026-11-10T17:13:21+0100
+max_diff_lines: 250
+timeout_min: 45
+max_turns: 60
+status: parked
+id: T-0118
+project: berlin-bike-data
+charter_goal: G1
+roadmap_ref: M9
+title: 'E-bike chance part 4: map.js updates #plan-ebike on station, weekday, hour
+  and hash changes'
+why: M9's exit criteria require the e-bike sentence to follow the rider's selection.
+  Today only the server-rendered default exists after T-0117.
+acceptance:
+- PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_plan.py
+- PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_map.py
+allowed_paths:
+- src/berlinbikes/site/static/map.js
+- tests/test_site_plan.py
+protected_paths:
+- src/berlinbikes/site/templates/**
+- src/berlinbikes/site/i18n.py
+- src/berlinbikes/site/plan.py
+- src/berlinbikes/site/profiles.py
+- src/berlinbikes/analysis/**
+- tests/synthetic.py
+- tests/__pycache__/**
+- tests/helpers/__pycache__/**
+- pyproject.toml
+- uv.lock
+- Dockerfile
+- deploy/**
+- .github/**
+saved_attempt: e3e235f
+park_reason: "gate failures:\n  - worker reported status='blocked', not 'done'"

@@ -1,0 +1,60 @@
+depends_on:
+- T-0006
+new_tests_required: true
+attempts: 0
+notes:
+- Keep <li data-stop-id=".."><a href=".."> exactly as it is, because tests/test_web_commutes.py
+  parses that form.
+- Give the list a class such as .result-list. Style each link as a full-width block
+  row with min-height 44px, separators drawn with the border tokens, and an aria-hidden
+  Unicode chevron at the end.
+- Add a test asserting that the results list carries the class and that the CSS rule
+  for its links has min-height >= 44px.
+- tests/test_design.py and tests/test_web_a11y.py may be extended but never weakened.
+  Keep the markup hooks other tests rely on (data-commute-id, data-status, data-stop-id,
+  data-channel-kind, class="departures", <p class="status-...">), unless this task
+  explicitly updates the tests that pin them.
+- Check every page you change with ns-screenshot at --width 360 and --width 1280,
+  with and without --dark, against a local `uv run uvicorn pendel.app:app` server.
+  Never commit screenshots and never add Playwright to the project.
+created: 2026-10-12T14:16:41+0200
+max_diff_lines: 200
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0007
+project: mein-pendel
+charter_goal: G3
+roadmap_ref: M3
+title: Stop search results as full-width tappable rows
+why: 'G3: stop search results must be tappable rows. They are currently a bulleted
+  list of small links.'
+acceptance:
+- uv run pytest -q tests/test_web_stops.py tests/test_web_commutes.py tests/test_design.py
+- uv run pytest -q
+allowed_paths:
+- src/pendel/templates/stops.html
+- src/pendel/static/css/style.css
+- tests/test_web_stops.py
+- tests/test_design.py
+protected_paths:
+- src/pendel/engine.py
+- src/pendel/scheduler.py
+- src/pendel/runner.py
+- src/pendel/tracker.py
+- src/pendel/alternatives.py
+- src/pendel/db.py
+- src/pendel/commute.py
+- src/pendel/hafas/**
+- src/pendel/notify/**
+- src/pendel/telegram_link.py
+- src/pendel/telegram_poll.py
+- src/pendel/migrations/**
+- tests/fixtures/**
+- Dockerfile
+- deploy/**
+- docs/**
+- pyproject.toml
+- uv.lock
+merged_sha: 140a5cb
+merged_at: 2026-10-12T14:35:45+0200

@@ -1,0 +1,56 @@
+depends_on:
+- T-0146
+new_tests_required: true
+attempts: 0
+notes:
+- 'Add `<label class="checkbox-row"><input type="checkbox" name="skip_holidays" value="1">
+  <span>…</span></label>` after the delay field and before the submit button. i18n
+  key commute_skip_holidays_label: de ''An Feiertagen in Berlin aussetzen'', en ''Skip
+  on Berlin public holidays''. Give the label a 44px min-height in style.css and extend
+  the touch-target test only if one exists for it. Do not weaken any test.'
+- Unchecked by default on /commutes/new. GET /commutes/new pre-checks it when the
+  query has skip_holidays=1 (the return-trip link in T-0148 uses this). The edit page
+  pre-checks it from the stored commute.
+- POST /commutes and POST /commutes/{id} store skip_holidays = ('1' in form values).
+  On edit, an absent field means off, because unchecked boxes are not submitted. Keep
+  carrying skipped_on and skipped_until from the existing commute, as today. A validation-error
+  re-render keeps the submitted state.
+- 'Tests in the new tests/test_web_holidays.py, parametrized over lang, each asserting
+  only that lang''s label: default unchecked, create checked stores True, create unchecked
+  stores False, edit shows it checked, edit unticking stores False, and an error re-render
+  keeps it checked. Read back with db.get_commute.'
+created: 2026-11-10T01:29:14+0100
+max_diff_lines: 450
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0147
+project: mein-pendel
+charter_goal: G6
+roadmap_ref: M10
+title: Commute form checkbox 'An Feiertagen in Berlin aussetzen' / 'Skip on Berlin
+  public holidays' on new and edit, stored on save, de and en
+why: 'M10: riders need a no-JS control to turn the holiday skip on and off for each
+  commute.'
+acceptance:
+- uv run pytest -q tests/test_web_holidays.py
+- uv run pytest -q tests/test_design.py tests/test_web_a11y.py tests/test_web_setup_flow.py
+  tests/test_web_commutes.py
+- grep -q 'name="skip_holidays"' src/pendel/templates/commute_new.html
+- uv run pytest -q
+allowed_paths:
+- src/pendel/app.py
+- src/pendel/i18n.py
+- src/pendel/templates/commute_new.html
+- src/pendel/static/css/style.css
+- tests/test_web_holidays.py
+- tests/test_design.py
+protected_paths:
+- docs/CHARTER.md
+- src/pendel/migrations/**
+- Dockerfile
+- deploy/**
+- pyproject.toml
+- uv.lock
+merged_sha: f3735ee
+merged_at: 2026-11-10T01:42:55+0100

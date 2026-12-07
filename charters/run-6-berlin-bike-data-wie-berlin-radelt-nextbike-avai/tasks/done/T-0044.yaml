@@ -1,0 +1,75 @@
+depends_on:
+- T-0046
+new_tests_required: true
+attempts: 0
+notes:
+- Do not make any live HTTP request in this task, and do not create files under tests/fixtures/.
+  Serve Bright Sky-shaped JSON payloads built inside tests/test_weather_client.py
+  (24 hourly records for the requested UTC date, timestamps with +00:00) through httpx.MockTransport,
+  following tests/test_gbfs_client.py. No recorded Bright Sky fixture exists yet,
+  because T-0043 was blocked.
+- Reuse parse_weather, WEATHER_SCHEMA, BERLIN_LAT and BERLIN_LON from T-0046 in src/berlinbikes/weather.py.
+- 'WeatherClient(user_agent, transport=None, clock=SystemClock(), backoff_factory=Backoff,
+  base_url=''https://api.brightsky.dev'') in src/berlinbikes/weather.py. Reuse berlinbikes.backoff
+  (Backoff, Clock, parse_retry_after). Do not copy them. fetch_day(day: date) -> pa.Table
+  requests /weather with lat=BERLIN_LAT, lon=BERLIN_LON, date=day, last_date=day+1
+  and tz=UTC, then parses with parse_weather and keeps only rows with hour_ts in [day
+  00:00Z, day+1 00:00Z). On an HTTP error, a timeout or a parse error, raise WeatherFetchError(status,
+  retry_after, reason). Never put the response body in the exception or the log.'
+- 'Cache layout (a contract that T-0045 relies on): {data_dir}/weather/date=YYYY-MM-DD/weather.parquet,
+  one file per UTC date. It is write-once: write to a temp file in the same directory
+  and publish with os.link (create-exclusive), as storage.py does. Never overwrite
+  an existing file.'
+- 'WeatherCache(data_dir, client, clock).collect_missing(days_back=7) -> float | None:
+  for each UTC date from today-days_back to today-2 (inclusive, oldest first) with
+  no cache file, fetch and write it. On the first failure, stop, record the failure
+  in the Backoff and return the backoff delay in seconds. Return None when everything
+  succeeded. A success resets the backoff. Assumption to record: days newer than today-2
+  are skipped because DWD recent observations are still being revised.'
+- 'Tests: (a) the User-Agent header equals the configured value, (b) the request query
+  has the right date/last_date/tz/lat/lon, (c) a second collect_missing makes zero
+  requests (cache hit), (d) 503 with Retry-After: 600 gives a returned delay >= 600,
+  with no file written and later days not attempted, (e) a 500 then a success writes
+  the file and resets attempts to 0, (f) an existing file is never overwritten (assert
+  mtime and bytes are unchanged), (g) a response that also contains hours of the next
+  day writes only the requested date''s 24 rows.'
+created: 2026-10-03T07:44:43+0200
+max_diff_lines: 400
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0044
+project: berlin-bike-data
+charter_goal: G2
+roadmap_ref: M2
+title: 'Bright Sky client: per-day fetch with configured User-Agent, backoff on errors,
+  write-once daily weather Parquet cache'
+why: 'G2 requires Bright Sky weather ''with the same caching and backoff as G1'':
+  a descriptive User-Agent from config, backoff on errors, and data that is fetched
+  once and stored under BIKES_DATA_DIR instead of re-requested on every rebuild.'
+acceptance:
+- uv run pytest -q tests/test_weather_client.py
+- uv run pytest -q
+allowed_paths:
+- src/berlinbikes/weather.py
+- tests/test_weather_client.py
+protected_paths:
+- docs/CHARTER.md
+- LICENSE
+- README.md
+- tests/fixtures/**
+- tests/synthetic.py
+- tests/conftest.py
+- '*.sql'
+- '*.sh'
+- '*.rb'
+- analysis/**
+- nyct2010_15b/**
+- taxi_zones/**
+- data/**
+- src/berlinbikes/collector.py
+- src/berlinbikes/storage.py
+- src/berlinbikes/gbfs.py
+rank: 5
+merged_sha: e557561
+merged_at: 2026-10-03T08:04:44+0200

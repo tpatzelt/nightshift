@@ -1,0 +1,74 @@
+depends_on: []
+new_tests_required: true
+attempts: 2
+notes:
+- 'Change only app._recent_alert_items: if the page-language reason starts with the
+  alert''s line followed by a space (e.g. ''S3 hat 12 Minuten Verspätung.'' with line
+  ''S3''), the ''reason'' value is the rest (''hat 12 Minuten Verspätung.''). Keep
+  every other reason exactly as stored, e.g. ''Ersatzverkehr auf S3.'' or a reason
+  naming a different line. Do not change the stored rows, the engine or the Telegram/ntfy
+  messages.'
+- The template already renders <span class="line">S3</span> before the reason span,
+  so the row reads 'S3 hat 12 Minuten Verspätung.'.
+- Add test_reason_starting_with_line_is_not_repeated, parametrized over lang. Use
+  de 'S41 hat 12 Minuten Verspätung.' / en 'S41 is delayed by 12 minutes.'. Assert
+  that the entry's line span appears exactly once and that the alert-reason span text
+  is exactly the remainder for that lang. Add a second alert with a reason that does
+  not start with the line ('Ersatzverkehr auf S41.' / 'Replacement service on S41.')
+  and assert that its reason is unchanged.
+- test_active_alert_shows_time_line_reason_state uses the reason 'S41 fällt aus',
+  which will now be shortened. Update it to assert the exact markup the row now renders,
+  the line span plus the reason span 'fällt aus' / 'cancelled', and keep its other-language
+  check. Make it stricter, never looser.
+- Lessons 5, 6 and 7 apply.
+- "attempt 1: gate failures:\n  - worker reported status='blocked', not 'done'"
+- 'attempt 1 handoff from the worker:
+
+  T-0183 blocked: fix works (patch saved in .nightshift/T-0183.patch) but breaks
+
+  tests/test_visual_pages.py::test_today_alerts_lists_are_scoped_to_the_cards_with_alerts[de|en],
+
+  which asserts ''S3 fällt aus.'' / ''S3 is cancelled.'' in the card (line ~385).
+  That file is outside allowed_paths.
+
+  Needed: allow tests/test_visual_pages.py (and probably tests/visual_pages.py fixture
+  is fine) and change that assertion
+
+  to the remainder ''fällt aus.'' / ''is cancelled.'' plus the line span.'
+- "attempt 2: gate failures:\n  - worker reported status='blocked', not 'done'"
+created: 2026-11-10T10:07:12+0100
+max_diff_lines: 200
+timeout_min: 40
+max_turns: 60
+status: parked
+id: T-0183
+project: mein-pendel
+charter_goal: G6
+roadmap_ref: M13
+title: 'Recent alerts: stop showing the line name twice when the reason already starts
+  with it (''S3 S3 hat 12 Minuten Verspätung.''), de and en'
+why: M13's alert row shows the line in its own span, and then shows the stored reason,
+  which the engine always words as '{line} ...' for cancellations and delays (engine._REASON_DE/_REASON_EN).
+  So riders read 'S3 S3 hat 12 Minuten Verspätung.' on /today. T-0180 found this by
+  eye. The exit criteria require the line and the reason in each entry, so the line
+  span stays, and only the repeated leading line name is dropped from the reason text.
+acceptance:
+- uv run pytest -q tests/test_web_recent_alerts.py -k test_reason_starting_with_line_is_not_repeated
+- uv run pytest -q tests/test_web_recent_alerts.py
+- uv run pytest -q
+allowed_paths:
+- src/pendel/app.py
+- tests/test_web_recent_alerts.py
+protected_paths:
+- deploy/**
+- Dockerfile
+- docs/CHARTER.md
+- pyproject.toml
+- uv.lock
+- src/pendel/migrations/**
+- src/pendel/engine.py
+- src/pendel/tracker.py
+- tests/test_design.py
+- tests/test_web_a11y.py
+rank: 0
+park_reason: "gate failures:\n  - worker reported status='blocked', not 'done'"

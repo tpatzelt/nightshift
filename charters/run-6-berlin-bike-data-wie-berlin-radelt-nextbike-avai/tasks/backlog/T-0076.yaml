@@ -1,0 +1,66 @@
+depends_on:
+- T-0075
+new_tests_required: true
+attempts: 0
+notes:
+- 'Base image: python:3.14-slim at an exact patch tag that matches .python-version
+  (3.14.7), for example python:3.14.7-slim-bookworm. Never use ''latest'' or an unversioned
+  tag. If you copy uv from ghcr.io/astral-sh/uv, pin it to an exact version tag too.
+  Do not invent sha256 digests you cannot verify. Record that as an assumption.'
+- Install with uv sync --frozen --no-dev into the image. Create user uid/gid 10001
+  and switch with USER 10001 (or a named user with that uid) before CMD. Set ENV BIKES_DATA_DIR=/data/parquet
+  BIKES_SITE_DIR=/data/site, VOLUME /data, EXPOSE 8080. HEALTHCHECK uses python -c
+  with urllib.request against http://127.0.0.1:8080/healthz, so curl is not needed.
+  CMD runs python -m berlinbikes serve.
+- .dockerignore excludes .git, .venv, bikes-data/, site-out/, .bikes.env, upstream
+  NYC data (data/*.csv, nyct2010_15b/, taxi_zones/, analysis/, upstream-nyc/) and
+  __pycache__.
+- 'tests/test_dockerfile.py parses the Dockerfile text (no docker calls, no network).
+  It asserts: every FROM has an explicit version tag and none is ''latest''; there
+  is a USER line whose value is not root/0, and it comes after the last RUN; HEALTHCHECK
+  references /healthz; CMD contains ''berlinbikes'' and ''serve''; no secrets or tokens
+  (no ''TOKEN'', ''PASSWORD'' or ''SECRET'' assignments); .dockerignore lists .bikes.env
+  and .git.'
+- Do not run docker. The NIGHTSHIFT sandbox blocks the Docker daemon.
+created: 2026-10-03T19:16:44+0200
+max_diff_lines: 250
+timeout_min: 30
+max_turns: 40
+status: ready
+id: T-0076
+project: berlin-bike-data
+charter_goal: G5
+roadmap_ref: M5
+title: Dockerfile (pinned base, non-root uid 10001, HEALTHCHECK on /healthz, CMD serve)
+  plus .dockerignore, statically tested
+why: G5 needs a Dockerfile that runs the collector, nightly rebuild and static server
+  as non-root with a healthcheck. The sandbox has no Docker daemon, so the structure
+  is checked by an offline test. The real docker build is left to the human (ADR).
+acceptance:
+- test -f Dockerfile
+- test -f .dockerignore
+- uv run pytest -q tests/test_dockerfile.py
+- uv run pytest -q
+allowed_paths:
+- Dockerfile
+- .dockerignore
+- tests/test_dockerfile.py
+protected_paths:
+- docs/CHARTER.md
+- LICENSE
+- README.md
+- tests/fixtures/**
+- tests/synthetic.py
+- tests/conftest.py
+- pyproject.toml
+- uv.lock
+- '*.sql'
+- '*.sh'
+- '*.rb'
+- analysis/**
+- nyct2010_15b/**
+- taxi_zones/**
+- data/**
+- src/**
+- deploy/**
+rank: 9

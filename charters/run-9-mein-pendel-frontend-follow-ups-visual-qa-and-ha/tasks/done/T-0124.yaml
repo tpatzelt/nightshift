@@ -1,0 +1,53 @@
+depends_on: []
+new_tests_required: true
+attempts: 0
+notes:
+- 'Planned design from T-0056: commute_new.html sets a switch_path_override variable
+  and base.html uses it when set, so app.py stays untouched. The create form''s error
+  page links to /commutes/new?lang=<other>. The edit form''s error page (POST /commutes/{commute_id})
+  links to /commutes/<id>/edit?lang=<other>.'
+- Update test_invalid_post_commutes_switch_link_falls_back_to_home in tests/test_web_language.py
+  so it expects href="/commutes/new?lang=en", and rename it to fit. This is a deliberate
+  rule change, not a weakening.
+- Add test_language_switch_on_form_error_page_stays_on_form to tests/test_web_shell.py.
+  Parametrize it over de and en and over the create and edit error pages, and assert
+  the exact href with a failure message naming the form and the lang.
+- GET pages keep their current switch_path behaviour. Do not touch app.py; if the
+  fix turns out to need it, report blocked and name the file (lesson 15).
+- 'Assumption: the return-trip error page links to plain /commutes/new and does not
+  carry return-trip query parameters. That is the conservative scope.'
+created: 2026-11-09T23:12:52+0100
+max_diff_lines: 200
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0124
+project: mein-pendel
+charter_goal: G2
+roadmap_ref: M2
+title: 'Re-issue T-0056: the language switch on POST-rendered commute form error pages
+  links back to the form instead of ''/'', de and en'
+why: G2 covers navigation edge cases. When POST /commutes or POST /commutes/<id> re-renders
+  the form with validation errors, base.html falls back to switch_path '/' because
+  the request is a POST. Switching language there throws away the form and sends the
+  rider home. T-0056 was blocked only because tests/test_web_language.py, which pins
+  the old behaviour, was outside its allowed_paths.
+acceptance:
+- uv run pytest -q tests/test_web_shell.py -k test_language_switch_on_form_error_page_stays_on_form
+- uv run pytest -q tests/test_web_language.py
+- uv run pytest -q
+allowed_paths:
+- src/pendel/templates/base.html
+- src/pendel/templates/commute_new.html
+- tests/test_web_shell.py
+- tests/test_web_language.py
+protected_paths:
+- docs/CHARTER.md
+- tests/test_design.py
+- tests/test_web_a11y.py
+- Dockerfile
+- deploy/**
+- src/pendel/migrations/**
+rank: 17
+merged_sha: 8bebb74
+merged_at: 2026-11-09T23:15:43+0100

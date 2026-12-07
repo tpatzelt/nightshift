@@ -1,0 +1,57 @@
+depends_on: []
+new_tests_required: false
+attempts: 0
+notes:
+- 'Append one table row per followup in the existing `| task | followup | decision
+  | reason |` format. Decisions set by the planner: T-0177 skip-all error spacing
+  -> done, T-0181. T-0175 and T-0176 ''eight-combination check and a commutes-skip-all-error
+  scenario'' -> done, T-0177. T-0170 ''defects.md has no rows for T-0164 or T-0165''
+  -> done for T-0164 (row exists); T-0165 is still in the backlog and gets its row
+  when it is fixed. T-0174 and T-0175 ''shared date-parsing helper and shared 365-day
+  max'' -> declined: refactor only, and the existing tests pin both routes'' boundaries.
+  T-0174 comment for consistency -> declined: comment wording only. T-0175 skip-all
+  button aria-label -> declined: the visible text is unambiguous. T-0177 ''same''
+  wording and #1f1f1f vs #1e1e1e -> declined: doc nits, no defect. T-0177 full-page
+  shots of skip-all pages -> declined: the paused and second skipped cards were already
+  covered by commutes-list and today-board audits. T-0164 ''render every before combination''
+  and the count note -> declined: process note, already covered by lessons 2 and 10.'
+- 'The test-precision followups of T-0169, T-0170, T-0174, T-0175 and T-0176 (shared
+  banner constant, banner id scoping, edit-path banner test, derived today+366 boundary,
+  `action="/commutes/skip-all"` absence check, `_unskip_card_html` rename, the pre-unskip
+  assert, the paused-only-skip case, the symmetric `\schecked` regex and helper):
+  record them as ''deferred to a G4 test-tightening task'' only if you cannot decide
+  them, otherwise decline them with a one-line reason. Do not edit any test in this
+  task.'
+- 'T-0168''s reviewer note needs no change: decline it as an acknowledgement.'
+created: 2026-11-10T06:55:27+0100
+max_diff_lines: 150
+timeout_min: 30
+max_turns: 40
+status: ready
+id: T-0182
+project: mein-pendel
+charter_goal: G5
+roadmap_ref: M5
+title: Record one-line decisions for the T-0164, T-0168, T-0169, T-0170, T-0174, T-0175,
+  T-0176 and T-0177 followups
+why: G5's definition of done requires a done or declined decision for every followup
+  raised in this run.
+acceptance:
+- uv run pytest -q
+- grep -q '| T-0164 |' docs/followup-decisions.md
+- grep -q '| T-0168 |' docs/followup-decisions.md
+- grep -q '| T-0169 |' docs/followup-decisions.md
+- grep -q '| T-0170 |' docs/followup-decisions.md
+- grep -q '| T-0174 |' docs/followup-decisions.md
+- grep -q '| T-0175 |' docs/followup-decisions.md
+- grep -q '| T-0176 |' docs/followup-decisions.md
+- grep -q '| T-0177 |' docs/followup-decisions.md
+allowed_paths:
+- docs/followup-decisions.md
+protected_paths:
+- src/**
+- tests/**
+- Dockerfile
+- deploy/**
+- docs/CHARTER.md
+rank: 33

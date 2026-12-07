@@ -1,0 +1,55 @@
+depends_on: []
+new_tests_required: true
+attempts: 0
+notes:
+- In site/profiles.py, first filter the station_reliability rows to stations in by_station
+  that have a non-null share. Then enumerate(start=1) over the filtered rows. Keep
+  the metric's row order and change nothing else in profiles.py.
+- Add a test that monkeypatches station_reliability (as imported in berlinbikes.site.profiles)
+  to return a row for a station id that is not in the payload, ahead of real stations.
+  Assert that the ranks are exactly 1..M with no gaps, where M is the number of ranked
+  stations. Say in the docstring that this edge case is hand-built (lesson 12).
+- 'Fix test_profiles_json_has_reliability''s ''worst first'' check: compare the payload
+  ranks with ortsteil_reliability / station_reliability''s own row order, not with
+  am+pm. Add one known-value assertion: reliability_ortsteile[0] equals the first
+  ortsteil_reliability row''s name and its rounded am and pm. Give each assertion
+  a message (lesson 7).'
+- Do not touch the analysis modules. T-0120 also edits profiles.py imports, so keep
+  your edit inside profiles_payload.
+created: 2026-11-10T21:59:02+0100
+max_diff_lines: 150
+timeout_min: 40
+max_turns: 50
+status: done
+id: T-0136
+project: berlin-bike-data
+charter_goal: G1
+roadmap_ref: M10
+title: 'Commute reliability: ranks count only stations in the payload, so ''rank N
+  of M'' never has N > M'
+why: Reviewers of T-0128 and T-0130 found the same bug. profiles_payload enumerates
+  every station_reliability row, including stations missing from by_station. Ranks
+  can then skip numbers and exceed 'of' from station_reliability_view. M10's ranking
+  must be correct before the milestone closes.
+acceptance:
+- PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_map.py
+- PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_plan.py
+allowed_paths:
+- src/berlinbikes/site/profiles.py
+- tests/test_site_map.py
+protected_paths:
+- src/berlinbikes/collector.py
+- src/berlinbikes/analysis/**
+- src/berlinbikes/site/static/**
+- src/berlinbikes/site/templates/**
+- tests/synthetic.py
+- tests/__pycache__/**
+- tests/helpers/__pycache__/**
+- '**/*.pyc'
+- pyproject.toml
+- uv.lock
+- Dockerfile
+- deploy/**
+- .github/**
+merged_sha: 96b2e25
+merged_at: 2026-11-10T22:18:46+0100

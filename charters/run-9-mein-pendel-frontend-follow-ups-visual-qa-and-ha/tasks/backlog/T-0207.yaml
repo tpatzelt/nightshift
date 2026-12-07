@@ -1,0 +1,48 @@
+depends_on: []
+new_tests_required: false
+attempts: 0
+notes:
+- 'test_before_18_makes_no_lookahead_call: after the 17:59 tick, tick 18:00 on the
+  same scheduler and assert the exact call count, so the test pins the boundary.'
+- 'test_restart_runs_again_without_duplicate_messages: build a fresh HafasClient on
+  the same Recorder instead of reading sched._hafas. test_hafas_error_for_one_stop_still_processes_the_other:
+  drop the redundant `STOP_B in stops` assert, and keep the exact count.'
+- 'tests/test_web_planned_works.py: _card must split on the card''s data-commute-id
+  attribute (lesson 13), not on ''\n </li>''. Define _card_open before its caller.
+  _RecordingClient should count calls and return an empty result, not raise.'
+- 'tests/test_visual_pages.py test_today_planned_heading_is_on_exactly_the_cards_with_works:
+  assert that no other-language reason appears anywhere in the page text, and use
+  separate names (all_reasons and reasons) for the two dicts.'
+created: 2026-11-10T11:17:46+0100
+max_diff_lines: 300
+timeout_min: 45
+max_turns: 60
+status: ready
+id: T-0207
+project: mein-pendel
+charter_goal: G4
+roadmap_ref: M4
+title: 'Tighten the planned-works scheduler, /today and visual-page tests: pin the
+  18:00 boundary, no private _hafas, a counting recorder, attribute-keyed card split,
+  whole-page other-language check'
+why: The T-0194, T-0195 and T-0196 reviewers found tests that would pass with the
+  change reverted, that reach into private state, or that split cards on literal indentation.
+acceptance:
+- uv run pytest -q tests/test_scheduler_planned.py tests/test_web_planned_works.py
+  tests/test_visual_pages.py
+- uv run pytest -q
+allowed_paths:
+- tests/test_scheduler_planned.py
+- tests/test_web_planned_works.py
+- tests/test_visual_pages.py
+protected_paths:
+- src/**
+- tests/visual_pages.py
+- tests/test_design.py
+- tests/test_web_a11y.py
+- docs/CHARTER.md
+- Dockerfile
+- deploy/**
+- pyproject.toml
+- uv.lock
+rank: 9

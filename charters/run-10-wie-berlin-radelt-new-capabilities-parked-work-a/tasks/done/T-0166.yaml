@@ -1,0 +1,39 @@
+depends_on: []
+new_tests_required: false
+attempts: 0
+notes:
+- 'In test_panel_reliability_sentence_on_synthetic_build: ''assert known, f"{name}
+  ({lang}): default station has am={view[\''am\'']} pm={view[\''pm\'']}, expected
+  both known"'', then ''want = t("map.plan.reliability", lang, **view)''.'
+- Leave the .rstrip() in the appendEbike check as it is (cosmetic, declined).
+created: 2026-11-11T02:15:42+0100
+max_diff_lines: 40
+timeout_min: 20
+max_turns: 30
+status: done
+id: T-0166
+project: berlin-bike-data
+charter_goal: G5
+roadmap_ref: M5
+title: 'tests/test_site_plan.py: drop the dead unknown branch after ''assert known''
+  in the default-station reliability test, and name am and pm in its message'
+why: Followups from the T-0144 review. After the assert, the conditional and the f-string
+  have a dead branch, and a failure does not show which value was None.
+acceptance:
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_plan.py
+allowed_paths:
+- tests/test_site_plan.py
+protected_paths:
+- src/**
+- tests/conftest.py
+- tests/synthetic.py
+- tests/fixtures/**
+- pyproject.toml
+- uv.lock
+- Dockerfile
+- deploy/**
+- .github/**
+- '**/*.pyc'
+rank: 10
+merged_sha: 57f1a21
+merged_at: 2026-11-11T04:14:35+0100

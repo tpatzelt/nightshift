@@ -1,0 +1,60 @@
+depends_on:
+- T-0021
+new_tests_required: true
+attempts: 0
+notes:
+- 'Add an `<ol class="steps-list">` to each section, describing only what the app
+  already does. Telegram: 1. create a link, 2. open it in Telegram and press Start,
+  3. come back and reload this page. ntfy: 1. install the ntfy app, 2. subscribe to
+  a topic of your choice, 3. enter the same topic here and save. Write every step
+  string in DE and EN as new i18n keys. Use no real domains other than those already
+  in the code, and give no server URL.'
+- Keep the existing buttons and forms and their tests. Add DE and EN tests that slice
+  each <section> and assert an <ol> with exactly three <li> holding the translated
+  step texts.
+- Screenshot /notifications at 360px and 1280px in light and dark mode. Save the PNGs
+  under /work, open them, and delete them before committing.
+created: 2026-10-12T16:47:24+0200
+max_diff_lines: 200
+timeout_min: 30
+max_turns: 45
+status: done
+id: T-0022
+project: mein-pendel
+charter_goal: G4
+roadmap_ref: M4
+title: 'Notifications: numbered linking steps for Telegram and ntfy'
+why: 'G4: linking instructions must be numbered steps. The Telegram and ntfy sections
+  of notifications.html show only a button or a form, with no instructions.'
+acceptance:
+- uv run pytest -q tests/test_web_notifications.py
+- uv run pytest -q
+allowed_paths:
+- src/pendel/templates/notifications.html
+- src/pendel/static/css/style.css
+- src/pendel/i18n.py
+- tests/test_web_notifications.py
+protected_paths:
+- src/pendel/app.py
+- src/pendel/engine.py
+- src/pendel/scheduler.py
+- src/pendel/runner.py
+- src/pendel/tracker.py
+- src/pendel/alternatives.py
+- src/pendel/db.py
+- src/pendel/commute.py
+- src/pendel/hafas/**
+- src/pendel/notify/**
+- src/pendel/telegram_link.py
+- src/pendel/telegram_poll.py
+- src/pendel/migrations/**
+- src/pendel/static/icons/**
+- tests/fixtures/**
+- Dockerfile
+- deploy/**
+- docs/**
+- pyproject.toml
+- uv.lock
+rank: 5
+merged_sha: 122727a
+merged_at: 2026-10-12T16:57:20+0200

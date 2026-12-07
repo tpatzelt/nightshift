@@ -1,0 +1,110 @@
+depends_on:
+- T-0079
+new_tests_required: false
+attempts: 1
+notes:
+- Append to docs/followup-decisions.md in the existing format. Do not rewrite other
+  entries.
+- 'Adopted, so record them as adopted with the task id: T-0117/T-0111 stricter visual-page
+  assertions → T-0120. T-0118 return-trip test tweaks → T-0122. T-0096/T-0097 shell-test
+  tweaks → T-0123. T-0111 PNG check excluding static/icons → done in T-0117. ''Löschen''
+  wraps at 1280 de, English footer gaps, header wider than main, English step indicator
+  wraps at 360 → already tracked by T-0045, T-0044 (parked) and T-0107, and the ''Löschen''
+  wrap should be named as an open G1 defect for the T-0084 ledger.'
+- 'Declined with a reason: the duplicated return-trip hint versus the Origin/Destination
+  lines (the hint is the M7 return-trip cue added by T-0110 and is not a layout defect).
+  T-0085 regex and len guard (cannot occur today, and list equality already pins the
+  count). T-0093 _REASON_DE/_EN move to i18n and the hard-coded prefix map (a refactor
+  beyond test precision). T-0093 message prefix wording. T-0095 docs/test-precision.md
+  line-number prose and old helper names (record whether the worker updated them,
+  else decline as doc-only). T-0097 single-line data= reflow and branch reordering
+  (charter non-goal: no reformatting a task does not require). T-0117 comment naming
+  commutes_return_aria. T-0117 the unverified wrap-line counts in docs/visual-qa/commutes.md
+  (declined: the rows are descriptive, and the wrap is not a defect).'
+- 'Each decision is one line: followup source, summary, decision, reason.'
+- "attempt 1: reviewer said revise: The diff is small, in scope (one allowed file,\
+  \ append-only), and serves G5. The gates pass. Two content defects remain. First,\
+  \ the T-0095 row records 'done' for a followup that the current docs/test-precision.md\
+  \ shows was not done, and the task told the worker to decline it in that case. Second,\
+  \ four rows use a non-terminal 'open' decision, which falls short of G5's done-or-declined\
+  \ requirement and contradicts the existing line 90. Everything else matches the\
+  \ task notes.\nBlocking, fix all of these:\n  1. docs/followup-decisions.md, T-0095\
+  \ row ('`docs/test-precision.md` line-number prose and old helper names | done |\
+  \ T-0095 moved the anchors to test names.'): this decision is wrong. The followups\
+  \ in /plan/followups.jsonl (lines 328 and 329) say that T-0095 moved the `file:line`\
+  \ anchors but left the line numbers in the prose and kept the old helper names.\
+  \ The file still shows this: docs/test-precision.md line 42 reads 'tests/test_web_today.py::_titles_in_order\
+  \ ... update its two callers (lines 842 and 921)', but the helper is now `_statuses_in_order`\
+  \ (tests/test_web_today.py:850). The task note says to record whether the worker\
+  \ updated them and otherwise decline them as doc-only. Change the row to `declined`\
+  \ with a reason such as 'Doc-only: the prose line numbers and old helper names remain,\
+  \ but the test-name anchors carry the meaning.'\n  2. docs/followup-decisions.md,\
+  \ the four new T-0111 rows marked `open` ('Löschen' wraps at 1280 in de, English\
+  \ footer gaps, Header wider than main, English step indicator wraps at 360): G5's\
+  \ definition of done needs a done or declined decision for every followup, and `open`\
+  \ is neither. The task note classes these as adopted and says to record them 'as\
+  \ adopted with the task id'. The file's existing convention for adopted items is\
+  \ `done | <task id>`, even when that task is still in the backlog (for example 'T-0054\
+  \ | Footer link spacing | done | T-0045'). Record each one as `done` with the tracking\
+  \ task id (T-0045, T-0044 parked, T-0107), and keep the wording that names the 'Löschen'\
+  \ wrap as an open G1 defect for the T-0084 ledger in the reason column. As written,\
+  \ these rows also contradict line 90, which declines the same T-0111 step-indicator\
+  \ and 'Löschen' wrap followups."
+created: 2026-11-09T19:50:58+0100
+max_diff_lines: 150
+timeout_min: 20
+max_turns: 30
+status: done
+id: T-0121
+project: mein-pendel
+charter_goal: G5
+roadmap_ref: M5
+title: Record one-line decisions for the T-0085, T-0093 to T-0097, T-0111, T-0117
+  and T-0118 followups not adopted by other tasks
+why: G5's definition of done requires a done or declined decision for every follow-up
+  raised in this run. T-0120, T-0122 and T-0123 adopt some of these followups, and
+  the rest need a recorded one-line decision.
+acceptance:
+- test -f docs/followup-decisions.md
+- grep -q 'T-0085' docs/followup-decisions.md
+- grep -q 'T-0093' docs/followup-decisions.md
+- grep -q 'T-0095' docs/followup-decisions.md
+- grep -q 'T-0111' docs/followup-decisions.md
+- grep -q 'T-0117' docs/followup-decisions.md
+- grep -q 'T-0118' docs/followup-decisions.md
+- uv run pytest -q
+allowed_paths:
+- docs/followup-decisions.md
+protected_paths:
+- src/**
+- tests/**
+- docs/CHARTER.md
+- Dockerfile
+- deploy/**
+rank: 24
+prior_blocking:
+- 'docs/followup-decisions.md, T-0095 row (''`docs/test-precision.md` line-number
+  prose and old helper names | done | T-0095 moved the anchors to test names.''):
+  this decision is wrong. The followups in /plan/followups.jsonl (lines 328 and 329)
+  say that T-0095 moved the `file:line` anchors but left the line numbers in the prose
+  and kept the old helper names. The file still shows this: docs/test-precision.md
+  line 42 reads ''tests/test_web_today.py::_titles_in_order ... update its two callers
+  (lines 842 and 921)'', but the helper is now `_statuses_in_order` (tests/test_web_today.py:850).
+  The task note says to record whether the worker updated them and otherwise decline
+  them as doc-only. Change the row to `declined` with a reason such as ''Doc-only:
+  the prose line numbers and old helper names remain, but the test-name anchors carry
+  the meaning.'''
+- 'docs/followup-decisions.md, the four new T-0111 rows marked `open` (''Löschen''
+  wraps at 1280 in de, English footer gaps, Header wider than main, English step indicator
+  wraps at 360): G5''s definition of done needs a done or declined decision for every
+  followup, and `open` is neither. The task note classes these as adopted and says
+  to record them ''as adopted with the task id''. The file''s existing convention
+  for adopted items is `done | <task id>`, even when that task is still in the backlog
+  (for example ''T-0054 | Footer link spacing | done | T-0045''). Record each one
+  as `done` with the tracking task id (T-0045, T-0044 parked, T-0107), and keep the
+  wording that names the ''Löschen'' wrap as an open G1 defect for the T-0084 ledger
+  in the reason column. As written, these rows also contradict line 90, which declines
+  the same T-0111 step-indicator and ''Löschen'' wrap followups.'
+saved_attempt: 42f78d0
+merged_sha: 715a81a
+merged_at: 2026-11-09T23:39:47+0100

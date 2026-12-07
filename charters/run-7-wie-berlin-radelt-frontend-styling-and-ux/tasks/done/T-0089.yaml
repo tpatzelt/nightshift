@@ -1,0 +1,54 @@
+depends_on: []
+new_tests_required: false
+attempts: 0
+notes:
+- This continues T-0084's saved commits. First check with `git diff --stat` against
+  the branch this task started from that they touch only tests/test_site_i18n.py.
+  This repo has no `main` branch, so never name `main` in a command.
+- In test_all_six_articles_are_single_language, replace the `marker`/`other` literals
+  and the `headings` dict with an HTMLParser collector. It records the text of each
+  <h2> inside each <article id=...> and excludes the text of the <a class="anchor">#</a>
+  child. Track nesting depth (lesson 15).
+- For each of the six article ids, assert that the stripped h2 text equals STRINGS[f'{id}.heading'][lang],
+  and that the other language's heading does not appear in that h2. First assert the
+  h2 exists, so the test cannot pass vacuously (lesson 13).
+- Reuse the existing session-scoped fixtures (built_synthetic_site via synthetic_site_dir).
+  Do not rebuild the site.
+- Break the check once locally, for example by swapping lang, confirm the test fails,
+  and record that in the commit body. The full suite is skipped as lesson 4 describes.
+created: 2026-10-12T13:15:43+0200
+max_diff_lines: 150
+timeout_min: 30
+max_turns: 40
+status: done
+id: T-0089
+project: berlin-bike-data
+charter_goal: G1
+roadmap_ref: M1
+title: 'Finish T-0084: the i18n article test checks each article''s <h2> against STRINGS[''<id>.heading''][lang]
+  with an HTMLParser instead of hard-coded heading literals'
+why: G1's definition of done needs tests that find copy from the other language. test_all_six_articles_are_single_language
+  still compares the page against hard-coded German and English heading literals.
+  If a catalog heading changes, these literals drift away from it, and they only cover
+  four of the six articles. Comparing every article's heading with i18n.STRINGS for
+  the page language pins single-language headings to the catalog. T-0084 did this
+  work but was parked only because its acceptance command named a `main` ref, which
+  does not exist in this repo (git exit 128).
+acceptance:
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_i18n.py
+allowed_paths:
+- tests/test_site_i18n.py
+protected_paths:
+- src/**
+- tests/conftest.py
+- tests/helpers/**
+- pyproject.toml
+- uv.lock
+- Dockerfile
+- deploy/**
+- '**/__pycache__/**'
+- '**/*.pyc'
+continue_from: T-0084
+rank: 0
+merged_sha: a5eb141
+merged_at: 2026-10-12T13:18:04+0200

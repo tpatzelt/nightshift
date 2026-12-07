@@ -1,0 +1,42 @@
+depends_on: []
+new_tests_required: false
+attempts: 0
+notes:
+- Move both compiled patterns directly below the imports. Add one comment saying they
+  locate the :root and dark-mode token blocks used by the G3 token test and the G5
+  contrast test. Do not change the regexes.
+- Tests only; say 'no screenshots needed' in the commit body.
+- Run the full suite once after committing, as lesson 4 says, or say in the commit
+  body why you did not.
+created: 2026-10-12T07:45:43+0200
+max_diff_lines: 20
+timeout_min: 30
+max_turns: 30
+status: done
+id: T-0070
+project: berlin-bike-data
+charter_goal: G3
+roadmap_ref: M3
+title: 'tests/helpers/svg.py: move ROOT_BLOCK_PATTERN and DARK_BLOCK_PATTERN to the
+  top of the module with a one-line comment on what they locate'
+why: The G3 token test and the G5 contrast test both read the stylesheet's :root and
+  dark token blocks through these patterns. They currently sit mid-file above css_raw_token_blocks
+  (lines 174–175), where a reader looking for module constants won't find them. Behaviour
+  is unchanged.
+acceptance:
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_contrast.py tests/test_site_layout.py
+- test -z "$(git status --porcelain)"
+allowed_paths:
+- tests/helpers/svg.py
+protected_paths:
+- src/**
+- tests/test_*.py
+- tests/conftest.py
+- '**/__pycache__/**'
+- docs/**
+- deploy/**
+- Dockerfile
+- pyproject.toml
+- uv.lock
+merged_sha: be4070b
+merged_at: 2026-10-12T08:23:03+0200

@@ -1,0 +1,53 @@
+depends_on:
+- T-0033
+new_tests_required: false
+attempts: 0
+notes:
+- Use the source_name fixture (tests/conftest.py) and the make_source/StubSource/make_collector
+  helpers (tests/helpers), all added by T-0033 or earlier. Do not redefine them.
+- Delete SOURCE_NAME and the module-level BASE_LAST_UPDATED. Derive both from source_name,
+  and pass source_name into _envelope, _part_files, _gap_rows and _single_feed_source.
+- Keep every existing test name and assertion, including the crash-during-write recovery
+  and the Berlin-day daily-feed skip.
+- While iterating, run only this test file. Run the full suite once at the end.
+- If a dott_berlin case exposes a real collector bug, do not edit src/. Mark only
+  that case xfail(strict=True) with the reason and report a followup.
+created: 2026-10-02T22:57:00+0200
+max_diff_lines: 200
+timeout_min: 40
+max_turns: 50
+status: done
+id: T-0036
+project: berlin-bike-data
+charter_goal: G1
+roadmap_ref: M1
+title: 'Dott source part 3a (rework of T-0031): run test_restart.py for both sources
+  via the shared source_name fixture'
+why: G1's definition of done requires the mid-day restart test (no duplicates, no
+  gap) to pass for the Dott source behind the same interface. test_restart.py is hard-wired
+  to nextbike_bn.
+acceptance:
+- uv run pytest -q tests/test_restart.py
+- uv run pytest -q tests/test_restart.py -k dott_berlin
+- uv run pytest -q tests/test_restart.py -k nextbike_bn
+- uv run pytest -q
+allowed_paths:
+- tests/test_restart.py
+- tests/helpers/__init__.py
+protected_paths:
+- docs/CHARTER.md
+- LICENSE
+- README.md
+- tests/fixtures/**
+- tests/conftest.py
+- src/**
+- '*.sql'
+- '*.sh'
+- '*.rb'
+- analysis/**
+- nyct2010_15b/**
+- taxi_zones/**
+- data/**
+rank: 4
+merged_sha: 857202a
+merged_at: 2026-10-02T23:45:37+0200

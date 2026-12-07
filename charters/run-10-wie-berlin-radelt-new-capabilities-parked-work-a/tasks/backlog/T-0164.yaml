@@ -1,0 +1,51 @@
+depends_on:
+- T-0156
+new_tests_required: false
+attempts: 0
+notes:
+- 'site.css line 188 repeats line 187. Make it one rule: ''.sources-table th, .sources-table
+  td, .open-data-table th, .open-data-table td { ... }''. Change no declaration.'
+- 'Merge test_open_data_table_stacks_with_data_labels_on_narrow_screens and test_phone_block_stacks_open_data_schema_cells
+  into one comment-stripped test. Keep the content: attr(data-label), clip-path and
+  var(--muted) checks. Parse the @media block into selector/body pairs, and assert
+  that the rule whose selector list contains ''details > table.open-data-table'' has
+  ''overflow-x: visible'' in its body.'
+- Wrap the ~110-character comment added by T-0158 to the module's usual width. Make
+  the failure messages of the availability, Ortsteil and station_id equality checks
+  name the page, the language and the table in the same way.
+- 'Keep next(site_dir.rglob(''site.css'')): importing _site_css from another test
+  module would couple the files. That followup is declined.'
+created: 2026-11-11T02:15:42+0100
+max_diff_lines: 120
+timeout_min: 30
+max_turns: 40
+status: ready
+id: T-0164
+project: berlin-bike-data
+charter_goal: G6
+roadmap_ref: M6
+title: 'site.css: merge the duplicate .open-data-table cell rule into the .sources-table
+  selector list; test_site_methodology.py: merge the two stacking tests and pin that
+  details > table.open-data-table gets overflow-x: visible'
+why: 'Followups from the T-0157 and T-0158 reviews. The CSS block is a word-for-word
+  copy, which lesson 15 forbids. Two tests check the same thing. Neither test ties
+  overflow-x: visible to its selector.'
+acceptance:
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_methodology.py
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_layout.py
+allowed_paths:
+- src/berlinbikes/site/static/site.css
+- tests/test_site_methodology.py
+protected_paths:
+- src/berlinbikes/analysis/**
+- src/berlinbikes/collector.py
+- src/berlinbikes/site/templates/**
+- tests/conftest.py
+- tests/fixtures/**
+- pyproject.toml
+- uv.lock
+- Dockerfile
+- deploy/**
+- .github/**
+- '**/*.pyc'
+rank: 9

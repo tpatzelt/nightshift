@@ -1,0 +1,95 @@
+depends_on: []
+new_tests_required: false
+attempts: 1
+notes:
+- docs/visual-qa.md does not exist yet (T-0159 parked and T-0174 depends on this task).
+  Create it with a heading, one sentence naming the build commands and the ns-screenshot
+  invocation, and a Markdown table whose header is exactly '| page | width | mode
+  | state | language | seen |'. Each row starts '| index.html | 360 | light | d28
+  |' and so on, matching the acceptance grep. The state is d28 (above the guard) or
+  d7 (below it).
+- 'Rows: 2 files x 2 widths x 2 modes x 2 data states = 16 unique combinations, which
+  is the acceptance count.'
+- Build both data states into site-out/d28 and site-out/d7 (never committed). If uv
+  sync or the build fails, retry once with 'uv run --offline'. If it still fails,
+  report blocked with the exact error.
+- Full-page shots plus viewport shots (--height 800) of each chart section at 360px,
+  so the SVG text is readable. Open every PNG you render, or render only those you
+  will open (lesson 8).
+- 'Check in particular: direct labels overprinting lines or the headline callout,
+  tick legibility at 360px, long German compounds in headings and callouts, and the
+  download links next to each values table.'
+- Do not fix anything. Report each defect as a followup naming the page, width, mode,
+  language, data state and defect.
+- "attempt 1: reviewer said revise: This is the first review. The diff touches only\
+  \ docs/visual-qa.md, the 16 combinations pass the acceptance grep, nothing was fixed\
+  \ (as instructed), and the worker reported its gaps honestly. The d28 observations\
+  \ match what the full-page shots show and the synthetic fixtures (BZ-C callout,\
+  \ S-EMPTY-0800 label). It is blocked because the 360px viewport shots that the task\
+  \ notes and lesson 8 both require were never taken. Without them the 360px rows\
+  \ record judgements about SVG text that can't actually be read in the evidence.\
+  \ I checked by opening the worker's own 360px full-page shot. The fix is small:\
+  \ take the viewport shots and update the 360px rows.\nBlocking, fix all of these:\n\
+  \  1. docs/visual-qa.md, all eight 360px rows (index.html and index.en.html, light\
+  \ and dark, d28 and d7): the task notes and lesson 8 both require viewport shots\
+  \ (`ns-screenshot --width 360 --height 800`) of each chart section at 360px, so\
+  \ the SVG text can be read. The worker took only full-page shots and says so. Those\
+  \ shots are 360x3988, and at that size labels and callouts cannot be checked reliably.\
+  \ One example: the net-flow chart's 'BZ-A -3.0 Räder/Std. um 7:00' callout sits\
+  \ on or next to the BZ-A and BZ-B lines in the full-page shot, but no row mentions\
+  \ it. So the 360px judgements ('no defects' for d7, and the list of collisions for\
+  \ d28) are not backed by legible evidence. To fix: take 360px viewport shots (--height\
+  \ 800, scrolled or clipped to each chart section) in light and dark, for both pages\
+  \ and both data states, and open every one. Then update the 360px 'seen' cells and\
+  \ the method sentence (it currently names only --full-page) with what those shots\
+  \ actually show, including any callout overprinting in the net-flow and Bezirk charts.\
+  \ Report each new defect as a followup."
+created: 2026-11-11T02:15:42+0100
+max_diff_lines: 150
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0160
+project: berlin-bike-data
+charter_goal: G3
+roadmap_ref: M3
+title: 'Visual QA record: index.html and index.en.html, 360px and 1280px, light and
+  dark, both data states (32 rows in docs/visual-qa.md)'
+why: G3 needs the article page checked in all eight combinations and both data states,
+  now that its CSV download links have landed. The rows record what was seen. Each
+  defect becomes its own fix task.
+acceptance:
+- test -f docs/visual-qa.md
+- test "$(grep -E '^[|] index(\.en)?\.html [|] (360|1280) [|] (light|dark) [|] (d28|d7)
+  [|]' docs/visual-qa.md | cut -d'|' -f2-5 | sort -u | wc -l)" -eq 16
+allowed_paths:
+- docs/visual-qa.md
+protected_paths:
+- src/**
+- tests/**
+- pyproject.toml
+- uv.lock
+- Dockerfile
+- deploy/**
+- .github/**
+- docs/CHARTER.md
+- '**/*.pyc'
+rank: 4
+prior_blocking:
+- 'docs/visual-qa.md, all eight 360px rows (index.html and index.en.html, light and
+  dark, d28 and d7): the task notes and lesson 8 both require viewport shots (`ns-screenshot
+  --width 360 --height 800`) of each chart section at 360px, so the SVG text can be
+  read. The worker took only full-page shots and says so. Those shots are 360x3988,
+  and at that size labels and callouts cannot be checked reliably. One example: the
+  net-flow chart''s ''BZ-A -3.0 Räder/Std. um 7:00'' callout sits on or next to the
+  BZ-A and BZ-B lines in the full-page shot, but no row mentions it. So the 360px
+  judgements (''no defects'' for d7, and the list of collisions for d28) are not backed
+  by legible evidence. To fix: take 360px viewport shots (--height 800, scrolled or
+  clipped to each chart section) in light and dark, for both pages and both data states,
+  and open every one. Then update the 360px ''seen'' cells and the method sentence
+  (it currently names only --full-page) with what those shots actually show, including
+  any callout overprinting in the net-flow and Bezirk charts. Report each new defect
+  as a followup.'
+saved_attempt: 2e24199
+merged_sha: 7400c08
+merged_at: 2026-11-11T05:44:27+0100

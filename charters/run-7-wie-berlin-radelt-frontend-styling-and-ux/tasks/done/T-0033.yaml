@@ -1,0 +1,59 @@
+depends_on:
+- T-0037
+new_tests_required: true
+attempts: 0
+notes:
+- In map.js inRange(), return String(Number(text)) so that 'h=05' maps to the option
+  value '5'.
+- Make stationLabel() (or the datalist option text) include the station's Ortsteil,
+  for example 'Name (Ortsteil)', and match search input against that full label. Any
+  new label format string goes into i18n.STRINGS in de and en (lesson 8).
+- No browser may be required in tests. Pin the behaviour with static checks on map.js
+  (that inRange normalises through Number, and that the station label uses the Ortsteil)
+  and, if the format comes from i18n, with an assertion on the page's I18N JSON.
+- Strip the Leaflet unpkg lines from a copy in site-out/shots/ and shoot map.html#station=<id>&wd=2&h=05
+  at 360px light and 1280px dark (lessons 5 and 14). Say in the commit body whether
+  the hour select shows 5.
+- T-0037 lands first and edits the same i18n.py and tests/test_site_map.py. Start
+  from main after it merges, and keep its strings.
+created: 2026-10-11T20:23:00+0200
+max_diff_lines: 150
+timeout_min: 90
+max_turns: 50
+status: done
+id: T-0033
+project: berlin-bike-data
+charter_goal: G4
+roadmap_ref: M4
+title: 'map.js hash and search robustness: normalise zero-padded wd/h hash values,
+  and add the Ortsteil to station search labels so stations with the same name can
+  be told apart'
+why: G4 says a link to 'my station' must work and the select must be searchable by
+  typing. Today inRange() accepts h=05, which matches no option, so the hour ends
+  up empty and the next hash write produces 'h='. The search datalist uses the first
+  station that matches a name, so a second station with the same name cannot be reached
+  by typing.
+acceptance:
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_map.py
+- timeout 1800 env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q -x
+allowed_paths:
+- src/berlinbikes/site/static/map.js
+- src/berlinbikes/site/i18n.py
+- src/berlinbikes/site/templates/map.html
+- tests/test_site_map.py
+protected_paths:
+- src/berlinbikes/analysis/**
+- src/berlinbikes/collector.py
+- src/berlinbikes/gbfs.py
+- src/berlinbikes/weather.py
+- src/berlinbikes/storage.py
+- src/berlinbikes/cells.py
+- src/berlinbikes/site/templates/impressum.html
+- src/berlinbikes/site/templates/datenschutz.html
+- deploy/**
+- Dockerfile
+- '**/__pycache__/**'
+- '**/*.pyc'
+rank: 5
+merged_sha: '5445649'
+merged_at: 2026-10-12T03:42:42+0200

@@ -1,0 +1,90 @@
+depends_on: []
+new_tests_required: false
+attempts: 0
+notes:
+- 'Create docs/followup-decisions.md with a table: source task, followup (short),
+  decision (declined/done), one-line reason or task id.'
+- 'Declined: T-0054 geometry script with Playwright: Playwright must stay outside
+  the project, and ns-screenshot checks cover alignment.'
+- 'Declined: T-0054 single-row wide header: a design change, not a defect. The two-row
+  header is aligned with main and footer.'
+- 'Declined: T-0048 plain <button> vs .button-primary weight difference: intended.
+  Primary actions are bold by design.'
+- 'Declined: T-0048 bold system-ui re-check: cannot be verified in the sandbox. The
+  CSS declares the bold weight, and tests pin the CSS.'
+- 'Declined: T-0048 ''Trennen'' on a pending Telegram channel: intended. notifications.html
+  shows unlink for every channel, which is the only way to cancel a pending link,
+  and the harness state is valid.'
+- 'Declined: T-0046 time and number inputs at the browser default width: cosmetic,
+  not a recorded defect, and would be a new design rule.'
+- 'Declined: T-0049 dark inactive vs paused badge similarity: they are distinguishable
+  by icon (○ vs ⏸) and label, and both meet AA contrast.'
+- 'Declined: T-0050 stack only a changed platform at 360px: the current layout is
+  readable, and changing it is restructuring that no defect requires.'
+- 'Declined: T-0050 very long platform text wider than 360px: HAFAS platform strings
+  are short. Re-checked by eye in T-0075.'
+- 'Declined: T-0051 apply --line-height-heading to h2: no wrapped h2 was recorded
+  as loose.'
+- 'Declined: T-0080 browser-level chip-toggle test: it needs Playwright in the test
+  suite, which the charter forbids.'
+- 'Declined: T-0081 real-browser bold confirmation: the sandbox font has no bold face.
+  The weight is pinned in CSS tests.'
+- 'Declined: T-0053 OK label language check: today_status_ok is ''OK'' in both languages,
+  and the other three status keys distinguish the languages.'
+- 'Declined: T-0069 and T-0087 wrap-long-lines style nits: reformatting that no task
+  requires (charter non-goal).'
+- 'Declined: T-0087 shared _hafas mock returns no departures: informational. Tests
+  that need lines override it, as T-0097 does.'
+- 'Declined: T-0081 move the notifications.md Decision paragraph: it would split the
+  table. The ledger T-0084 cites it.'
+- 'Done elsewhere: T-0054 compound selector → T-0062; T-0054 footer link spacing →
+  T-0045; T-0050/T-0051 test precision → T-0074; T-0048/T-0050/T-0051 unopened shots
+  → T-0075; T-0046/T-0059 commute-form check → T-0073; T-0049 badge dedupe and [class^=status-]
+  → T-0078.'
+- 'Done elsewhere: T-0080 bold width, checked-chip shots and setup-flow.md wording
+  → T-0091; T-0080 glyph_rules and T-0081 override loop, suffix and raw INSERT → T-0092;
+  T-0052/T-0053 today tests → T-0093; T-0057 commutes and setup-flow messages → T-0094;
+  T-0058 notifications lang and line anchors → T-0095; T-0058 footer message and T-0069
+  shell tests → T-0096; T-0087 create-error full form, new ready step and edit 503
+  → T-0097.'
+- Do not touch any other file.
+created: 2026-11-09T13:14:14+0100
+max_diff_lines: 120
+timeout_min: 20
+max_turns: 25
+status: done
+id: T-0079
+project: mein-pendel
+charter_goal: G5
+roadmap_ref: M5
+title: Record one-line decisions for declined run-9 followups in docs/followup-decisions.md
+why: G5 requires a done or declined decision for every followup raised in this run.
+  Several followups were triaged as out of scope (new features, design decisions,
+  unverifiable in the sandbox, or intended behaviour), and they need a recorded one-line
+  reason.
+acceptance:
+- uv run pytest -q
+- test -f docs/followup-decisions.md
+- grep -q 'T-0054' docs/followup-decisions.md
+- grep -q 'T-0048' docs/followup-decisions.md
+- grep -q 'T-0046' docs/followup-decisions.md
+- grep -q 'T-0049' docs/followup-decisions.md
+- grep -q 'T-0050' docs/followup-decisions.md
+- grep -q 'T-0080' docs/followup-decisions.md
+- grep -q 'T-0081' docs/followup-decisions.md
+- grep -q 'T-0087' docs/followup-decisions.md
+- grep -q 'T-0069' docs/followup-decisions.md
+allowed_paths:
+- docs/followup-decisions.md
+protected_paths:
+- src/**
+- tests/**
+- docs/CHARTER.md
+- deploy/**
+- Dockerfile
+- .github/**
+- pyproject.toml
+- uv.lock
+rank: 20
+merged_sha: 545231e
+merged_at: 2026-11-09T23:21:13+0100

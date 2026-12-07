@@ -1,0 +1,71 @@
+depends_on: []
+new_tests_required: false
+attempts: 0
+notes:
+- 'Use `git mv` for every top-level *.sql, *.sh and *.rb file and for the directories
+  analysis/, nyct2010_15b/ and taxi_zones/, moving them into upstream-nyc/ with the
+  same relative names. Make no content edits: every move must be a pure 100% rename,
+  so git counts zero changed lines. Do not move or edit anything else (data/*.csv,
+  raw_data_urls.txt, scripts/, LICENSE stay where they are). Record that choice as
+  an assumption.'
+- 'Rewrite README.md for the Berlin project: what it does (G1-G5 summary, availability
+  not trips, bike ids never stored), how to run (uv sync, uv run pytest -q, python
+  -m berlinbikes collect / weather / build-site / nightly), configuration via deploy/.bikes.env.example.
+  Add a ''Credits'' section linking https://github.com/toddwschneider/nyc-citibike-data
+  and Todd Schneider''s original post, saying the project is MIT licensed with his
+  copyright kept in LICENSE, and listing what changed: Berlin GBFS snapshots instead
+  of NYC trip CSVs, Python/DuckDB instead of PostgreSQL/R, and the upstream code preserved
+  unchanged in upstream-nyc/. Keep it concise.'
+- No secrets, real domains or LAN IPs. The public GitHub repo name from the charter
+  is fine.
+created: 2026-10-03T18:19:18+0200
+max_diff_lines: 800
+timeout_min: 30
+max_turns: 40
+status: ready
+id: T-0068
+project: berlin-bike-data
+charter_goal: G5
+roadmap_ref: M5
+title: Move the upstream NYC code unchanged into upstream-nyc/ and credit the original
+  in README.md
+why: The charter requires the upstream NYC code (*.sql, *.sh, *.rb, analysis/, nyct2010_15b/,
+  taxi_zones/) to move unchanged into upstream-nyc/, and the README to credit the
+  original and say what changed. G5's public, Reddit-ready repo needs that README.
+acceptance:
+- test -f upstream-nyc/create_schema.sql
+- test -f upstream-nyc/update_citibike_stations_data.rb
+- test -f upstream-nyc/download_raw_data.sh
+- test -d upstream-nyc/analysis
+- test -f upstream-nyc/nyct2010_15b/nyct2010.shp
+- test -f upstream-nyc/taxi_zones/taxi_zones.shp
+- test ! -e create_schema.sql
+- test ! -e analysis
+- test ! -e nyct2010_15b
+- test ! -e taxi_zones
+- grep -q 'Todd Schneider' LICENSE
+- grep -q 'toddwschneider/nyc-citibike-data' README.md
+- grep -q 'upstream-nyc/' README.md
+- uv run pytest -q
+allowed_paths:
+- '*.sql'
+- '*.sh'
+- '*.rb'
+- analysis/**
+- nyct2010_15b/**
+- taxi_zones/**
+- upstream-nyc/**
+- README.md
+protected_paths:
+- docs/CHARTER.md
+- LICENSE
+- src/**
+- tests/**
+- data/**
+- deploy/**
+- scripts/**
+- pyproject.toml
+- uv.lock
+- .python-version
+- raw_data_urls.txt
+rank: 7

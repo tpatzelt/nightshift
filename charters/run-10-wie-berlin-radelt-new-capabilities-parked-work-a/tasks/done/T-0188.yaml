@@ -1,0 +1,103 @@
+depends_on:
+- T-0182
+new_tests_required: true
+attempts: 1
+notes:
+- 'Server: format the headline value with the hourly table cell''s own value (the
+  same map_chart.hours entry), not ''%.0f''. JS: insert the profile array''s value
+  for that hour as the JSON stores it, without Math.round (lesson 11).'
+- 'Add test_headline_matches_table_value. On map.html and map.en.html with data, it
+  parses the headline <text> and the #profile-table row for the headline hour with
+  html.parser and asserts that the headline equals STRINGS[''map.headline''][lang]
+  filled with that cell''s text, with a message. Add a map.js check that the headline
+  replace no longer wraps the value in Math.round, and keep it whitespace-tolerant.'
+- Cover a .5 value with a monkeypatched or hand-built profile if the synthetic default
+  station does not reach one (lesson 13).
+- 'Take shots of map.html and map.en.html at 360 and 1280, light and dark, d28, with
+  #station=S-EMPTY-0800&wd=0&h=8. Report the headline and table values you saw.'
+- "attempt 1: reviewer said revise: Reviewed T-0188. The code change is correct and\
+  \ minimal. The server template now formats the headline with map_chart.hours[headline.hour],\
+  \ the same value the #profile-table cell prints. map.js inserts values[hour] from\
+  \ profiles.json, which is rounded to 1 decimal, without Math.round, and the JS table\
+  \ renders String(v) from the same array. Mutation check: copying the repo to /tmp\
+  \ and reverting only the template is not enough, because pytest imported berlinbikes\
+  \ from /work/src. With PYTHONPATH pointed at the reverted copy, test_headline_matches_table_value\
+  \ fails (\"headline '10 bikes at 8:00' differs from table cell '10.0'\"). The JS\
+  \ regex test also fails on the reverted map.js. The tests are meaningful, and the\
+  \ monkeypatched 2.5 case checks the half-value branch the synthetic data never reaches\
+  \ (lesson 12). Diff is 43 lines and stays within allowed_paths. No new dependencies\
+  \ or risk. I could not open my own screenshots, because the guard blocks reads outside\
+  \ /work and the reviewer must not write there, so the layout of the longer label\
+  \ is still unverified. Blocking: the charter-required visual check and report is\
+  \ missing, plus two small lesson violations (lesson 13: import inside the test;\
+  \ lesson 6: asserts without messages).\nBlocking, fix all of these:\n  1. Worker\
+  \ report / docs/visual-qa.md: the charter says every visual task checks its pages\
+  \ at 360px and 1280px in light and dark mode and reports what it saw. The task notes\
+  \ also ask for shots of map.html and map.en.html at #station=S-EMPTY-0800&wd=0&h=8\
+  \ (d28), with the headline and table values reported. The worker says it took no\
+  \ screenshots. This change alters the visible headline text: '2.5 Räder um 8:00'\
+  \ is longer than '3 Räder', and the server renders '10.0 Räder'. Take the 8 shots\
+  \ after JS has run (map.html and map.en.html × 360/1280 × light/dark) and open each\
+  \ one. Report the headline text and the 8:00 table cell seen in each, plus whether\
+  \ the label stays inside the plot. Per lesson 9, ship that as docs/visual-qa.md\
+  \ rows only if that path is allowed; otherwise put it in the report. Never commit\
+  \ the PNGs.\n  2. tests/test_site_map.py test_headline_matches_table_value: `from\
+  \ berlinbikes.site import builder` is imported inside the test body, which breaks\
+  \ lesson 13 (import at the top of the module, alphabetical). Move it into the top\
+  \ import block next to `from berlinbikes.site import build_site`. Also, the two\
+  \ asserts in test_map_js_headline_does_not_round have no failure messages, which\
+  \ breaks lesson 6. Add a message to each, e.g. 'map.js headline replace does not\
+  \ insert atHour as stored' and 'map.js headline still wraps the value in Math.round'."
+- 'attempt 1 handoff from the worker:
+
+  T-0188 done, committed; no screenshots taken'
+created: 2026-11-11T06:11:38+0100
+max_diff_lines: 100
+timeout_min: 40
+max_turns: 50
+status: done
+id: T-0188
+project: berlin-bike-data
+charter_goal: G4
+roadmap_ref: M4
+title: 'map.html and map.en.html: the profile headline prints ''2 Räder'' server-side
+  (''%.0f'', half-even) and ''3 Räder'' after map.js runs (Math.round); both must
+  print the hourly table''s value'
+why: G4 asks that chart labels be right and consistent. T-0162 found that the headline
+  says '3 bikes at 8:00' next to a 2.5 value in the hourly table. map.html formats
+  with '%.0f' and map.js with Math.round, so the label changes when JS loads, and
+  neither matches the table (lesson 11).
+acceptance:
+- PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_map.py -k headline_matches_table_value
+allowed_paths:
+- src/berlinbikes/site/templates/map.html
+- src/berlinbikes/site/static/map.js
+- tests/test_site_map.py
+protected_paths:
+- src/berlinbikes/analysis/**
+- src/berlinbikes/site/i18n.py
+- deploy/**
+- Dockerfile
+- .github/**
+rank: 11
+prior_blocking:
+- 'Worker report / docs/visual-qa.md: the charter says every visual task checks its
+  pages at 360px and 1280px in light and dark mode and reports what it saw. The task
+  notes also ask for shots of map.html and map.en.html at #station=S-EMPTY-0800&wd=0&h=8
+  (d28), with the headline and table values reported. The worker says it took no screenshots.
+  This change alters the visible headline text: ''2.5 Räder um 8:00'' is longer than
+  ''3 Räder'', and the server renders ''10.0 Räder''. Take the 8 shots after JS has
+  run (map.html and map.en.html × 360/1280 × light/dark) and open each one. Report
+  the headline text and the 8:00 table cell seen in each, plus whether the label stays
+  inside the plot. Per lesson 9, ship that as docs/visual-qa.md rows only if that
+  path is allowed; otherwise put it in the report. Never commit the PNGs.'
+- 'tests/test_site_map.py test_headline_matches_table_value: `from berlinbikes.site
+  import builder` is imported inside the test body, which breaks lesson 13 (import
+  at the top of the module, alphabetical). Move it into the top import block next
+  to `from berlinbikes.site import build_site`. Also, the two asserts in test_map_js_headline_does_not_round
+  have no failure messages, which breaks lesson 6. Add a message to each, e.g. ''map.js
+  headline replace does not insert atHour as stored'' and ''map.js headline still
+  wraps the value in Math.round''.'
+saved_attempt: 4fbd505
+merged_sha: cf8c4de
+merged_at: 2026-11-11T07:39:50+0100

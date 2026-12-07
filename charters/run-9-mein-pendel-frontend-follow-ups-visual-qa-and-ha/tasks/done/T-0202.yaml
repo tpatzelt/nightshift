@@ -1,0 +1,67 @@
+depends_on:
+- T-0199
+new_tests_required: true
+attempts: 0
+notes:
+- In commute_new.html, after the skip_holidays checkbox, add `<label for="briefing_lead_min">`
+  with the text 'Briefing vor dem Zeitfenster' / 'Briefing before the window', followed
+  by `<select id="briefing_lead_min" name="briefing_lead_min">` with one option per
+  commute.BRIEFING_LEAD_CHOICES value. The option texts are 'Aus'/'Off' for 0 and
+  '{n} Min. vorher' / '{n} min before'. Mark the stored or submitted value `selected`.
+  On a field error, add aria-invalid="true", aria-describedby="err-briefing_lead_min"
+  and `<p class="error field-error" id="err-briefing_lead_min">`, as the other fields
+  do.
+- 'app.py: parse briefing_lead_min in the create and update POST handlers. A missing
+  value means 0. A non-integer value, or one not in BRIEFING_LEAD_CHOICES, gives the
+  field error ''Bitte eine der angebotenen Zeiten wählen.'' / ''Please pick one of
+  the offered times.'' with status 400, and nothing is saved. Pass the value through
+  every render of the form (GET new, GET edit, error re-renders). GET /commutes/new
+  reads an optional briefing_lead_min query parameter and falls back to 0 when it
+  is invalid.'
+- Add every new string to both languages in i18n.py, and leave no key unused.
+- Check that the base `select` rule in style.css already gives the select a 44px target
+  and token spacing inside .commute-form. Change CSS only if it does not, and add
+  no test_design weakening.
+- 'Tests in tests/test_web_briefing.py, parametrized over de and en, asserting only
+  that language''s strings (lesson 7): the select and its five options with their
+  exact texts; ''Aus''/''Off'' selected by default; creating with 60 stores 60 (read
+  it back via db.get_commute); edit shows 60 selected and saving 120 stores 120; posting
+  30 or ''x'' gives 400, the exact error text, aria-invalid on the select, and no
+  stored change; an error re-render on another field keeps 90 selected. Find the selected
+  option with a regex scoped to the select element (lesson 5).'
+created: 2026-11-10T11:17:46+0100
+max_diff_lines: 450
+timeout_min: 60
+max_turns: 90
+status: done
+id: T-0202
+project: mein-pendel
+charter_goal: G6
+roadmap_ref: M15
+title: 'Commute form: ''Briefing vor dem Zeitfenster'' / ''Briefing before the window''
+  select on /commutes/new and /commutes/<id>/edit, validated, saved and kept on error
+  re-render, de and en'
+why: Riders need a way to opt into M15's briefing and pick its lead time, without
+  JS and in both languages.
+acceptance:
+- uv run pytest -q tests/test_web_briefing.py
+- uv run pytest -q tests/test_web_a11y.py tests/test_design.py tests/test_web_commutes.py
+- uv run pytest -q
+allowed_paths:
+- src/pendel/app.py
+- src/pendel/templates/commute_new.html
+- src/pendel/i18n.py
+- src/pendel/static/css/style.css
+- tests/test_web_briefing.py
+protected_paths:
+- src/pendel/migrations/**
+- tests/test_design.py
+- tests/test_web_a11y.py
+- docs/CHARTER.md
+- Dockerfile
+- deploy/**
+- pyproject.toml
+- uv.lock
+rank: 3
+merged_sha: dcf8624
+merged_at: 2026-11-10T14:15:58+0100

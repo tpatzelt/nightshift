@@ -1,0 +1,43 @@
+depends_on:
+- T-0089
+- T-0090
+new_tests_required: false
+attempts: 0
+notes:
+- 'Change only test_titles_come_from_catalog: take built_empty_site (from conftest.py)
+  instead of site, and use page_url(page, lang) from berlinbikes.site.builder.'
+- Leave the `site` fixture and the _en helper alone, because other tests use them.
+- Add a one-line comment on _Title saying it collects every <title>, so that the len
+  == 1 check also catches a duplicate.
+created: 2026-10-12T13:09:26+0200
+max_diff_lines: 40
+timeout_min: 20
+max_turns: 30
+status: done
+id: T-0086
+project: berlin-bike-data
+charter_goal: G1
+roadmap_ref: M1
+title: 'i18n title test: reuse the session-scoped built_empty_site fixture and builder.page_url
+  instead of rebuilding the site per case and an inline file-name expression'
+why: Followup from the T-0078 reviewer. test_titles_come_from_catalog rebuilds the
+  site for each of its 10 cases through the function-scoped `site` fixture (lesson
+  11). It also builds the English file name inline, although berlinbikes.site.builder.page_url
+  already does this and raises on an unknown language.
+acceptance:
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_i18n.py -k titles_come_from_catalog
+allowed_paths:
+- tests/test_site_i18n.py
+protected_paths:
+- src/**
+- tests/conftest.py
+- tests/helpers/**
+- '**/__pycache__/**'
+- '**/*.pyc'
+- pyproject.toml
+- uv.lock
+- Dockerfile
+- deploy/**
+rank: 1
+merged_sha: 53601f0
+merged_at: 2026-10-12T13:35:31+0200

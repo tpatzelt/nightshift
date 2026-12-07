@@ -1,0 +1,53 @@
+depends_on:
+- T-0203
+new_tests_required: true
+attempts: 0
+notes:
+- 'Add two scenarios to tests/visual_pages.py: ''commute-edit-briefing'' (the edit
+  page of a commute with briefing_lead_min=120) and ''commutes-briefing'' (one off
+  card, one card at 45, and one card at 120 with a 40-character German label). Add
+  tests to tests/test_visual_pages.py that the edit scenario has exactly one selected
+  option, value 120, in the select, and that each briefing card''s dd text is exact
+  per language, split by data-commute-id.'
+- Screenshot commute-edit-briefing and commutes-briefing at 360 and 1280, light and
+  dark, de and en (16 shots) with ns-screenshot and explicit .shots/ paths (lesson
+  1). Open every shot (lesson 2) and write one row per shot (lesson 3). Check that
+  the select is not clipped at 360, that the label and select stack with token spacing,
+  that the dd does not overflow, and the dark-mode contrast.
+- 'Audit only: file each defect as a followup and a defects.md row (lesson 8); do
+  not fix it here. Never commit screenshots.'
+created: 2026-11-10T11:17:46+0100
+max_diff_lines: 350
+timeout_min: 60
+max_turns: 90
+status: ready
+id: T-0204
+project: mein-pendel
+charter_goal: G6
+roadmap_ref: M15
+title: Visual check of the briefing select and the 'Briefing' card row on new commute-edit-briefing
+  and commutes-briefing scenarios, 360px and 1280px, light and dark, de and en
+why: M15's exit criteria and G1 require the form and /commutes to be checked by eye
+  in all eight combinations once the briefing UI exists.
+acceptance:
+- uv run python tests/visual_pages.py .shots/pages && test -f .shots/pages/commute-edit-briefing.de.html
+  && test -f .shots/pages/commute-edit-briefing.en.html && test -f .shots/pages/commutes-briefing.de.html
+  && test -f .shots/pages/commutes-briefing.en.html
+- uv run pytest -q tests/test_visual_pages.py
+- uv run pytest -q
+allowed_paths:
+- tests/visual_pages.py
+- tests/test_visual_pages.py
+- docs/visual-qa/commutes.md
+- docs/visual-qa/setup-flow.md
+- docs/visual-qa/defects.md
+protected_paths:
+- src/**
+- tests/test_design.py
+- tests/test_web_a11y.py
+- docs/CHARTER.md
+- Dockerfile
+- deploy/**
+- pyproject.toml
+- uv.lock
+rank: 5

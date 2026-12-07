@@ -1,0 +1,57 @@
+depends_on: []
+new_tests_required: true
+attempts: 0
+notes:
+- 'Add role="table" to each `<table tabindex="0">` inside <details> in index.html
+  (six of them) and to `<table id="profile-table" tabindex="0">` in map.html. Do not
+  add roles to rows or cells: those keep their default display. Make no CSS change.'
+- Extend _DetailsTableParser in tests/test_site_layout.py to record the outer table's
+  role in its dict. Update the three unit tests' expected dicts to match. Make test_tables_inside_details_are_focusable_named_scroll_regions
+  also assert table['role'] == 'table'. Break it once locally by removing one role,
+  confirm it fails, and say so in the commit body (lesson 13).
+- 'tests/test_site_map.py checks #profile-table''s tabindex by attribute through _TableFinder,
+  so adding an attribute does not break it. Do not edit that file.'
+- No visual change, so no screenshots are needed. Say that in the commit body.
+- Follow lessons 1–4.
+created: 2026-10-12T12:37:33+0200
+max_diff_lines: 120
+timeout_min: 45
+max_turns: 40
+status: done
+id: T-0081
+project: berlin-bike-data
+charter_goal: G5
+roadmap_ref: M5
+title: 'Fallback tables inside <details> and #profile-table keep table semantics under
+  display:block: explicit role="table", pinned by the layout test'
+why: 'G5 accessibility: site.css sets `details > table { display: block; overflow-x:
+  auto }`, so the narrow-screen scroll works. Some browser and screen-reader pairs
+  (notably Safari with VoiceOver) drop a table''s semantics when its display is changed.
+  The methodology sources table was fixed with explicit ARIA roles in T-0062, and
+  the T-0062 worker and reviewer both flagged that #profile-table and the article''s
+  fallback tables have the same issue. Only the <table> box changes display, so role="table"
+  on each of those tables restores the semantics.'
+acceptance:
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_layout.py
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_map.py
+- test -z "$(git status --porcelain)"
+allowed_paths:
+- src/berlinbikes/site/templates/index.html
+- src/berlinbikes/site/templates/map.html
+- tests/test_site_layout.py
+protected_paths:
+- src/berlinbikes/site/static/site.css
+- src/berlinbikes/analysis/**
+- src/berlinbikes/collector.py
+- src/berlinbikes/gbfs.py
+- src/berlinbikes/weather.py
+- src/berlinbikes/storage.py
+- src/berlinbikes/cells.py
+- deploy/**
+- Dockerfile
+- '**/__pycache__/**'
+- src/berlinbikes/site/templates/impressum.html
+- src/berlinbikes/site/templates/datenschutz.html
+rank: 1
+merged_sha: 333bce6
+merged_at: 2026-10-12T13:07:12+0200

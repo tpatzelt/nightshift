@@ -1,0 +1,53 @@
+depends_on: []
+new_tests_required: false
+attempts: 0
+notes:
+- 'In scheduler.py, change only the _maybe_run_lookahead docstring: the date is marked
+  done before the pass runs, so a HAFAS failure is not retried that evening. Make
+  no code change.'
+- 'Append one table row per followup to docs/followup-decisions.md. Done rows cite
+  their task: sort order, ''ab'' wording, exact keys, reason_en and messages → T-0206;
+  18:00 boundary, private _hafas, redundant assert, _card split, _RecordingClient
+  and other-language page check → T-0207; docstring → T-0208; secondary-button border
+  → T-0205; scheduler and /today wiring and planned-works visual QA → T-0194, T-0195
+  and T-0196.'
+- 'Declined, with a one-line reason each: retrying failed lookahead groups (the work
+  is announced again the next evening, within the 7-day horizon); over-fetching for
+  wide windows (accepted by the worker; at most one call per stop and date); pruning
+  ended planned_works rows (/today already filters them; housekeeping only); hashing
+  id-less remark keys (fixtures and BVG remarks carry ids; revisit if seen); making
+  the tracker helpers public (no third caller yet; T-0201 is the third and may revisit);
+  the ruff format and long lines (charter non-goal: no reformatting a task does not
+  require); the naive-now assert (the documented contract); moving the .planned-works
+  CSS rule (no reformatting); the en long-word check (de covers the wrap risk); the
+  ''none new'' row wording (doc wording only); the trailing ''.'' in de templates
+  (noted; T-0200 builds its own sentences); the cap and order coming from T-0193 (an
+  integration check, accepted).'
+created: 2026-11-10T11:17:46+0100
+max_diff_lines: 150
+timeout_min: 30
+max_turns: 45
+status: ready
+id: T-0208
+project: mein-pendel
+charter_goal: G5
+roadmap_ref: M5
+title: Fix the _maybe_run_lookahead docstring to describe mark-first, and record one-line
+  decisions for the T-0192 to T-0196 and T-0188 followups
+why: G5 requires a done or declined decision for every followup raised in this run.
+  The T-0194 reviewer found a docstring that contradicts the code.
+acceptance:
+- uv run pytest -q
+- grep -q 'T-0194' docs/followup-decisions.md
+- grep -q 'T-0196' docs/followup-decisions.md
+allowed_paths:
+- src/pendel/scheduler.py
+- docs/followup-decisions.md
+protected_paths:
+- tests/**
+- docs/CHARTER.md
+- Dockerfile
+- deploy/**
+- pyproject.toml
+- uv.lock
+rank: 27

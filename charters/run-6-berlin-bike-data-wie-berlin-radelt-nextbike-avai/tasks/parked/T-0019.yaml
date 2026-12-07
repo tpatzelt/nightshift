@@ -1,0 +1,109 @@
+depends_on:
+- T-0020
+- T-0002
+- T-0011
+new_tests_required: true
+attempts: 2
+notes:
+- 'Add the httpx runtime dependency (uv add httpx). Write one commit whose message
+  body justifies it: it is the charter''s preferred HTTP client, and its MockTransport
+  replays the fixtures offline.'
+- Import Backoff, Clock and FakeClock from berlinbikes.backoff (T-0020, the rework
+  of parked T-0018). Do not reimplement them, and do not edit backoff.py.
+- 'GbfsClient(root_url, user_agent, transport=None, clock): discover() reads gbfs.json
+  and picks the language block that contains the feeds (the recorded fixture uses
+  ''de''; fall back to the first language block). fetch(feed_name) returns the parsed
+  JSON dict, plus last_updated and ttl.'
+- 'ttl: expose next_due(feed) = max(last_updated + ttl, fetched_at + min_interval)
+  and should_fetch(feed). The poll interval is max(configured interval, ttl). Do not
+  build the scheduling loop here; that is T-0006.'
+- 'Errors: a connection error, a timeout, 429, 5xx or invalid JSON raises a FeedError
+  that carries the status and the Retry-After parsed with berlinbikes.backoff.parse_retry_after.
+  The client exposes backoff_delay(feed) from a per-feed Backoff that is reset on
+  success. The client itself never sleeps or loops.'
+- Tests replay tests/fixtures/gbfs/nextbike_bn/*.json through httpx.MockTransport
+  (map the request URL path to a fixture file). Assert the User-Agent header equals
+  Settings.user_agent on every request, that discovery resolves all four required
+  feeds, and the ttl/next_due math with FakeClock. Assert that 503, 429 with Retry-After,
+  and garbage bodies raise FeedError with growing backoff.
+- Never log free_bike_status payloads or bike ids. Log only feed name, status and
+  timing. Add a caplog test with a sentinel bike_id.
+- 'Budget: keep the tests table-driven, and avoid exploratory live calls. The fixtures
+  already exist. This task replaces parked T-0003.'
+- 'attempt 1: reviewer said revise: The diff serves G1/M1, stays within allowed_paths,
+  leaves backoff.py alone, adds a justified httpx dependency, and passes the gates.
+  It still needs these fixes before approval:
+
+
+  1. The User-Agent test does not use Settings.user_agent. The task says to assert
+  the header ''equals Settings.user_agent on every request''. The test checks a hard-coded
+  USER_AGENT constant instead, so nothing ties the client to config. Commit 228b931''s
+  message also claims that ''every request carries Settings.user_agent'', which is
+  not true. Build a Settings with Settings.from_env({...BIKES_USER_AGENT...}), pass
+  settings.user_agent to the client, and assert against it.
+
+
+  2. Backoff is reset too early. In gbfs.py, _request calls backoff.reset() and clears
+  _last_delay as soon as the body parses as JSON. That happens before fetch() checks
+  the envelope and before discover() checks the language blocks and required feeds.
+  If a feed keeps returning valid JSON with a bad envelope (missing last_updated or
+  ttl), or a gbfs.json with missing feeds, it resets and then fails on every call.
+  The FeedError then always has attempts=1 and the delay never grows, so the client
+  does not back off on errors as G1 requires. Reset only after full success: at the
+  end of fetch() and discover(). Add a table case for an invalid envelope that asserts
+  attempts goes [1, 2].
+
+
+  3. The tests never show the backoff delay growing. The error test asserts only attempts==[1,
+  2] and delay > 0. The reset test asserts only backoff_delay()==0.0, which passes
+  just because _last_delay is popped, even if Backoff.reset() were never called. backoff_factory
+  was added ''for deterministic test injection'' but no test uses it. Either use it,
+  for example with Backoff(rng=SeededOrFixedRandom), to assert delays that actually
+  grow and are capped, or remove it. In the reset test, cause one more failure after
+  the success and assert attempts == 1.
+
+
+  4. Minor: discover() calls payload.get on whatever JSON comes back. A JSON array
+  or string at the root raises AttributeError instead of FeedError. Guard it with
+  an isinstance(payload, dict) check that routes to _fail. fetch() also accepts any
+  status >= 400, beyond the 429/5xx the task named. Treating that as FeedError is
+  acceptable, but record it as an assumption.'
+- "attempt 2: gate failures:\n  - diff is 627 lines, limit is 450"
+created: 2026-10-02T07:57:01+0200
+max_diff_lines: 450
+timeout_min: 45
+max_turns: 60
+status: parked
+id: T-0019
+project: berlin-bike-data
+charter_goal: G1
+roadmap_ref: M1
+title: 'GBFS client: gbfs.json discovery, ttl-aware fetching, configured User-Agent,
+  errors routed to backoff (second half of parked T-0003)'
+why: G1 requires the collector to resolve feeds from gbfs.json, respect each feed's
+  ttl, send the descriptive User-Agent from config, and back off on errors. The parked
+  T-0003 ran out of turns. This rework reuses T-0018's backoff and Clock, so it covers
+  only the HTTP client.
+acceptance:
+- uv run pytest -q tests/test_gbfs_client.py
+- uv run pytest -q
+allowed_paths:
+- src/berlinbikes/gbfs.py
+- tests/test_gbfs_client.py
+- pyproject.toml
+- uv.lock
+protected_paths:
+- docs/CHARTER.md
+- LICENSE
+- README.md
+- tests/fixtures/**
+- '*.sql'
+- '*.sh'
+- '*.rb'
+- analysis/**
+- nyct2010_15b/**
+- taxi_zones/**
+- data/**
+- src/berlinbikes/backoff.py
+rank: 1
+park_reason: "gate failures:\n  - diff is 627 lines, limit is 450"

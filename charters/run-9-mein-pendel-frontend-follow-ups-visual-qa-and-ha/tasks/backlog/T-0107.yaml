@@ -1,0 +1,50 @@
+depends_on:
+- T-0089
+- T-0098
+new_tests_required: false
+attempts: 0
+notes:
+- Render commute-new and commute-new-errors-checked at 360, light and dark, en and
+  de, and open each shot. Find the root cause in the .steps rules (selector and property,
+  lesson 10).
+- 'Wrapping a list of steps onto two lines at 360px is acceptable if each step stays
+  whole, the numbers stay aligned and nothing overprints. In that case, record ''Decision:
+  accepted'' with the reason in setup-flow.md and change no code. Fix it in style.css,
+  with token spacing only, only if a step label breaks mid-item, overprints or misaligns.
+  Then pin the fix in a test (lesson 13) and confirm it in before and after shots,
+  which must include 1280.'
+- In setup-flow.md, also add a one-line cross-reference saying the off-centre unchecked
+  chip label is decided in docs/visual-qa/commutes.md (T-0101) and is not open.
+- One line per opened shot, with a detail specific to each (lessons 2 and 3).
+created: 2026-11-09T18:18:21+0100
+max_diff_lines: 150
+timeout_min: 40
+max_turns: 60
+status: ready
+id: T-0107
+project: mein-pendel
+charter_goal: G1
+roadmap_ref: M1
+title: 'Decide or fix: the step indicator wraps ''3. Save commute'' onto a second
+  line on commute-new, 360px, light and dark, en'
+why: G1 needs every audited defect to have a merged fix or a recorded decision. T-0100's
+  audit found that the English step indicator wraps at 360px but the German one does
+  not. No task covers it. T-0101's reviewer also asked for a cross-reference to the
+  off-centre chip decision in setup-flow.md.
+acceptance:
+- uv run pytest -q
+- uv run pytest -q tests/test_design.py tests/test_web_a11y.py
+- grep -q 'T-0107' docs/visual-qa/setup-flow.md
+allowed_paths:
+- src/pendel/static/css/style.css
+- tests/test_design.py
+- docs/visual-qa/setup-flow.md
+protected_paths:
+- src/pendel/*.py
+- src/pendel/templates/**
+- tests/fixtures/**
+- tests/test_web_a11y.py
+- Dockerfile
+- deploy/**
+- docs/CHARTER.md
+rank: 7

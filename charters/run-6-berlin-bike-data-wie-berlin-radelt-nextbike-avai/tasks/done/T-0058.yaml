@@ -1,0 +1,105 @@
+depends_on:
+- T-0056
+new_tests_required: true
+attempts: 1
+notes:
+- Reuse the SVG chart and <figure>/<table> fallback helper from T-0056 in src/berlinbikes/site/.
+  Add a horizontal bar variant if needed. Do not duplicate the line-chart code.
+- In index.html, add a DE/EN section that calls berlinbikes.analysis.empty.morning_shortage(con).
+  Show share_empty_at_0800 as a percentage in a headline sentence, then a bar chart
+  of the top 10 stations by empty_minutes_per_day in the morning window (station_id,
+  ortsteil), followed by a <table> with the same rows. Always show 'based on N full
+  days'. If the status is insufficient_data, render NOT_ENOUGH_DATA_MESSAGE with full_days
+  instead of the headline and the chart.
+- Bars use theme colours through CSS custom properties (var(--accent) etc.). The svg
+  uses a viewBox, no fixed px width, role='img' and an aria-label. No JS.
+- 'tests/test_site_shortage.py: build from synthetic_data_dir into tmp_path and parse
+  with html.parser. Assert that the first data row of the shortage table is tests.synthetic.EMPTY_STATION_ID
+  (''S-EMPTY-0800'') with ortsteil ''OT-C1'', that the svg is inside a <figure> with
+  a figcaption and is followed by a <table>, and that the headline percentage matches
+  morning_shortage(connect(synthetic_data_dir)).rows[''share_empty_at_0800''] at the
+  rounding you display. Also build from an empty data dir and assert the not-enough-data
+  message is shown for this section and there is no shortage svg.'
+- 'attempt 1: reviewer said revise: The section is well built: it changes only allowed
+  paths, the SVG uses a viewBox with role=img and an aria-label, bars use var(--accent),
+  there is no JS, and the figure/figcaption/table fallback is in place. The tests
+  are real: they parse the HTML, check the first row is S-EMPTY-0800 / OT-C1, check
+  the headline against morning_shortage() at 1-decimal rounding, and cover the empty
+  data dir. They would fail if the change were reverted.
+
+
+  One problem blocks approval. On real data, the build will crash once 14 full days
+  are collected:
+
+  - In charts.py, shortage_chart() runs `round(result.rows["share_empty_at_0800"]
+  * 100, 1)` with no None check.
+
+  - morning_shortage() computes that share as `AVG(...)` over snapshots where `local_time
+  = TIME ''08:00:00''` exactly.
+
+  - The collector sets snapshot_ts from the feed''s `last_updated` (collector.py:318),
+  which has arbitrary seconds. Real snapshots will almost never land on exactly 08:00:00,
+  so the AVG will be NULL and the share None.
+
+  - `None * 100` raises TypeError, which breaks build_site() and takes down the whole
+  nightly rebuild. The synthetic data hides this because its snapshots fall on the
+  exact 2-minute grid.
+
+
+  Required fix, within src/berlinbikes/site/** and the test file: if share_empty_at_0800
+  is None, set share_pct=None and leave out the headline (or show the not-enough-data
+  message), but still render the bar chart and table. Add a test that monkeypatches
+  morning_shortage, or builds a dataset with no exact 08:00 snapshot, and asserts
+  build_site() succeeds without a headline. The analysis code''s exact-08:00 match
+  is a separate G3 issue outside this task''s allowed paths. Raise it as a follow-up,
+  for example: match the nearest snapshot at or before 08:00.
+
+
+  Minor, optional:
+
+  - The aria-label hardcodes the 10 stations and Mo–Fr 7:30–8:30, while the figcaption
+  uses bars|length. Consider building the label from SHORTAGE_TOP_N and MORNING_WINDOW.
+
+  - The no-svg assertion in the empty-data test checks the whole page rather than
+  the shortage section only. That is acceptable today, but it is fragile.'
+created: 2026-10-03T15:35:48+0200
+max_diff_lines: 350
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0058
+project: berlin-bike-data
+charter_goal: G4
+roadmap_ref: M4
+title: 'Article page: 8:00 morning-shortage headline and top empty stations as plain
+  SVG bars with a table fallback'
+why: G4's article needs the charts behind G3, and the 8:00 morning shortage is the
+  charter's headline finding. morning_shortage() and empty_minutes_by_station() are
+  done. The article must show their numbers, updated automatically, and every chart
+  needs a table fallback that an accessibility test checks.
+acceptance:
+- uv run pytest -q tests/test_site_shortage.py
+- uv run pytest -q
+allowed_paths:
+- src/berlinbikes/site/**
+- tests/test_site_shortage.py
+protected_paths:
+- docs/CHARTER.md
+- LICENSE
+- README.md
+- tests/fixtures/**
+- tests/synthetic.py
+- tests/conftest.py
+- src/berlinbikes/analysis/**
+- pyproject.toml
+- uv.lock
+- '*.sql'
+- '*.sh'
+- '*.rb'
+- analysis/**
+- nyct2010_15b/**
+- taxi_zones/**
+- data/**
+rank: 4
+merged_sha: 84b93d5
+merged_at: 2026-10-03T18:12:12+0200

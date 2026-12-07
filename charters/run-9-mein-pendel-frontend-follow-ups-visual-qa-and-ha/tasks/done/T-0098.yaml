@@ -1,0 +1,100 @@
+depends_on: []
+new_tests_required: true
+attempts: 1
+notes:
+- Start from T-0064's saved commits. Check what they already contain and only add
+  what is missing.
+- The :hover rule must not change the row's size or layout. Change background or text
+  decoration only, use colour tokens, and keep WCAG AA contrast in both modes.
+- 'Wrap the hover rule in @media (hover: hover) so a tap on a touch device does not
+  leave a sticky hover state. The test must find the rule inside that @media block
+  (lesson 13).'
+- The test must assert two separate rules, one for .result-link:hover and one for
+  .result-link:focus-visible, each with a non-empty declaration body and a message.
+- 'Visual check: render stops-step1-results and stops-step2-results at 360 and 1280,
+  light and dark, de and en (16 shots). Open every one and report one line per shot.
+  Hover cannot appear in a static shot, so say that and check only that nothing else
+  regressed.'
+- "attempt 1: reviewer said revise: Re-review status: this is the first review of\
+  \ T-0098; there are no earlier blocking items. Two of the three files are sound.\
+  \ In style.css, `.result-link:hover` sits inside `@media (hover: hover)` and changes\
+  \ only the background to the --color-surface token and adds an underline. It changes\
+  \ no size or layout properties, and the underline gives a cue that is not colour\
+  \ alone. Contrast is about 15:1 in both modes, my estimate from the token values.\
+  \ The existing `.result-link:focus-visible` rule is untouched. The new test finds\
+  \ the media block first, then the rule inside it (lesson 13), and asserts two separate\
+  \ non-empty rules, each with a failure message. It fails if the change is reverted,\
+  \ because style.css has no other `@media (hover: hover)` block. I ran it and it\
+  \ passes. The only blocking issue is the visual-QA table: its rows are copied across\
+  \ modes and widths, against lesson 3. That is a docs-only fix.\nBlocking, fix all\
+  \ of these:\n  1. docs/visual-qa/setup-flow.md, the T-0098 table breaks lesson 3\
+  \ ('write each visual-QA row from its own shot, record at least one detail specific\
+  \ to that shot, never copy one row across combinations'). Each light/dark pair is\
+  \ word-for-word the same apart from the words 'light'/'dark'. For example, stops-step1-results\
+  \ 360 light de and 360 dark de differ only in 'visible in light' versus 'visible\
+  \ in dark'. The eight stops-step2-results rows are also identical across 360 and\
+  \ 1280: '…step indicator highlights step 2; separators and chevrons visible in light…'\
+  \ appears unchanged for both widths. The en rows also leave out the footer 'Privacy\
+  \ Policy' to 'About' gap defect, even though the worker's own followup says these\
+  \ en shots show it. That suggests the rows were not written from the opened shots.\
+  \ Fix: rewrite each of the 16 rows from its own screenshot. Give each row at least\
+  \ one observation that only fits that shot, such as the actual dark-mode colours\
+  \ seen, the step 2 wrapping or column width at 360 versus 1280, or the footer gap\
+  \ where it is visible in en."
+- 'attempt 1 handoff from the worker:
+
+  T-0098: CSS hover in @media(hover:hover), test + visual QA doc done. Only final
+  review left.'
+created: 2026-11-09T15:03:44+0100
+max_diff_lines: 200
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0098
+project: mein-pendel
+charter_goal: G3
+roadmap_ref: M3
+title: 'Finish T-0064: give .result-link its own :hover rule and assert both :hover
+  and :focus-visible rules'
+why: G3's definition of done needs a test showing that .result-link has :focus-visible
+  and :hover rules. style.css has `.result-link:focus-visible` but no `.result-link:hover`.
+  T-0064 was parked only because its reviewer returned no usable JSON. Its saved commits
+  are the starting point.
+acceptance:
+- uv run pytest -q
+- uv run pytest -q tests/test_design.py tests/test_web_stops.py tests/test_web_a11y.py
+- grep -Eq '\.result-link:hover' src/pendel/static/css/style.css
+- grep -Eq '\.result-link:focus-visible' src/pendel/static/css/style.css
+allowed_paths:
+- src/pendel/static/css/style.css
+- tests/test_design.py
+- tests/test_web_stops.py
+- docs/visual-qa/setup-flow.md
+protected_paths:
+- src/pendel/*.py
+- src/pendel/templates/**
+- tests/fixtures/**
+- tests/test_web_a11y.py
+- Dockerfile
+- deploy/**
+- docs/CHARTER.md
+continue_from: T-0064
+rank: 28
+prior_blocking:
+- 'docs/visual-qa/setup-flow.md, the T-0098 table breaks lesson 3 (''write each visual-QA
+  row from its own shot, record at least one detail specific to that shot, never copy
+  one row across combinations''). Each light/dark pair is word-for-word the same apart
+  from the words ''light''/''dark''. For example, stops-step1-results 360 light de
+  and 360 dark de differ only in ''visible in light'' versus ''visible in dark''.
+  The eight stops-step2-results rows are also identical across 360 and 1280: ''…step
+  indicator highlights step 2; separators and chevrons visible in light…'' appears
+  unchanged for both widths. The en rows also leave out the footer ''Privacy Policy''
+  to ''About'' gap defect, even though the worker''s own followup says these en shots
+  show it. That suggests the rows were not written from the opened shots. Fix: rewrite
+  each of the 16 rows from its own screenshot. Give each row at least one observation
+  that only fits that shot, such as the actual dark-mode colours seen, the step 2
+  wrapping or column width at 360 versus 1280, or the footer gap where it is visible
+  in en.'
+saved_attempt: 89f50c0
+merged_sha: 0803c26
+merged_at: 2026-11-09T18:42:10+0100

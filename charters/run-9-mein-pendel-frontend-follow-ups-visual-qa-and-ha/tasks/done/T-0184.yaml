@@ -1,0 +1,62 @@
+depends_on: []
+new_tests_required: true
+attempts: 0
+notes:
+- T-0183 was superseded by the merged T-0190, so this task no longer waits on it.
+- 'Add a rule for `.recent-alerts .alert-state` with `flex-basis: 100%` (or an equivalent
+  that always starts the state on a new line). Do not change font size or colour:
+  the muted alert text measures 7.46:1 light (#555 on #fff) and 7.01:1 dark (#a8a8a8
+  on #1e1e1e), so AA holds.'
+- Add test_recent_alert_state_starts_its_own_line to tests/test_design.py. Locate
+  the rule by its selector first (lesson 12) and give the assert a message.
+- Before the fix, render today-alerts at 1280 in light mode (de) and confirm the defect
+  by eye. After the fix, render and open all eight combinations of today-alerts (360/1280
+  × light/dark × de/en), one line each in docs/visual-qa/today.md under a 'Re-check
+  (T-0184)' heading (lessons 1-3 and 10).
+- 'In docs/visual-qa/defects.md, move the state-placement row from ''Open (T-0180)''
+  to fixed, citing T-0184, the selector and the test name. Move the line-name-twice
+  row to fixed, citing T-0190. If the orphan-word row (''15.'' / ''platform 15.''
+  at 1280) is missing, add it as ''Decision: normal text wrapping, not a defect''.
+  In the faint-alert-text row, replace the stale ''not investigated … Contrast ratio
+  not measured'' root-cause cell with the measured ratios from T-0191.'
+- The gate does not keep .shots/ between acceptance commands, so the render and the
+  test -f checks run in one &&-joined command (lesson 15).
+created: 2026-11-10T10:07:12+0100
+max_diff_lines: 250
+timeout_min: 45
+max_turns: 90
+status: done
+id: T-0184
+project: mein-pendel
+charter_goal: G1
+roadmap_ref: M1
+title: 'Fix: on today-alerts at 1280px, light and dark, de and en, the alert state
+  (''✓ Behoben …'' / ''✓ Resolved …'') sits on its own line for one alert and inline
+  after the reason for another; put it on its own line in every row'
+why: 'T-0180 saw by eye that state placement changes from row to row inside one card
+  (defects.md, Open T-0180). Root cause: `.recent-alerts li` is a wrapping flex row,
+  so a short reason and the state share a line while a long reason pushes the state
+  down. Giving `.recent-alerts .alert-state` its own full-width line makes every row
+  read the same.'
+acceptance:
+- uv run pytest -q tests/test_design.py -k test_recent_alert_state_starts_its_own_line
+- uv run pytest -q
+- uv run python tests/visual_pages.py .shots/pages && test -f .shots/pages/today-alerts.de.html
+  && test -f .shots/pages/today-alerts.en.html
+allowed_paths:
+- src/pendel/static/css/style.css
+- tests/test_design.py
+- docs/visual-qa/today.md
+- docs/visual-qa/defects.md
+protected_paths:
+- deploy/**
+- Dockerfile
+- docs/CHARTER.md
+- pyproject.toml
+- uv.lock
+- src/pendel/templates/**
+- src/pendel/app.py
+- tests/test_web_a11y.py
+rank: 0
+merged_sha: 3db5e59
+merged_at: 2026-11-10T10:36:21+0100

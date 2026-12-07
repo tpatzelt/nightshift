@@ -1,0 +1,53 @@
+depends_on: []
+new_tests_required: true
+attempts: 0
+notes:
+- Create tests/test_site_label_boxes.py using the session fixture synthetic_data_dir.
+  For each chart builder in charts.py (availability_chart, bezirk_availability_chart,
+  flow_chart, shortage_chart, weather_effect_chart, footprint_chart, map_profile_chart
+  for the default station), collect every direct series or segment label and the headline
+  callout. Compute each box with charts.text_box, and assert pairwise that charts.boxes_intersect
+  is False. Every message names the chart and both labels' texts (lesson 7). Tick
+  labels are not direct labels.
+- 'Also cover both languages if label text length depends on the language: use the
+  longer of the de and en strings for chars.'
+- Add one hand-built case where two labels share a position, and assert that the helper
+  reports the collision, so the test cannot pass vacuously (lesson 12).
+- If a real collision shows up, fix it in charts.py with the smallest placement change
+  and keep every existing chart test passing. Run tests/test_site_charts.py as well
+  in that case.
+created: 2026-11-11T02:15:42+0100
+max_diff_lines: 250
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0163
+project: berlin-bike-data
+charter_goal: G4
+roadmap_ref: M4
+title: 'One test across every server-rendered chart: no two direct labels, and no
+  label and the headline callout, have intersecting boxes'
+why: G4's definition of done needs a test that no two direct labels in a chart, and
+  no label and headline callout, overlap, computed from their coordinates. Today only
+  some charts have their own collision test (shortage, footprint, weather). There
+  is no check that covers every chart.
+acceptance:
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_label_boxes.py
+allowed_paths:
+- tests/test_site_label_boxes.py
+- src/berlinbikes/site/charts.py
+protected_paths:
+- src/berlinbikes/analysis/**
+- src/berlinbikes/collector.py
+- tests/synthetic.py
+- tests/conftest.py
+- tests/fixtures/**
+- pyproject.toml
+- uv.lock
+- Dockerfile
+- deploy/**
+- .github/**
+- '**/*.pyc'
+rank: 6
+merged_sha: fa5cd6a
+merged_at: 2026-11-11T03:23:41+0100

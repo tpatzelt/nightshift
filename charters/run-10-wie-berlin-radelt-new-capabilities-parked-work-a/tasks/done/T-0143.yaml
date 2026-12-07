@@ -1,0 +1,62 @@
+depends_on:
+- T-0150
+new_tests_required: true
+attempts: 1
+notes:
+- Render one link 'CSV herunterladen' / 'Download CSV' (one STRINGS key with a {name}
+  placeholder if needed) after each chart's values table. Link to methodology#open-data
+  for the schema. Render it only when open_data is not None.
+- 'Tests (html.parser): each chart section on index.html/index.en.html and the reliability
+  table on map pages links to an existing data/<name>.csv in the synthetic build,
+  the link text equals STRINGS[key][lang], and the empty build has no such links.'
+- 'Visual check (lesson 8): index and map pages, 360px and 1280px, light and dark,
+  DE and EN, d28 and d7. Report which PNGs you opened.'
+- "attempt 1: gate failures:\n  - tests/__pycache__/__init__.cpython-314.pyc is outside\
+  \ allowed_paths\n  - tests/__pycache__/__init__.cpython-314.pyc is in protected_paths\n\
+  \  - tests/__pycache__/synthetic.cpython-314.pyc is outside allowed_paths\n  - tests/__pycache__/synthetic.cpython-314.pyc\
+  \ is in protected_paths"
+- 'attempt 1 handoff from the worker:
+
+  T-0143 done: macro chart.data_link in _chart.html, used in index/map; tests in test_site_opendata.py
+  (slow, ~7min).'
+created: 2026-11-10T21:59:02+0100
+max_diff_lines: 250
+timeout_min: 50
+max_turns: 60
+status: done
+id: T-0143
+project: berlin-bike-data
+charter_goal: G1
+roadmap_ref: M11
+title: 'Open data part 5: a CSV download link next to each chart''s values table on
+  index and map pages, DE and EN'
+why: Readers find the data where they read the chart. Need 5 is the table behind every
+  chart, so each chart links to its own file.
+acceptance:
+- PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_opendata.py
+- PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_layout.py
+allowed_paths:
+- src/berlinbikes/site/templates/_chart.html
+- src/berlinbikes/site/templates/index.html
+- src/berlinbikes/site/templates/map.html
+- src/berlinbikes/site/i18n.py
+- src/berlinbikes/site/static/site.css
+- tests/test_site_opendata.py
+protected_paths:
+- src/berlinbikes/collector.py
+- src/berlinbikes/analysis/**
+- src/berlinbikes/site/builder.py
+- src/berlinbikes/site/static/map.js
+- tests/synthetic.py
+- tests/__pycache__/**
+- tests/helpers/__pycache__/**
+- '**/*.pyc'
+- pyproject.toml
+- uv.lock
+- Dockerfile
+- deploy/**
+- .github/**
+rank: 0
+saved_attempt: f037a97
+merged_sha: c927616
+merged_at: 2026-11-11T02:57:59+0100

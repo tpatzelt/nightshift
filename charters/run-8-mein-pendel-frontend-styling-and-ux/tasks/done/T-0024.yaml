@@ -1,0 +1,47 @@
+depends_on: []
+new_tests_required: false
+attempts: 0
+notes:
+- In test_token_rules_use_scale_instead_of_hardcoded_sizes_radii_and_accent, use _rule_body('label.chip:has(input:checked)'),
+  or assert that the selector is present before splitting. Extend the font-size regex
+  to px, and fix any CSS this exposes only if the test now fails. In that case report
+  it instead, because src/ is protected.
+- Also assert var(--color-accent) in the bodies of 'label.chip:has(input:focus-visible)'
+  and the active nav rule (the one with border-bottom using --color-accent), if those
+  rules exist under those selectors. Check style.css first and use the exact selectors.
+- Make _THEME_COLOR_RE match any <meta ...> whose attributes include name="theme-color"
+  in any order.
+- 'In test_primary_nav_items_size_to_labels_without_mid_word_breaks, accept ''flex:
+  1 1 auto'' or ''flex: auto'', and assert that ''flex: 1 1 0'' is absent.'
+- Make test_commute_card_styles_use_tokens_and_wrapping_actions_row reuse _CSS.
+- 'Never weaken an assertion: every check that exists today must still be made. Run
+  the edited tests against the current CSS and make sure they pass.'
+created: 2026-10-12T17:19:16+0200
+max_diff_lines: 150
+timeout_min: 30
+max_turns: 45
+status: done
+id: T-0024
+project: mein-pendel
+charter_goal: G5
+roadmap_ref: M5
+title: 'Harden test_design token and theme-color tests: clear failures, px font-sizes,
+  attribute-order-independent meta regex'
+why: 'G5 idle work (tests). Reviewer followups on T-0015, T-0017, T-0019 and T-0020
+  say: the chip accent check raises IndexError instead of failing clearly; the hard-coded
+  font-size check misses px; _THEME_COLOR_RE depends on attribute order; the nav test
+  pins exactly ''flex: 1 1 auto''; and the commute-card test re-reads style.css instead
+  of reusing _CSS.'
+acceptance:
+- uv run pytest -q tests/test_design.py
+- uv run pytest -q
+allowed_paths:
+- tests/test_design.py
+protected_paths:
+- src/**
+- tests/test_web_a11y.py
+- Dockerfile
+- deploy/**
+- docs/CHARTER.md
+merged_sha: 1f3f1bc
+merged_at: 2026-10-12T17:26:35+0200

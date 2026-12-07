@@ -1,0 +1,205 @@
+depends_on:
+- T-0038
+new_tests_required: true
+attempts: 2
+notes:
+- build_dataset(data_dir, *, seed=0, start_date, days, n_stations=30, n_bikes=None,
+  snapshots_per_day=96, source='nextbike_bn') writes station_information and vehicle_types
+  once per local day, and station_status, free_bike_cells and gaps, only through berlinbikes.storage.Storage.write.
+  Schemas and layout then match the collector exactly. It must be deterministic for
+  a given seed. Build each table directly with pyarrow against berlinbikes.schemas.SCHEMAS.
+- Snapshots are evenly spaced over each Europe/Berlin local day, aligned to local
+  midnight, and stored as UTC timestamps. At 96/day that is :00/:15/:30/:45 local.
+  A 25-hour DST day has 100 snapshots and a 23-hour day has 92 at the 15-minute default.
+  Generalize as 24h/snapshots_per_day spacing, so 720/day means every 2 minutes.
+- 'Also write {data_dir}/areas/station_areas.parquet with pyarrow: columns source,
+  station_id, bezirk, ortsteil (all strings), one row per station (ADR-0003). Use
+  Bezirke ''BZ-A'', ''BZ-B'', ''BZ-C'', each with at least two Ortsteile (''OT-A1'',
+  ''OT-A2'', ...).'
+- 'Scripted known answers, each exposed as a module-level constant computed from the
+  script, not hand-tuned: EMPTY_STATION_ID = ''S-EMPTY-0800'' (in BZ-C) has 0 bikes
+  at the 07:45, 08:00 and 08:15 local snapshots every Mon-Fri, and no other station
+  ever reports 0. Move its bikes to another BZ-C station during that window so totals
+  are conserved, and expose that. On weekdays 07:00-09:00 local, BZ-A stations together
+  lose a fixed number of bikes per hour and BZ-B gains the same number, reversed 17:00-19:00
+  (expose the per-hour constant). Vehicle types: one e-bike type (propulsion_type
+  ''electric_assist'') and one pedal type (''human''), with constant per-snapshot
+  e-bike and pedal totals at stations (via vehicle_types_available) and constant free-floating
+  counts in free_bike_cells (at_station false, H3 cells from h3.latlng_to_cell at
+  berlinbikes.cells.H3_RESOLUTION). Write exactly one scripted gaps row (reason ''fetch_error'',
+  feed ''station_status'', at least 1 hour long) on a known date exposed as a constant,
+  and drop the station_status snapshots inside it. All other variation must be constant
+  or zero-sum, so every expected value is exact.'
+- When n_bikes is given, distribute that many bikes across stations plus free-floating
+  cells per snapshot. T-0040 calls build_dataset(days=1, n_stations=1050, n_bikes=5500,
+  snapshots_per_day=720), so that call must work and finish in reasonable time. Do
+  not write the budget test here.
+- In tests/conftest.py, add a session-scoped fixture synthetic_data_dir that builds
+  the default dataset once (30 stations, 28 days, 96/day, a start_date whose range
+  includes the last Sunday of October 2026, i.e. 2026-10-25). Use tmp_path_factory.
+  Keep block_network and source_name unchanged.
+- 'test_synthetic.py: use small builds (2-3 days, 5-6 stations) in tmp_path for most
+  checks: determinism (same seed gives identical tables), 92/96/100 snapshot counts
+  on the March/normal/October DST days, the S-EMPTY-0800 window, flow conservation,
+  station_areas shape, and that the gaps row exists. Use synthetic_data_dir in only
+  one or two tests.'
+- Iterate with `uv run pytest -q tests/test_synthetic.py` and run the full suite once
+  at the end. If building the default dataset takes over about 90 s, report the time
+  in a followup rather than shrinking the charter-required multi-week span.
+- 'attempt 1: reviewer said revise: The builder mostly matches the spec: snapshots
+  follow DST (92/96/100), every write goes through Storage.write, station_areas has
+  the right shape, there is exactly one gap row, and the session fixture covers 2026-10-25.
+  All gates pass. Four things need fixing:
+
+
+  1) The task says n_bikes bikes must be distributed ''across stations plus free-floating
+  cells per snapshot'', but the builder does not do that. I ran build_dataset(days=1,
+  n_stations=1050, n_bikes=5500, snapshots_per_day=720). It finished in about 14 s,
+  but each snapshot holds 5,272 bikes, not 5,500, because the leftover from remaining
+  // n_background is thrown away. Free-floating bikes are fixed at 10 in a single
+  H3 cell whatever n_bikes is, so T-0040''s real-scale budget test would undercount
+  both rows and bikes. Fix: give the remainder to the first k background stations
+  (each station''s count stays constant, so known answers stay exact). Scale the free-floating
+  share with n_bikes over a realistic number of cells. Add a test that sums station
+  bikes plus free-floating bikes for one snapshot of a small build (e.g. n_bikes=200)
+  and asserts it equals n_bikes exactly.
+
+
+  2) Several tests check the builder against its own helpers, so they would still
+  pass if the schedule were wrong. The empty-window test compares against synthetic.in_empty_window,
+  and the flow test compares against synthetic.flow_delta. Add literal known-answer
+  checks: on each weekday, S-EMPTY-0800 is 0 at exactly the local snapshots 07:45,
+  08:00 and 08:15 (3 per weekday at 96/day) and non-zero at 07:30 and 08:30. On a
+  weekend it is never 0. Also check literal BZ-A/BZ-B values at 06:45, 07:00, 08:00,
+  09:00, 17:00 and 19:00.
+
+
+  3) The flow is only checked on two scripted stations, not per Bezirk. Add a test
+  that joins station_status with station_areas.parquet and asserts: summed per snapshot,
+  BZ-A loses exactly what BZ-B gains, BZ-C''s total stays constant, and the citywide
+  total stays constant.
+
+
+  4) The synthetic_data_dir test only checks that 2026-10-25 appears. Have it assert
+  that this day has 100 station_status snapshots, and that the dataset spans 28 local
+  days.
+
+
+  Optional: GAP_DAY_INDEX is an offset from start_date, not a date. It is acceptable,
+  but a helper or constant that gives the gap''s actual date would make it easier
+  to use. Keep the diff within 550 lines; shortening the long module docstring would
+  free space.'
+- 'attempt 2: reviewer said revise: Most of attempt 1 is fixed. The n_bikes remainder
+  now goes to background stations. The free-floating share scales with n_bikes. There
+  is an exact n_bikes=200 conservation test. Per-Bezirk conservation is checked by
+  joining with station_areas. The session fixture now asserts 100 snapshots on 2026-10-25
+  and a 28-day span. All gates pass and the diff is within budget. These issues remain:
+
+
+  1) The flow script does not do what the spec says, and it will break G3 net-flow
+  known answers. flow_delta() goes back to 0 at 09:00 and at 19:00. So BZ-A drops
+  by 3 at 07:00 and 3 more at 08:00, then suddenly gets back 6 at the 09:00 snapshot.
+  In the evening it gains 3 at 17:00 and 3 at 18:00, then suddenly loses 6 at 19:00.
+  That creates an unscripted 6-bike B->A movement in the 08:45-09:00 interval and
+  a 6-bike A->B movement at 18:45-19:00. Those fall outside the scripted 07-09 and
+  17-19 windows and do not match FLOW_PER_HOUR, so a by-hour net-flow metric (T-0014)
+  would show spikes that no constant describes. The step also lands one snapshot early:
+  at the 07:00 snapshot no hour has elapsed yet, but BZ-A is already down 3. Fix:
+  make it cumulative. BZ-A should lose FLOW_PER_HOUR in each hour of 07:00-09:00,
+  stay at -2*FLOW_PER_HOUR until the evening, and get back FLOW_PER_HOUR in each hour
+  of 17:00-19:00, ending at its baseline. Choose and document one unambiguous convention
+  for which snapshot or hour each step belongs to (for example, the change for hour
+  h shows up first at the h+1:00 snapshot, or is spread evenly over the hour''s snapshots).
+  If you want, expose the expected net flow per local hour as a constant. Update test_flow_literal_bezirk_totals
+  to the literal values this convention gives at 06:45, 07:00, 08:00, 09:00, 12:00,
+  17:00, 18:00 and 19:00.
+
+
+  2) Last review asked for literal BZ-A and BZ-B values. test_flow_literal_bezirk_totals
+  still reads only the two scripted stations. Sum num_bikes_available per Bezirk through
+  station_areas.parquet and compare those sums with literals, written as offsets from
+  the 06:45 Bezirk total.
+
+
+  3) Last review asked to check the empty window on each weekday, with exactly 3 zero
+  snapshots per weekday at 96/day. The test only checks one Monday. Build Mon-Sun,
+  or at least a Friday and a Saturday. Assert that S-EMPTY-0800 has exactly 3 zero
+  snapshots, at 07:45, 08:00 and 08:15, on each of Mon-Fri, and none on Sat or Sun.
+
+
+  4) Capacity contradicts the data. STATION_CAPACITY is 20, but default baselines
+  are already 20, so the buddy station holds 40 bikes during the empty window and
+  S-FLOW-B holds up to 26. Any occupancy or capacity-based check would then see more
+  than 100%. Derive capacity per station from its maximum scripted count, for example
+  baseline plus the largest positive delta plus headroom.
+
+
+  5) Nothing tests the vehicle-type known answers. Add a check that, in every snapshot,
+  the summed e-bike and pedal counts in vehicle_types_available are constant at stations,
+  and that free_bike_cells totals are constant, all rows have at_station false, and
+  every cell is a valid H3 cell at H3_RESOLUTION.
+
+
+  Minor: at real scale, 275 free-floating bikes land in only about 6 H3 cells, which
+  is unrealistically few for Berlin''s flex zone and understates free_bike_cells rows
+  for T-0040''s budget test. Use a larger cell count (tens to low hundreds of cells),
+  or record the choice as an assumption. Assumption recorded: n_stations >= 6 is an
+  acceptable restriction.'
+created: 2026-10-03T03:50:34+0200
+max_diff_lines: 550
+timeout_min: 60
+max_turns: 80
+status: parked
+id: T-0039
+project: berlin-bike-data
+charter_goal: G3
+roadmap_ref: M3
+title: Seeded synthetic multi-week dataset builder with scripted known answers and
+  the session fixture (rework of parked T-0010, part 1)
+why: G3 analysis tests must run on a synthetic multi-week Parquet dataset from a seeded
+  fixture builder with known answers, for example a station scripted to be empty every
+  weekday 7:45-8:30. Every G3 metric task (T-0012 to T-0016) depends on it. T-0010
+  timed out twice, mainly because Storage.write was quadratic (fixed in T-0038), and
+  also because it bundled the real-scale budget test, which now moves to T-0040.
+acceptance:
+- uv run pytest -q tests/test_synthetic.py
+- uv run python -c "import tests.synthetic as s; assert s.EMPTY_STATION_ID == 'S-EMPTY-0800'"
+- uv run pytest -q
+allowed_paths:
+- tests/synthetic.py
+- tests/test_synthetic.py
+- tests/conftest.py
+protected_paths:
+- docs/CHARTER.md
+- LICENSE
+- README.md
+- src/**
+- tests/fixtures/**
+- tests/helpers/**
+- '*.sql'
+- '*.sh'
+- '*.rb'
+- analysis/**
+- nyct2010_15b/**
+- taxi_zones/**
+- data/**
+rank: 1
+park_reason: "reviewer said revise: Most of attempt 1 is fixed. The n_bikes remainder\
+  \ now goes to background stations. The free-floating share scales with n_bikes.\
+  \ There is an exact n_bikes=200 conservation test. Per-Bezirk conservation is checked\
+  \ by joining with station_areas. The session fixture now asserts 100 snapshots on\
+  \ 2026-10-25 and a 28-day span. All gates pass and the diff is within budget. These\
+  \ issues remain:\n\n1) The flow script does not do what the spec says, and it will\
+  \ break G3 net-flow known answers. flow_delta() goes back to 0 at 09:00 and at 19:00.\
+  \ So BZ-A drops by 3 at 07:00 and 3 more at\n  […clipped…]\nd S-FLOW-B holds up\
+  \ to 26. Any occupancy or capacity-based check would then see more than 100%. Derive\
+  \ capacity per station from its maximum scripted count, for example baseline plus\
+  \ the largest positive delta plus headroom.\n\n5) Nothing tests the vehicle-type\
+  \ known answers. Add a check that, in every snapshot, the summed e-bike and pedal\
+  \ counts in vehicle_types_available are constant at stations, and that free_bike_cells\
+  \ totals are constant, all rows have at_station false, and every cell is a valid\
+  \ H3 cell at H3_RESOLUTION.\n\nMinor: at real scale, 275 free-floating bikes land\
+  \ in only about 6 H3 cells, which is unrealistically few for Berlin's flex zone\
+  \ and understates free_bike_cells rows for T-0040's budget test. Use a larger cell\
+  \ count (tens to low hundreds of cells), or record the choice as an assumption.\
+  \ Assumption recorded: n_stations >= 6 is an acceptable restriction."

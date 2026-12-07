@@ -1,0 +1,69 @@
+depends_on: []
+new_tests_required: true
+attempts: 2
+notes:
+- 'Add one .lead-text rule in site.css that uses only tokens: for example font-size:
+  var(--step-1), a line-height around 1.45 and color: var(--fg). Do not use --muted
+  for the lead. Add no raw color literals (test_no_color_literal_outside_root_blocks)
+  and no fixed px widths.'
+- 'Sources table: keep text-align: left and vertical-align: top on ''.sources-table
+  th, .sources-table td'', replace overflow-wrap: anywhere there with hyphens: auto,
+  and keep overflow-wrap: anywhere plus word-break: break-all only on ''.sources-table
+  .source-url''.'
+- 'tests/test_site_methodology.py::test_sources_table_css_left_aligns_and_wraps pins
+  the old cell rule. Update it to the new rule: the cells have hyphens: auto, and
+  the URL span has the break. Replace the dead static/ branch with one real path,
+  and assert that the file exists before reading it (lesson 13).'
+- Add a test asserting that a .lead-text rule exists in site.css and that its font-size
+  uses a var(--step-...) token. Extract the rule body from the selector, not a bare
+  substring search.
+- 'Lesson 5: shoot index.html and methodology.html, de and en, at 360px and 1280px,
+  light and dark, from both the empty-data and the synthetic build, into site-out/shots/,
+  and open each PNG with Read. Also shoot index.html at 360px with a nav link focused,
+  to check the focus outline and footer wrapping that T-0034 never checked visually.
+  Report what you saw in the commit body.'
+- "attempt 1: gate failures:\n  - worker stopped before reporting: timed out"
+- "attempt 2: gate failures:\n  - worker stopped before reporting: timed out"
+created: 2026-10-12T00:22:25+0200
+max_diff_lines: 120
+timeout_min: 45
+max_turns: 50
+status: parked
+id: T-0038
+project: berlin-bike-data
+charter_goal: G3
+roadmap_ref: M3
+title: Style the shared .lead-text paragraph with type tokens, and tidy the sources-table
+  wrapping so German compounds hyphenate instead of breaking mid-word
+why: 'G3 asks for a real type hierarchy and a lead paragraph at the top of the article.
+  index.html and methodology.html both mark their lead with <p class="lead-text">,
+  but site.css has no rule for it, so the lead looks like body copy. On the methodology
+  sources table, overflow-wrap: anywhere on every cell can break German compound words
+  mid-word at 360px. Only the URL span needs a hard break, and the text cells should
+  use hyphens: auto. The .source-url rule also repeats overflow-wrap: anywhere for
+  no effect.'
+acceptance:
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_methodology.py
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_layout.py tests/test_site_contrast.py
+  tests/test_site_article.py
+- timeout 1800 env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q -x
+allowed_paths:
+- src/berlinbikes/site/static/site.css
+- tests/test_site_methodology.py
+- tests/test_site_layout.py
+protected_paths:
+- src/berlinbikes/analysis/**
+- src/berlinbikes/collector.py
+- src/berlinbikes/gbfs.py
+- src/berlinbikes/weather.py
+- src/berlinbikes/storage.py
+- src/berlinbikes/cells.py
+- src/berlinbikes/site/templates/impressum.html
+- src/berlinbikes/site/templates/datenschutz.html
+- deploy/**
+- Dockerfile
+- '**/__pycache__/**'
+- '**/*.pyc'
+rank: 0
+saved_attempt: caa6b99
+park_reason: "gate failures:\n  - worker stopped before reporting: timed out"

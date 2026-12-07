@@ -1,0 +1,53 @@
+depends_on: []
+new_tests_required: true
+attempts: 0
+notes:
+- In the POST edit route (the try block that builds Commute(... paused=existing.paused)),
+  add skipped_on=existing.skipped_on. Change nothing else in app.py.
+- 'Add a test to tests/test_web_skip_today.py, parametrized over lang de and en: seed
+  a commute with skipped_on set to today, POST a valid edit to /commutes/<id>/edit,
+  assert a 303 response and that the stored skipped_on is still today. Add a second
+  case where skipped_on is yesterday and stays yesterday after the edit. Give every
+  assert a message that names the case and the lang (lesson 6).'
+- 'Also tighten test_foreign_user_cannot_change_skip (T-0113 reviewer followup): add
+  a case with no uid cookie and a case with an unknown uid, and for each one assert
+  that the owner''s skipped_on is unchanged. Keep the existing case.'
+- Leave test_skipped_on_round_trips_through_add_get_list_and_update in tests/test_db.py
+  alone. The db helper writes whatever it is given, which is correct.
+created: 2026-11-10T00:05:07+0100
+max_diff_lines: 150
+timeout_min: 30
+max_turns: 40
+status: done
+id: T-0131
+project: mein-pendel
+charter_goal: G6
+roadmap_ref: M8
+title: 'Saving a commute edit keeps today''s skip: the edit route carries skipped_on
+  from the existing commute'
+why: 'G6/M8: the skip has to last for the rest of the Berlin day. In src/pendel/app.py
+  the edit route builds the replacement Commute with paused=existing.paused but leaves
+  out skipped_on. db.update_commute writes that column, so editing a commute that
+  was skipped today silently un-skips it, and the scheduler would notify again that
+  same day (T-0112 reviewer followup).'
+acceptance:
+- grep -q 'skipped_on=existing.skipped_on' src/pendel/app.py
+- uv run pytest -q tests/test_web_skip_today.py
+- uv run pytest -q
+allowed_paths:
+- src/pendel/app.py
+- tests/test_web_skip_today.py
+protected_paths:
+- tests/test_design.py
+- tests/test_web_a11y.py
+- tests/fixtures/**
+- src/pendel/db.py
+- src/pendel/templates/**
+- Dockerfile
+- deploy/**
+- docs/CHARTER.md
+- pyproject.toml
+- uv.lock
+rank: 0
+merged_sha: c997200
+merged_at: 2026-11-10T00:07:54+0100

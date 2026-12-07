@@ -1,0 +1,67 @@
+depends_on: []
+new_tests_required: false
+attempts: 2
+notes:
+- 'Build the site twice: from tests.synthetic.build_dataset with 28 full days starting
+  2026-10-12, and from a 7-day dataset below the 14-day guard. Put the output in site-out/d28
+  and site-out/d7, which are gitignored. Serve each one with python -m http.server,
+  because file:// may not load data/profiles.json.'
+- 'Run ns-screenshot --full-page --wait-ms 1500 on map.html and map.en.html at --width
+  360 and --width 1280, with and without --dark. Use the hashes #station=S-0001&wd=0&h=9
+  (background station) and #station=S-EMPTY-0800&wd=0&h=8 (wait and alternatives branches)
+  on d28, and no hash on d7. Pass an explicit output path under site-out/shots/.'
+- Open every PNG from site-out/shots/ and list in the report each one you opened and
+  what you saw. If the guard still refuses to read site-out/shots/, report blocked
+  and quote the exact guard message. Do not try other paths.
+- 'Fix only plan-panel defects: overflow, broken wrapping of long German compounds,
+  spacing that does not use the tokens. If you find nothing, report done with an empty
+  diff, and list every defect you saw but did not fix.'
+- Never git add a screenshot or anything under site-out/.
+- "attempt 1: gate failures:\n  - branch has no commits"
+- 'attempt 1 handoff from the worker:
+
+  T-0126: screenshots reviewed, no plan-panel defect found, empty diff. Acceptance
+  tests pass (102).'
+- "attempt 2: gate failures:\n  - branch has no commits"
+- 'attempt 2 handoff from the worker:
+
+  T-0126: built d28/d7, screenshots reviewed, no plan-panel defect, empty diff.'
+created: 2026-11-10T20:04:11+0100
+max_diff_lines: 150
+timeout_min: 45
+max_turns: 60
+status: parked
+id: T-0126
+project: berlin-bike-data
+charter_goal: G1
+roadmap_ref: M9
+title: 'M9 wrap-up (re-issue of T-0123): visual check of the plan panel on map.html
+  and map.en.html at 360px and 1280px, light and dark, both data states'
+why: 'M9 is not finished until the e-bike and waiting sentences in the plan panel
+  have been seen on screen. T-0123 blocked twice for one reason: its own protected_paths
+  listed site-out/**, and the guard then refused to open the screenshots saved in
+  site-out/shots/. T-0119 had no such entry, and its worker could open its PNGs. This
+  re-issue drops that self-imposed block and fixes the CSS path T-0123 got wrong (style.css
+  does not exist; the file is site.css).'
+acceptance:
+- PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_plan.py
+- PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_layout.py
+allowed_paths:
+- src/berlinbikes/site/static/site.css
+- src/berlinbikes/site/templates/map.html
+- tests/test_site_plan.py
+- tests/test_site_layout.py
+protected_paths:
+- src/berlinbikes/collector.py
+- src/berlinbikes/analysis/**
+- src/berlinbikes/site/plan.py
+- tests/synthetic.py
+- tests/__pycache__/**
+- tests/helpers/__pycache__/**
+- '**/*.pyc'
+- pyproject.toml
+- uv.lock
+- Dockerfile
+- deploy/**
+- .github/**
+park_reason: "gate failures:\n  - branch has no commits"

@@ -1,0 +1,67 @@
+depends_on: []
+new_tests_required: true
+attempts: 0
+notes:
+- 'Create src/berlinbikes/analysis/ebike_odds.py with station_ebike_odds(con) -> MetricResult.
+  Its rows are (station_id, weekday 0=Monday, local_hour, p_ebike, n_snapshots), modelled
+  on src/berlinbikes/analysis/odds.py: Europe/Berlin local time, full days only via
+  coverage.full_days and profiles._full_days_values, is_installed only, guarded with
+  analysis.guard, ORDER BY station_id, weekday, local_hour.'
+- 'Only snapshots whose vehicle_types_available is not null count, in numerator and
+  denominator. A snapshot counts as having an e-bike when the counts of its entries
+  that resolve to propulsion_type ''electric_assist'' or ''electric'' sum to >= 1.
+  Resolve vehicle_type_id against vehicle_types exactly as footprint.py does: ASOF
+  on (source, vehicle_type_id, snapshot_ts >= vt.snapshot_ts), falling back to the
+  type''s earliest row. Unresolved types are not e-bikes. Do not edit footprint.py;
+  copy the CTE into the new module if you cannot import it.'
+- 'Known answers on the session synthetic dataset (synthetic_data_dir fixture): S-EMPTY-0800
+  holds only pedal bikes, so p_ebike is 0.0 at Monday 09h and Saturday 08h. Background
+  stations hold DEFAULT_BACKGROUND_BIKES // BACKGROUND_EBIKE_DIVISOR = 2 e-bikes,
+  so a background station has p_ebike 1.0 at Monday 09h. Pick the background station
+  id from the rows, not by hard-coding it.'
+- 'Add hand-built tests (tiny Storage dataset in tmp_path, as tests/test_metric_odds.py
+  does) for these cases: a snapshot with null vehicle_types_available is excluded
+  from the denominator; a vehicle_type_id with no vehicle_types row is not an e-bike;
+  ''electric'' counts the same as ''electric_assist''; an uninstalled snapshot is
+  excluded. Also test that fewer than 14 full days gives status ''insufficient_data''.
+  Say in each docstring which branch it covers.'
+- Bike ids are never read or joined on. No other file changes.
+created: 2026-11-10T17:13:21+0100
+max_diff_lines: 350
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0115
+project: berlin-bike-data
+charter_goal: G1
+roadmap_ref: M9
+title: 'E-bike chance part 1: station_ebike_odds metric, the share of typed snapshots
+  with at least one e-bike per station, weekday and local hour'
+why: Need 3 asks for availability split by vehicle type. station_status already stores
+  vehicle_types_available, and vehicle_types stores propulsion_type, but no metric
+  answers 'how likely is an e-bike at my station on Monday at 8:00'. The daily footprint
+  is city-wide only. This adds a new analysis on data already collected and leaves
+  existing metrics unchanged.
+acceptance:
+- PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_metric_ebike_odds.py
+- PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_metric_odds.py tests/test_metric_footprint.py
+allowed_paths:
+- src/berlinbikes/analysis/ebike_odds.py
+- tests/test_metric_ebike_odds.py
+protected_paths:
+- src/berlinbikes/analysis/odds.py
+- src/berlinbikes/analysis/footprint.py
+- src/berlinbikes/analysis/profiles.py
+- src/berlinbikes/analysis/refill.py
+- src/berlinbikes/collector.py
+- src/berlinbikes/schemas.py
+- tests/synthetic.py
+- tests/__pycache__/**
+- tests/helpers/__pycache__/**
+- pyproject.toml
+- uv.lock
+- Dockerfile
+- deploy/**
+- .github/**
+merged_sha: 2f223ce
+merged_at: 2026-11-10T17:17:15+0100

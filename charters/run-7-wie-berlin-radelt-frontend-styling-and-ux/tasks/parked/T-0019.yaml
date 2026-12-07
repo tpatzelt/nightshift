@@ -1,0 +1,75 @@
+depends_on: []
+new_tests_required: true
+attempts: 2
+notes:
+- This task continues T-0009's saved commits. Only the collision between a series
+  label and the 8:00 headline label is still missing. Do not rework the axes, the
+  dashes or the existing label stacking.
+- Make label placement collision-aware. Estimate the headline box as WEATHER_HEADLINE_CHARS*HEADLINE_CHAR_WIDTH*CHART_FONT_SIZE
+  wide and CHART_FONT_SIZE tall. When a series label's box intersects it, put the
+  series label on the other side of its line end, or move the headline label above
+  the highest 8:00 marker.
+- Extend test_weather_charts_have_shared_axes_dashes_and_labels so it asserts that
+  no series-label box intersects the headline box. A series-label box is len(text)*HEADLINE_CHAR_WIDTH*CHART_FONT_SIZE
+  wide and CHART_FONT_SIZE tall, placed according to its text-anchor. Import every
+  constant from charts.py.
+- Also add a unit test for the case where both line ends sit near the top edge, which
+  T-0009's stacking logic does not cover.
+- tests/helpers/svg.py root_font_size matches only class="chart" exactly. Make it
+  accept class lists that contain 'chart', such as "chart weather", and keep the Bezirk,
+  flow and chart tests green.
+- Check the weather section with ns-screenshot at 360px and 1280px, light and dark.
+  Write the screenshots to site-out/shots/ and open them with Read.
+- "attempt 1: gate failures:\n  - diff is 323 lines, limit is 300\n  - src/berlinbikes/site/i18n.py\
+  \ is outside allowed_paths\n  - src/berlinbikes/site/static/site.css is outside\
+  \ allowed_paths"
+- "attempt 2: gate failures:\n  - src/berlinbikes/site/i18n.py is outside allowed_paths\n\
+  \  - src/berlinbikes/site/static/site.css is outside allowed_paths"
+- 'attempt 2 handoff from the worker:
+
+  T-0019: implemented collision-aware headline + tests, committed; full suite run
+  pending'
+created: 2026-10-11T02:12:38+0200
+max_diff_lines: 300
+timeout_min: 60
+max_turns: 60
+status: parked
+id: T-0019
+project: berlin-bike-data
+charter_goal: G2
+roadmap_ref: M2
+title: 'Finish T-0009: keep the weather series labels from overprinting the 8:00 headline
+  callout, and pin it with a box-intersection test'
+why: 'G2 asks for direct line labels and a headline callout that can be read. In T-0009''s
+  saved work the moved series label at x=224.5 collides with the 8:00 headline text,
+  so both are hard to read. Everything else in T-0009 already passed review: shared
+  % axes, dashes, line-end labels and the tie-breaking.'
+acceptance:
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_weather.py tests/test_site_charts.py
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q
+- test -z "$(git status --porcelain)"
+allowed_paths:
+- src/berlinbikes/site/charts.py
+- src/berlinbikes/site/templates/_chart.html
+- src/berlinbikes/site/templates/index.html
+- tests/test_site_weather.py
+- tests/helpers/svg.py
+protected_paths:
+- src/berlinbikes/analysis/**
+- src/berlinbikes/collector.py
+- src/berlinbikes/gbfs.py
+- src/berlinbikes/weather.py
+- src/berlinbikes/storage.py
+- src/berlinbikes/cells.py
+- '**/__pycache__/**'
+- '**/*.pyc'
+- deploy/**
+- Dockerfile
+- .github/**
+- pyproject.toml
+- uv.lock
+continue_from: T-0009
+rank: 0
+saved_attempt: 0e93a1e
+park_reason: "gate failures:\n  - src/berlinbikes/site/i18n.py is outside allowed_paths\n\
+  \  - src/berlinbikes/site/static/site.css is outside allowed_paths"

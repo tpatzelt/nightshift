@@ -1,0 +1,47 @@
+depends_on:
+- T-0072
+new_tests_required: false
+attempts: 0
+notes:
+- The sent text comes from `t("notifications_test_message")` in src/pendel/app.py.
+  Find out how that request's language is chosen (lang query param, cookie or user
+  setting), set it in the test, and assert that exactly one message with `translate(lang,
+  'notifications_test_message')` is sent. Never accept either language (lesson 7).
+  Name the mechanism in docs/test-precision.md.
+- Only fake channels are used; never contact Telegram or ntfy.
+- In docs/test-precision.md, replace every `file:line` anchor with `file::test_name`.
+  Do not change the meaning of any entry.
+created: 2026-11-09T14:44:23+0100
+max_diff_lines: 160
+timeout_min: 30
+max_turns: 50
+status: done
+id: T-0095
+project: mein-pendel
+charter_goal: G4
+roadmap_ref: M4
+title: Parametrize test_test_message_sends_exactly_one_message_to_linked_channel over
+  lang, and move docs/test-precision.md to test-name anchors
+why: 'G4: the test-message test checks only the German text. docs/test-precision.md
+  (the G4 inventory) still uses `file:line` anchors, which have drifted, so its entries
+  no longer point at the tests they describe.'
+acceptance:
+- uv run pytest -q
+- uv run pytest -q tests/test_web_notifications.py -k test_test_message_sends_exactly_one_message_to_linked_channel
+- '! grep -qE ''tests/test_[a-z_]+\.py:[0-9]+'' docs/test-precision.md'
+allowed_paths:
+- tests/test_web_notifications.py
+- docs/test-precision.md
+protected_paths:
+- docs/CHARTER.md
+- src/**
+- tests/test_design.py
+- tests/test_web_a11y.py
+- deploy/**
+- Dockerfile
+- .github/**
+- pyproject.toml
+- uv.lock
+rank: 17
+merged_sha: 742cf96
+merged_at: 2026-11-09T19:43:29+0100

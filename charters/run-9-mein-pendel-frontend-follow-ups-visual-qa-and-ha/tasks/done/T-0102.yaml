@@ -1,0 +1,63 @@
+depends_on:
+- T-0079
+new_tests_required: false
+attempts: 0
+notes:
+- 'Append one line per followup and do not rewrite T-0079''s entries. Use the form
+  `<source task> (<worker|reviewer>): <followup summary> — declined|scheduled as T-xxxx:
+  <reason>`.'
+- 'Decline: T-0087 shared form-data constant and wrapping the long _hafas_with_line
+  JSON (restructuring that no task requires, which the non-goals forbid). T-0069 wrapping
+  the long nav-link assert (same reason). T-0091 checking chip width with a real bold
+  face (the sandbox font has none; checked chips no longer change weight, see T-0091).
+  T-0064 and T-0098 checking hover in a real browser or with Playwright (Playwright
+  must not become a project dependency; the hover rule is pinned by test in T-0098).
+  T-0100 browser-driven toggle check (same reason). T-0053 the OK label being the
+  same in both languages (the reviewer judged it acceptable). T-0087 the shared _hafas
+  mock returning no departures (by design; tests override it).'
+- 'Decline: T-0098 :hover rules for .chip and buttons (G3 names only .result-link;
+  extra hover styling is polish no goal requires). T-0098 numeric WCAG check of the
+  hover colours (the reviewer estimated about 15:1 from the tokens in both modes,
+  and existing token contrast tests cover the pair). T-0101 option (b), the absolutely
+  positioned check mark (T-0101 accepted the offset as a recorded decision). T-0100
+  and T-0091 re-checking the 16 checked-chip shots by eye (T-0100 opened and recorded
+  all 16). T-0100 ''defects from attempt 1 still filed'' (superseded by its final
+  followups, each scheduled here).'
+- 'Scheduled: T-0064 hover rule and visual check → T-0098. T-0070 followups → T-0099.
+  T-0091 checked-chip scenario and shots → T-0100. T-0091 and T-0100 off-centre chips
+  → T-0101. T-0087 full-form create error, ready step and 503 edit nav marking → T-0097.
+  T-0053, T-0052 and T-0058 today and notifications precision → T-0093 and T-0095.
+  T-0057 messages → T-0094. T-0069 shell followups → T-0096. T-0058 test-name anchors
+  → T-0095. T-0100 and T-0098 English footer gap → T-0045. T-0100 English step-indicator
+  wrap at 360 and T-0101 setup-flow.md cross-reference → T-0107. T-0100 checked-count
+  regex, per-weekday loop and missing message, and T-0101 decision-test comment check
+  → T-0108.'
+created: 2026-11-09T15:03:44+0100
+max_diff_lines: 120
+timeout_min: 20
+max_turns: 30
+status: done
+id: T-0102
+project: mein-pendel
+charter_goal: G5
+roadmap_ref: M5
+title: Record one-line decisions for the run-9 followups that T-0079 does not cover
+why: G5's definition of done needs a done or declined decision for every followup
+  raised in this run. Several followups are neither scheduled nor declined.
+acceptance:
+- uv run pytest -q
+- test -f docs/followup-decisions.md
+- grep -q 'T-0087' docs/followup-decisions.md
+- grep -q 'T-0091' docs/followup-decisions.md
+- grep -q 'T-0064' docs/followup-decisions.md
+- grep -q 'T-0053' docs/followup-decisions.md
+- grep -q 'T-0069' docs/followup-decisions.md
+allowed_paths:
+- docs/followup-decisions.md
+protected_paths:
+- src/**
+- tests/**
+- docs/CHARTER.md
+rank: 21
+merged_sha: c7647fb
+merged_at: 2026-11-09T23:23:46+0100

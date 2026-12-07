@@ -1,0 +1,92 @@
+depends_on: []
+new_tests_required: true
+attempts: 0
+notes:
+- This reworks parked T-0061. Its attempt 1 implementation was judged good and only
+  failed on the empty-data-dir test. Attempt 2 ended without a final status report.
+  Keep the scope exactly as below, commit as you go, and always finish with your required
+  status report, even if something is unfinished.
+- 'Follow the existing pattern in src/berlinbikes/site/charts.py (availability_chart,
+  shortage_chart): add bezirk_availability_chart(data_dir), returning a frozen dataclass
+  with status/full_days/message/view_box plus pre-scaled polyline points and per-hour
+  values per Bezirk. builder.py adds it to the template context. index.html renders
+  a new DE/EN <article> with <h2> ''Verfügbarkeit je Bezirk'' / ''Availability by
+  Bezirk'', and an inline <svg viewBox=... role=''img'' aria-label=...> inside a <figure>
+  whose <figcaption> says ''Mo-Fr'' and ''based on N full days''. After the figure
+  comes <details><table> with the same values, and its caption mentions Bezirk and
+  Mo-Fr.'
+- Rows from availability_by_hour(connect(data_dir), by='bezirk') are (weekday, local_hour,
+  bezirk, mean_bikes_available, n_snapshots). Draw one polyline per Bezirk, sorted
+  by name, over hours 0-23. Each hour's value is the unweighted mean of the weekday
+  0-4 values that exist for that Bezirk and hour. If a Bezirk has no weekday value
+  for some hour, leave that table cell as '–' and leave that point out of the polyline.
+  Never index a dict in a way that can raise KeyError.
+- Use colours only through CSS custom properties that already exist in static/site.css
+  (--series-1..--series-7). No fixed px widths, no JS, no new dependencies.
+- If the metric status is not 'ok', render the metric's message plus (full_days/min_full_days)
+  in a <p class='not-enough-data'> inside this section's <article>, and no svg for
+  this section.
+- 'tests/test_site_bezirk.py: import _parse, _find_all, _text, _preorder and _ancestors
+  from tests.test_site_article, as tests/test_site_shortage.py does. (1) Build from
+  synthetic_data_dir into tmp_path. Find the table whose caption mentions Bezirk.
+  Assert it has one body row per tests.synthetic.BEZIRKE, each with 24 hour cells,
+  and that each cell equals the value the test computes from availability_by_hour
+  rows, formatted as displayed. Assert the svg has one polyline per Bezirk, sits in
+  a figure with a figcaption, and comes before the table. (2) Build from an empty
+  tmp data dir. Find the <article> whose <h2> contains ''Availability by Bezirk''
+  or ''Verfügbarkeit je Bezirk'', then assert that article itself contains a <p class=''not-enough-data''>
+  with ''0/14'' and no <svg>. Do not just search the whole page, because other sections
+  print the same text. Confirm this test fails if you delete the new section''s else-branch,
+  then restore it.'
+- Never write into the session-scoped synthetic_data_dir. Do not edit src/berlinbikes/analysis/**.
+  Report any metric problem as a followup.
+created: 2026-10-03T19:16:44+0200
+max_diff_lines: 350
+timeout_min: 45
+max_turns: 70
+status: done
+id: T-0074
+project: berlin-bike-data
+charter_goal: G4
+roadmap_ref: M4
+title: 'Article page: bikes available by local hour per Bezirk (Mon-Fri mean), plain
+  SVG lines with a table fallback and a section-specific not-enough-data test (rework
+  of parked T-0061)'
+why: G3 already computes availability per Bezirk with availability_by_hour(con, by='bezirk'),
+  but the article only shows the citywide chart. G4 needs the article to show the
+  charts behind every G3 metric, each with a table fallback. T-0061's attempt 1 was
+  nearly approved, and attempt 2 ended without a status report, so this redoes it
+  with the reviewer's fixes spelled out.
+acceptance:
+- uv run pytest -q tests/test_site_bezirk.py
+- uv run pytest -q
+allowed_paths:
+- src/berlinbikes/site/charts.py
+- src/berlinbikes/site/builder.py
+- src/berlinbikes/site/templates/index.html
+- src/berlinbikes/site/static/site.css
+- tests/test_site_bezirk.py
+protected_paths:
+- docs/CHARTER.md
+- LICENSE
+- README.md
+- tests/fixtures/**
+- tests/synthetic.py
+- tests/conftest.py
+- tests/test_site_article.py
+- pyproject.toml
+- uv.lock
+- '*.sql'
+- '*.sh'
+- '*.rb'
+- analysis/**
+- nyct2010_15b/**
+- taxi_zones/**
+- data/**
+- src/berlinbikes/analysis/**
+- src/berlinbikes/collector.py
+- src/berlinbikes/storage.py
+- src/berlinbikes/schemas.py
+rank: 0
+merged_sha: e6cb3aa
+merged_at: 2026-10-03T19:33:08+0200

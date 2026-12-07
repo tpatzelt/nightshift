@@ -1,0 +1,68 @@
+depends_on: []
+new_tests_required: true
+attempts: 1
+notes:
+- 'Add jinja2 as a dependency with `uv add jinja2`. The commit message must justify
+  it: the charter lists jinja2 as a preferred dependency for the site. Do not add
+  any other dependency.'
+- Create the package src/berlinbikes/site/ with __init__.py, templates/base.html and
+  static/site.css. build_site(data_dir, site_dir) -> list[Path] renders index.html
+  (a bilingual DE/EN article shell with a 'not enough data yet' state; the real charts
+  come later), impressum.html and datenschutz.html (bodies made of clearly marked
+  placeholders such as [NAME], [ANSCHRIFT], [E-MAIL], with no real personal data),
+  and copies site.css. It writes only under site_dir. Never write into the repo.
+- base.html needs <meta name="viewport" content="width=device-width, initial-scale=1">,
+  html lang, and a footer linking impressum.html, datenschutz.html and methodology.html
+  (methodology.html arrives in a later task). Do not add any analytics or trackers.
+- 'site.css defines theme tokens as CSS custom properties (at least --bg, --fg, --accent,
+  --muted) on :root, with a dark override in @media (prefers-color-scheme: dark).
+  Do not use fixed px widths: px values are allowed only for borders and inside max-width/min-width
+  media queries.'
+- 'tests/test_site_layout.py builds into tmp_path from synthetic_data_dir (and from
+  an empty dir, which should give the ''not enough data yet'' state) and parses the
+  output with html.parser from the stdlib. Assert that every page has the viewport
+  meta and lang, the footer links resolve to generated files, the CSS has the tokens
+  in both themes, and there is no `width: <n>px` outside media queries.'
+- 'Assumption to record: the planner chose page filenames index/methodology/impressum/datenschutz.html.'
+- "attempt 1: gate failures:\n  - diff is 458 lines, limit is 450"
+created: 2026-10-03T13:19:43+0200
+max_diff_lines: 450
+timeout_min: 60
+max_turns: 70
+status: done
+id: T-0053
+project: berlin-bike-data
+charter_goal: G4
+roadmap_ref: M4
+title: 'Static site skeleton: jinja2 base layout (360px mobile-first, light/dark theme
+  tokens, footer with legal links) and build_site into BIKES_SITE_DIR'
+why: G4 requires a static site regenerated from G3 that is mobile-first, works at
+  360px, supports light and dark themes and has no build step. G5 needs Impressum
+  and Datenschutz links in the footer. No site code exists yet. Every later page task
+  needs this shared layout and the HTML-structure test.
+acceptance:
+- uv run pytest -q tests/test_site_layout.py
+- uv run pytest -q
+allowed_paths:
+- src/berlinbikes/site/**
+- tests/test_site_layout.py
+- pyproject.toml
+- uv.lock
+protected_paths:
+- docs/CHARTER.md
+- LICENSE
+- README.md
+- tests/fixtures/**
+- tests/synthetic.py
+- tests/conftest.py
+- src/berlinbikes/analysis/**
+- '*.sql'
+- '*.sh'
+- '*.rb'
+- analysis/**
+- nyct2010_15b/**
+- taxi_zones/**
+- data/**
+rank: 1
+merged_sha: c3b2050
+merged_at: 2026-10-03T16:18:23+0200

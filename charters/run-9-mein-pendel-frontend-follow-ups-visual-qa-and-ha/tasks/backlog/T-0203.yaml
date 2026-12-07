@@ -1,0 +1,52 @@
+depends_on:
+- T-0202
+new_tests_required: true
+attempts: 0
+notes:
+- In commutes.html, after the holidays dt/dd pair, add `<dt>` 'Briefing' (both languages)
+  and `<dd>` holding 'Aus'/'Off' when the lead is 0, else '{n} Min. vor {HH:MM}' /
+  '{n} min before {HH:MM}' with the window start. Build the text in app.py's card-item
+  builder next to holidays_text.
+- In the return_href builder, append ('briefing_lead_min', str(n)) only when n > 0,
+  so existing return-trip URLs (pinned by tests/test_web_return_trip.py) stay byte-identical.
+  The param goes before ('return_trip', '1').
+- 'Tests (append to tests/test_web_briefing.py), parametrized over de and en: two
+  cards, one off and one at 60 with a 07:30 start. Split the cards by data-commute-id
+  (lesson 13) and assert the exact dd text on each. The return link of the 60 card
+  contains briefing_lead_min=60 as an exact query parameter (parse it with urllib.parse),
+  and the off card''s link has no briefing_lead_min. Following the 60 link renders
+  /commutes/new with 60 selected.'
+created: 2026-11-10T11:17:46+0100
+max_diff_lines: 300
+timeout_min: 45
+max_turns: 70
+status: ready
+id: T-0203
+project: mein-pendel
+charter_goal: G6
+roadmap_ref: M15
+title: /commutes card 'Briefing' summary row ('Aus'/'Off' or '60 Min. vor 07:30'/'60
+  min before 07:30'), and the return-trip link carries a non-zero briefing setting,
+  de and en
+why: Riders must be able to see on /commutes which commutes send a briefing, and when.
+  A return trip created from an outward commute should keep the setting, as it keeps
+  the holiday setting (M15 exit criteria).
+acceptance:
+- uv run pytest -q tests/test_web_briefing.py tests/test_web_return_trip.py tests/test_web_commutes.py
+- uv run pytest -q
+allowed_paths:
+- src/pendel/app.py
+- src/pendel/templates/commutes.html
+- src/pendel/i18n.py
+- tests/test_web_briefing.py
+protected_paths:
+- src/pendel/migrations/**
+- tests/test_web_return_trip.py
+- tests/test_design.py
+- tests/test_web_a11y.py
+- docs/CHARTER.md
+- Dockerfile
+- deploy/**
+- pyproject.toml
+- uv.lock
+rank: 4

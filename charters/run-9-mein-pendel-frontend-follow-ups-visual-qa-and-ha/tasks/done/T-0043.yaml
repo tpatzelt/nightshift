@@ -1,0 +1,108 @@
+depends_on: []
+new_tests_required: false
+attempts: 1
+notes:
+- Replace line ~82 with an assertion that stops-error contains an error marker (e.g.
+  `role="alert"`) that stops-step1-no-results does not, and an assertion on a no-results
+  marker that only the no-results page has. Read src/pendel/templates/stops*.html
+  to find the real markers.
+- Replace `>= 4` at line ~89 with a check for each of err-lines, err-weekdays, err-window_start,
+  err-window_end and err-delay_threshold_min (see commute_new.html), or with `== 5`,
+  and give it a failure message naming the scenario.
+- Replace line ~90 with an assertion that commute-new-lines-unavailable contains the
+  role="alert" lines error from commute_new.html:23 and that commute-new does not.
+- Make no test looser. Do not edit tests/visual_pages.py or any template.
+- "attempt 1: reviewer said revise: First review. Both whole-page `!=` comparisons\
+  \ and the `>= 4` count are gone. The stops-error and no-results pages are now told\
+  \ apart by markers that only one of them has: a role=alert carrying the stops_error\
+  \ text, and the 'Keine Treffer.'/'No results.' paragraph. I checked the markers\
+  \ against stops.html and i18n.py. The field-error check now requires exactly 5 errors\
+  \ and each of the five err-<field> ids from commute_new.html. Expected strings are\
+  \ per lang with no `or`, and the change stays inside allowed_paths. I re-ran the\
+  \ test and it passes. The one gap is the lines-unavailable assertion: it only counts\
+  \ a generic alert marker and never checks the lines error text, so it falls short\
+  \ of the task note's intent. Assumption: I counted that as a broken acceptance intent\
+  \ for this G4 test-precision task, which is why it blocks.\nBlocking, fix all of\
+  \ these:\n  1. tests/test_visual_pages.py, test_setup_flow_scenarios_show_their_state:\
+  \ the commute-new-lines-unavailable check is `page(\"commute-new-lines-unavailable\"\
+  ).count(alert) == 1`, where `alert = 'class=\"error\" role=\"alert\"'`. That marker\
+  \ is shared with the generic `error_message` alert at commute_new.html:19. So the\
+  \ test still passes if the lines-unavailable state stops rendering the lines error\
+  \ and shows some other error alert instead. The failure message says \"expected\
+  \ exactly one lines alert\", but the assertion never checks that the alert is the\
+  \ lines one. The task note asks for an assertion that the page contains the role=\"\
+  alert\" lines error from commute_new.html. Fix: add a per-lang expected string,\
+  \ de \"Linien sind gerade nicht verfügbar. Bitte später erneut versuchen.\" and\
+  \ en \"Lines are temporarily unavailable. Please try again later.\" (i18n key commute_new_lines_error).\
+  \ Then assert `f\"{alert}>{lines_error}</p>\" in page(\"commute-new-lines-unavailable\"\
+  )` with a failure message that names the scenario and lang. The count == 1 check\
+  \ and the `alert not in page(\"commute-new\")` check can stay."
+- 'attempt 1 handoff from the worker:
+
+  T-0043 done; tests pass'
+created: 2026-11-09T08:57:06+0100
+max_diff_lines: 120
+timeout_min: 30
+max_turns: 40
+status: done
+id: T-0043
+project: mein-pendel
+charter_goal: G4
+roadmap_ref: M4
+title: 'Make the state assertions in tests/test_visual_pages.py specific: error and
+  no-results markers, exact field-error count'
+why: 'G4/G5: the T-0032 reviewer found that `page(''stops-error'') != page(''stops-step1-no-results'')`
+  and `page(''commute-new-lines-unavailable'') != page(''commute-new'')` pass just
+  because the query values differ, and that `count(''class="error field-error"'')
+  >= 4` still passes when one of the five field errors disappears. The tests must
+  assert what is specific to each state.'
+acceptance:
+- sh -c '! grep -nE "\) != page\(" tests/test_visual_pages.py'
+- sh -c '! grep -nE ">= 4" tests/test_visual_pages.py'
+- uv run pytest -q tests/test_visual_pages.py
+- uv run pytest -q
+allowed_paths:
+- tests/test_visual_pages.py
+protected_paths:
+- src/pendel/db.py
+- src/pendel/migrations/**
+- src/pendel/engine.py
+- src/pendel/scheduler.py
+- src/pendel/runner.py
+- src/pendel/tracker.py
+- src/pendel/alternatives.py
+- src/pendel/commute.py
+- src/pendel/ratelimit.py
+- src/pendel/telegram_link.py
+- src/pendel/telegram_poll.py
+- src/pendel/hafas/**
+- src/pendel/notify/**
+- src/pendel/templates/impressum.html
+- src/pendel/templates/datenschutz.html
+- tests/fixtures/**
+- Dockerfile
+- deploy/**
+- .github/**
+- docs/CHARTER.md
+- pyproject.toml
+- uv.lock
+- tests/visual_pages.py
+rank: 5
+prior_blocking:
+- 'tests/test_visual_pages.py, test_setup_flow_scenarios_show_their_state: the commute-new-lines-unavailable
+  check is `page("commute-new-lines-unavailable").count(alert) == 1`, where `alert
+  = ''class="error" role="alert"''`. That marker is shared with the generic `error_message`
+  alert at commute_new.html:19. So the test still passes if the lines-unavailable
+  state stops rendering the lines error and shows some other error alert instead.
+  The failure message says "expected exactly one lines alert", but the assertion never
+  checks that the alert is the lines one. The task note asks for an assertion that
+  the page contains the role="alert" lines error from commute_new.html. Fix: add a
+  per-lang expected string, de "Linien sind gerade nicht verfügbar. Bitte später erneut
+  versuchen." and en "Lines are temporarily unavailable. Please try again later."
+  (i18n key commute_new_lines_error). Then assert `f"{alert}>{lines_error}</p>" in
+  page("commute-new-lines-unavailable")` with a failure message that names the scenario
+  and lang. The count == 1 check and the `alert not in page("commute-new")` check
+  can stay.'
+saved_attempt: 76b86ac
+merged_sha: 3e4374b
+merged_at: 2026-11-09T14:08:00+0100

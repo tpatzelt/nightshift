@@ -1,0 +1,69 @@
+depends_on: []
+new_tests_required: true
+attempts: 0
+notes:
+- Replace test_links_and_buttons_meet_minimum_touch_target with a test that asserts
+  min-height >= 44px on `nav a`, `button`, `input[type="submit"]`, `select` and the
+  text/time/number/search inputs. The new test must also assert that no 44px rule
+  targets bare `a`. This changes an old rule that the charter explicitly overrides
+  (G1); say so in the commit body.
+- Give standalone call-to-action links that act like buttons a `.button` class whose
+  rule has min-height 44px, so they keep their touch target. These are the empty-state
+  CTA, retry links, the edit link, the Telegram link CTA and the index page links.
+  Do not restyle anything else.
+- 'Inline links: a plain `a` keeps only its color and underline, with no display or
+  min-height.'
+- tests/test_design.py and tests/test_web_a11y.py may be extended but never weakened.
+  Keep the markup hooks other tests rely on (data-commute-id, data-status, data-stop-id,
+  data-channel-kind, class="departures", <p class="status-...">), unless this task
+  explicitly updates the tests that pin them.
+- Check every page you change with ns-screenshot at --width 360 and --width 1280,
+  with and without --dark, against a local `uv run uvicorn pendel.app:app` server.
+  Never commit screenshots and never add Playwright to the project.
+created: 2026-10-12T14:16:41+0200
+max_diff_lines: 250
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0004
+project: mein-pendel
+charter_goal: G1
+roadmap_ref: M1
+title: Limit the 44px touch-target rule to nav items, buttons and form controls; return
+  inline links to inline flow
+why: 'G1: style.css forces every `a`, including links inside sentences, into a 44px
+  inline-flex box. Touch-target sizing must apply only to nav items, buttons and form
+  controls. The G1 definition of done requires a CSS test asserting that the 44px
+  minimum covers nav, button and form-control selectors and does not cover bare `a`.'
+acceptance:
+- uv run pytest -q tests/test_design.py -k touch_target
+- uv run pytest -q
+allowed_paths:
+- src/pendel/static/css/style.css
+- tests/test_design.py
+- src/pendel/templates/today.html
+- src/pendel/templates/commutes.html
+- src/pendel/templates/commute_new.html
+- src/pendel/templates/notifications.html
+- src/pendel/templates/index.html
+protected_paths:
+- src/pendel/engine.py
+- src/pendel/scheduler.py
+- src/pendel/runner.py
+- src/pendel/tracker.py
+- src/pendel/alternatives.py
+- src/pendel/db.py
+- src/pendel/commute.py
+- src/pendel/hafas/**
+- src/pendel/notify/**
+- src/pendel/telegram_link.py
+- src/pendel/telegram_poll.py
+- src/pendel/migrations/**
+- tests/fixtures/**
+- Dockerfile
+- deploy/**
+- docs/**
+- pyproject.toml
+- uv.lock
+merged_sha: 2a9ec46
+merged_at: 2026-10-12T14:18:51+0200

@@ -1,0 +1,78 @@
+depends_on:
+- T-0017
+- T-0021
+- T-0022
+- T-0005
+new_tests_required: true
+attempts: 0
+notes:
+- Scope is deliberately small. T-0006 hit the turn limit twice, so do NOT write the
+  run loop, scheduling, gap rows, backoff sleeps or the CLI. Those are T-0024 and
+  T-0025.
+- 'sources.py: a Source Protocol (name, gbfs_url, feeds: the dataset feeds it supports)
+  and NextbikeSource with name ''nextbike_bn'' and its URL taken from Settings.nextbike_gbfs_url.
+  Keep the collector source-agnostic, because Dott is added later behind the same
+  protocol (T-0009).'
+- 'collector.py: a Collector(source, client: GbfsClient, storage: Storage, clock:
+  Clock) class with poll_feed(feed_name) -> a small result value or enum (written
+  / unchanged / duplicate). It calls client.fetch() and converts the payload to the
+  matching schemas.py table: station_status, station_information and vehicle_types,
+  plus free_bike_status -> free_bike_cells via cells.aggregate_free_bikes. Then it
+  calls storage.write. Reuse GbfsClient, Storage, the schemas and aggregate_free_bikes.
+  Do not reimplement them.'
+- snapshot_ts = the feed's last_updated (UTC). fetched_at = FeedResult.fetched_at.
+  If last_updated has not advanced since this Collector's previous write of that feed,
+  skip the write and return unchanged.
+- 'Fix from the T-0006 review (2): catch storage.DuplicateSnapshotError in the write
+  path and return duplicate. It must never propagate. Let FeedError propagate from
+  poll_feed for now. T-0025 handles it.'
+- Replay HTTP with httpx.MockTransport from tests/fixtures/gbfs/nextbike_bn/*.json.
+  Put a reusable fixture-replay transport builder in tests/helpers/ (add tests/helpers/__init__.py)
+  so T-0024, T-0025 and T-0007 can reuse it. Use FakeClock from berlinbikes.backoff.
+- 'Tests: (1) one poll of each of the 4 feeds writes rows matching the fixture counts
+  (station count, vehicle type count, cell counts summing to the bikes in the fixture).
+  (2) A second poll with the same last_updated writes nothing and returns unchanged.
+  (3) A new Collector on the same Storage with the same fixtures raises nothing and
+  adds no rows (returns duplicate). (4) After the polls, scan the bytes of every written
+  Parquet file for every fixture bike_id and assert that none is present.'
+created: 2026-10-02T12:26:59+0200
+max_diff_lines: 450
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0023
+project: berlin-bike-data
+charter_goal: G1
+roadmap_ref: M1
+title: 'Collector part 1 (rework of parked T-0006): Source protocol, NextbikeSource
+  and a single-feed poll step that writes Parquet snapshots'
+why: 'G1 needs the collector to turn each GBFS feed it fetches into append-only Parquet
+  rows. T-0006 was parked after it hit the turn limit twice. This first slice is only
+  the per-feed step: fetch one feed, convert it, and write it. Re-polling a feed whose
+  last_updated has not changed, and restarting on a data dir that already has the
+  snapshot, must both be harmless no-ops and never crash.'
+acceptance:
+- uv run pytest -q tests/test_collector_poll.py
+- uv run pytest -q
+allowed_paths:
+- src/berlinbikes/sources.py
+- src/berlinbikes/collector.py
+- tests/test_collector_poll.py
+- tests/helpers/**
+protected_paths:
+- docs/CHARTER.md
+- LICENSE
+- README.md
+- tests/fixtures/**
+- '*.sql'
+- '*.sh'
+- '*.rb'
+- analysis/**
+- nyct2010_15b/**
+- taxi_zones/**
+- data/**
+- pyproject.toml
+- uv.lock
+rank: 0
+merged_sha: b57b08c
+merged_at: 2026-10-02T12:34:03+0200

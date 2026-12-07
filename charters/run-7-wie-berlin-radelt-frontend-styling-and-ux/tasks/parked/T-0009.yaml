@@ -1,0 +1,173 @@
+depends_on:
+- T-0007
+new_tests_required: true
+attempts: 2
+notes:
+- Reuse T-0007's axes macro, class names and helpers.
+- Give both small multiples the same y-scale so the two can be compared. Use y title
+  de 'Leere Stationen (%)' / en 'Empty stations (%)'.
+- The active bucket (rainy/cold) gets a dash pattern and the baseline (dry/warm) stays
+  solid. Label both directly at the line end with the existing bucket label in the
+  page's language.
+- 'Headline: at 8:00 mark both buckets'' values and label them (for example ''Regen
+  12,3 % · trocken 8,1 %''). Use only plotted values. If a bucket is missing (missing_buckets),
+  mark only the one present.'
+- Keep the missing-bucket notices and the table fallbacks.
+- "attempt 1: reviewer said revise: The diff serves G2/M2 and stays within allowed_paths.\
+  \ It reuses the T-0007 axes macro, gives both small multiples one shared y scale,\
+  \ sets the 'Leere Stationen (%)'/'Empty stations (%)' title, dashes the active bucket\
+  \ and leaves the baseline solid, and keeps the missing-bucket notices and table\
+  \ fallbacks. The 8:00 callout uses only plotted values and handles the single-bucket\
+  \ case. Gates are green. I built the site from the test fixture and checked the\
+  \ SVG geometry. I could not view the screenshots: the guard blocks reads outside\
+  \ /work, and /work is read-only, so the layout check comes from SVG coordinates.\
+  \ In every weather chart the two direct line-end labels render at exactly the same\
+  \ coordinate and overprint each other. The active-bucket label also sits at the\
+  \ right edge, far from where that line actually ends at hour 9. The tests check\
+  \ only the label text, so they pass anyway. This needs one fix plus a position-aware\
+  \ test. Everything else is fit to merge. Assumption recorded: I treat 'label at\
+  \ the line end' as positional, as the task notes state.\nBlocking, fix all of these:\n\
+  \  1. src/berlinbikes/site/charts.py (_weather_kind_chart, the 'Direct labels at\
+  \ the right end of each line' block): the line-end labels are not placed at the\
+  \ line end, and when the two end values are equal they are drawn on top of each\
+  \ other. With the test fixture's own data (tests/test_site_weather.py::_build_site_with_weather\
+  \ on the synthetic dataset), the active bucket has values only for hours 7–9, so\
+  \ its polyline ends at x=224.5. Its label is still forced to label_x=axes.right\
+  \ (468). The baseline also ends at value 0.0, so both ends have the same y. `higher\
+  \ = all(y <= other_y ...)` is then true for both series, and both labels get y=230.0.\
+  \ In the built site, in both charts and both languages, 'regnerisch' and 'trocken'\
+  \ (and 'kalt'/'warm', 'rainy'/'dry', 'cold'/'warm') render at the identical coordinate\
+  \ (468.0, 230.0) and overprint each other. That breaks the task note 'Label both\
+  \ directly at the line end' and the G2 goal of telling the lines apart without color.\
+  \ Fix: place each label at that series' own last plotted point. Use x of the last\
+  \ hour, anchored 'end' or clamped inside the plot box when the line stops early.\
+  \ Break ties deterministically, for example the active bucket above and the baseline\
+  \ below, or by order when the y values are equal. Then extend tests/test_site_weather.py\
+  \ so it would catch this: assert that the two series-label elements in each chart\
+  \ have different (x, y) positions, and that each label's x is within a few font-size\
+  \ units of its polyline's last point. The existing assertion only compares label\
+  \ text, so it passes on the overprinted output."
+- 'attempt 1 handoff from the worker:
+
+  T-0009: implemented in charts.py/index.html/i18n/css + tests; targeted tests pass
+  (site build is slow, ~6min). Full suite run last; no screenshot taken.'
+- "attempt 2: reviewer said revise: Re-review. Previous blocker is FIXED: each series\
+  \ label now sits at its own line's last plotted point (rainy/cold at x=224.5, dry/warm\
+  \ at x=468, anchored end), ties are broken deterministically, and the extended test\
+  \ asserts distinct positions, at least one font size of vertical separation, and\
+  \ x within 2 font sizes of each polyline's last point. That test would fail on the\
+  \ old overprinted output. The diff stays within allowed_paths and serves G2/M2,\
+  \ and all gates are green. Building the site from the fixture shows that the moved\
+  \ active label now collides with the 8:00 headline label: its baseline is 8.5 units\
+  \ away from the headline's at a 16.5 font size, over about 90 units of shared x\
+  \ range. That is the same class of overprint the previous blocker targeted, introduced\
+  \ by this attempt, so it blocks. I could not view the ns-screenshot PNGs because\
+  \ the guard blocks reads outside /work, so this finding comes from the rendered\
+  \ SVG coordinates and the charts.py font and character-width constants.\nBlocking,\
+  \ fix all of these:\n  1. src/berlinbikes/site/charts.py (_weather_kind_chart, the\
+  \ line-end label block together with the 8:00 headline placement): the active bucket's\
+  \ line-end label now overprints the 8:00 headline callout in both charts and both\
+  \ languages. I rebuilt the site from the test fixture (tests/test_site_weather.py::_build_site_with_weather\
+  \ on the synthetic dataset). The active line ends at hour 9 (x=224.5, value 0),\
+  \ so its label renders as <text class=\"series-label\" x=\"224.5\" y=\"217.5\" text-anchor=\"\
+  end\">regnerisch</text>. At CHART_FONT_SIZE=16.5 and HEADLINE_CHAR_WIDTH=0.55 that\
+  \ text spans roughly x 133–224 with its baseline at y=217.5. The headline label\
+  \ is 'regnerisch 1,7 % · trocken 0,0 %', anchored middle at (213.2, 226.0), so it\
+  \ spans roughly x 68–358 with its baseline at y=226. The two baselines are only\
+  \ 8.5 units apart with a 16.5-unit font, and they share about 90 units of x range.\
+  \ The glyphs overlap, and the callout and the series name become hard to read. This\
+  \ is the same overprint defect as the previous blocker, now between the series label\
+  \ and the headline instead of between the two series labels. This attempt introduced\
+  \ it by moving the label to x=224.5. Fix: make label placement collision-aware against\
+  \ the headline label box. For example, compute the headline box from WEATHER_HEADLINE_CHARS*HEADLINE_CHAR_WIDTH*CHART_FONT_SIZE\
+  \ and put the series label on the other side of its line end when the boxes intersect,\
+  \ or place the headline label above the highest 8:00 marker when the lowest one\
+  \ collides. Extend test_weather_charts_have_shared_axes_dashes_and_labels to assert\
+  \ that each series-label's estimated box (len(text)*HEADLINE_CHAR_WIDTH*CHART_FONT_SIZE\
+  \ wide, CHART_FONT_SIZE tall, using its anchor) does not intersect the headline\
+  \ text's box. Derive these numbers from the charts.py constants, per lesson 7."
+created: 2026-10-10T14:14:50+0200
+max_diff_lines: 500
+timeout_min: 50
+max_turns: 70
+status: parked
+id: T-0009
+project: berlin-bike-data
+charter_goal: G2
+roadmap_ref: M2
+title: 'Rain and temperature small multiples: shared axes in %, direct bucket labels,
+  8:00 difference callout'
+why: 'G2: the two weather small multiples are bare polylines that differ only by color,
+  with nothing to read the share of empty stations off. They need axes with % units,
+  the two buckets told apart without color, and a headline value in each chart.'
+acceptance:
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_charts.py tests/test_site_weather.py
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q
+- test -z "$(git status --porcelain)"
+allowed_paths:
+- src/berlinbikes/site/charts.py
+- src/berlinbikes/site/templates/index.html
+- src/berlinbikes/site/templates/_chart.html
+- src/berlinbikes/site/i18n.py
+- src/berlinbikes/site/static/site.css
+- tests/test_site_charts.py
+- tests/test_site_weather.py
+- tests/helpers/svg.py
+protected_paths:
+- src/berlinbikes/analysis/**
+- src/berlinbikes/collector.py
+- src/berlinbikes/gbfs.py
+- src/berlinbikes/weather.py
+- src/berlinbikes/storage.py
+- src/berlinbikes/cells.py
+- Dockerfile
+- deploy/**
+- .github/**
+- docs/CHARTER.md
+- pyproject.toml
+- uv.lock
+- data/**
+- upstream-nyc/**
+rank: 8
+prior_blocking:
+- 'src/berlinbikes/site/charts.py (_weather_kind_chart, the line-end label block together
+  with the 8:00 headline placement): the active bucket''s line-end label now overprints
+  the 8:00 headline callout in both charts and both languages. I rebuilt the site
+  from the test fixture (tests/test_site_weather.py::_build_site_with_weather on the
+  synthetic dataset). The active line ends at hour 9 (x=224.5, value 0), so its label
+  renders as <text class="series-label" x="224.5" y="217.5" text-anchor="end">regnerisch</text>.
+  At CHART_FONT_SIZE=16.5 and HEADLINE_CHAR_WIDTH=0.55 that text spans roughly x 133–224
+  with its baseline at y=217.5. The headline label is ''regnerisch 1,7 % · trocken
+  0,0 %'', anchored middle at (213.2, 226.0), so it spans roughly x 68–358 with its
+  baseline at y=226. The two baselines are only 8.5 units apart with a 16.5-unit font,
+  and they share about 90 units of x range. The glyphs overlap, and the callout and
+  the series name become hard to read. This is the same overprint defect as the previous
+  blocker, now between the series label and the headline instead of between the two
+  series labels. This attempt introduced it by moving the label to x=224.5. Fix: make
+  label placement collision-aware against the headline label box. For example, compute
+  the headline box from WEATHER_HEADLINE_CHARS*HEADLINE_CHAR_WIDTH*CHART_FONT_SIZE
+  and put the series label on the other side of its line end when the boxes intersect,
+  or place the headline label above the highest 8:00 marker when the lowest one collides.
+  Extend test_weather_charts_have_shared_axes_dashes_and_labels to assert that each
+  series-label''s estimated box (len(text)*HEADLINE_CHAR_WIDTH*CHART_FONT_SIZE wide,
+  CHART_FONT_SIZE tall, using its anchor) does not intersect the headline text''s
+  box. Derive these numbers from the charts.py constants, per lesson 7.'
+saved_attempt: 5354a17
+park_reason: "reviewer said revise: Re-review. Previous blocker is FIXED: each series\
+  \ label now sits at its own line's last plotted point (rainy/cold at x=224.5, dry/warm\
+  \ at x=468, anchored end), ties are broken deterministically, and the extended test\
+  \ asserts distinct positions, at least one font size of vertical separation, and\
+  \ x within 2 font sizes of each polyline's last point. That test would fail on the\
+  \ old overprinted output. The diff stays within allowed_paths and serves G2/M2,\
+  \ and all gates are green. Building the site from the fixture shows that the moved\
+  \ active label now collides with the 8:00 he\n  […clipped…]\nome hard to read. This\
+  \ is the same overprint defect as the previous blocker, now between the series label\
+  \ and the headline instead of between the two series labels. This attempt introduced\
+  \ it by moving the label to x=224.5. Fix: make label placement collision-aware against\
+  \ the headline label box. For example, compute the headline box from WEATHER_HEADLINE_CHARS*HEADLINE_CHAR_WIDTH*CHART_FONT_SIZE\
+  \ and put the series label on the other side of its line end when the boxes intersect,\
+  \ or place the headline label above the highest 8:00 marker when the lowest one\
+  \ collides. Extend test_weather_charts_have_shared_axes_dashes_and_labels to assert\
+  \ that each series-label's estimated box (len(text)*HEADLINE_CHAR_WIDTH*CHART_FONT_SIZE\
+  \ wide, CHART_FONT_SIZE tall, using its anchor) does not intersect the headline\
+  \ text's box. Derive these numbers from the charts.py constants, per lesson 7."

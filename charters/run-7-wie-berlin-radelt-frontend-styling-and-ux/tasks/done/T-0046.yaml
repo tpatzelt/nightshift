@@ -1,0 +1,59 @@
+depends_on:
+- T-0045
+new_tests_required: true
+attempts: 0
+notes:
+- Give each td a data-label attribute filled from the existing catalog strings methodology.col.source
+  / methodology.col.used_for / methodology.col.license. Add no new copy (lesson 8).
+- In site.css, inside a narrow-width media query using em or rem, display the .sources-table
+  rows and cells as blocks, hide the thead visually but keep it available to screen
+  readers, and show attr(data-label) through td::before in a muted, token-based style.
+  Use no color literal outside :root and the dark block, and no px width outside media
+  queries.
+- 'Keep `.sources-table` out of the generic `main > table { overflow-x: auto }` scroll
+  at narrow widths, or confirm that it no longer overflows.'
+- Add a test asserting that every td in the sources table on both language pages carries
+  a non-empty data-label, and that the label equals the page language's column string.
+  Add another test asserting that site.css has a media-query rule using attr(data-label)
+  for .sources-table. Assert that the elements and the rule exist first (lesson 13).
+- Screenshot methodology.html and methodology.en.html at 360px and 1280px, light and
+  dark, into site-out/shots/ (lesson 5). Open every PNG, confirm that the license
+  is visible at 360px and that the 1280px table is unchanged, and list the PNGs in
+  the commit body.
+created: 2026-10-12T03:57:35+0200
+max_diff_lines: 160
+timeout_min: 90
+max_turns: 50
+status: done
+id: T-0046
+project: berlin-bike-data
+charter_goal: G5
+roadmap_ref: M5
+title: Methodology sources table stacks into labelled rows below a narrow breakpoint
+  so the Lizenz column is visible at 360px
+why: G5 asks for the methodology page to get the same typographic care as the article,
+  and the charter says to design for phones first. At 360px the sources table scrolls
+  sideways with no visible hint, so the third column (Lizenz / License) is off screen.
+  T-0040's worker and reviewer both reported this.
+acceptance:
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_methodology.py tests/test_site_layout.py
+  tests/test_site_i18n.py
+- test -z "$(git status --porcelain)"
+allowed_paths:
+- src/berlinbikes/site/templates/methodology.html
+- src/berlinbikes/site/static/site.css
+- tests/test_site_methodology.py
+protected_paths:
+- src/berlinbikes/site/templates/base.html
+- src/berlinbikes/analysis/**
+- src/berlinbikes/collector.py
+- deploy/**
+- Dockerfile
+- .github/**
+- pyproject.toml
+- uv.lock
+- '**/__pycache__/**'
+- '**/*.pyc'
+rank: 2
+merged_sha: a521501
+merged_at: 2026-10-12T04:14:03+0200

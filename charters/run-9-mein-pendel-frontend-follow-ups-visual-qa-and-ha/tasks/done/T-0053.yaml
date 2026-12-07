@@ -1,0 +1,41 @@
+depends_on:
+- T-0052
+new_tests_required: false
+attempts: 0
+notes:
+- Use translate(lang, key) or a literal chosen by lang, never an `or` over both languages.
+- Give messages to the :799 raw-stop-id check, the :842 sort-order list equality (naming
+  the seeded order) and the :861 hidden-element checks.
+- Line numbers have drifted, so find the tests by name.
+created: 2026-11-09T09:42:34+0100
+max_diff_lines: 250
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0053
+project: mein-pendel
+charter_goal: G4
+roadmap_ref: M4
+title: Parametrize the German-only today tests over lang and add failure messages
+why: The inventory lists German-only tests in test_web_today.py (:140, :154, :169,
+  :413, :794-797) and bare asserts (:799, :842, :861). A wrong-language page or a
+  failure without context would pass unnoticed or be hard to diagnose.
+acceptance:
+- uv run pytest -q tests/test_web_today.py
+- uv run pytest -q
+allowed_paths:
+- tests/test_web_today.py
+protected_paths:
+- src/**
+- docs/CHARTER.md
+- Dockerfile
+- deploy/**
+- .github/**
+- pyproject.toml
+- uv.lock
+- tests/fixtures/**
+- tests/test_web_a11y.py
+- tests/test_design.py
+rank: 7
+merged_sha: 03e2838
+merged_at: 2026-11-09T14:29:23+0100

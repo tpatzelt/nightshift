@@ -1,0 +1,75 @@
+depends_on:
+- T-0041
+new_tests_required: true
+attempts: 0
+notes:
+- 'Add the duckdb runtime dependency (uv add duckdb). Justify it in the commit message
+  body: the charter names DuckDB as the G3 query engine. ADR-0002 deferred it to this
+  task.'
+- 'db.py: connect(data_dir, source=''nextbike_bn'') returns a DuckDB connection with
+  views station_status, station_information, vehicle_types, free_bike_cells and gaps
+  over {data_dir}/{source}/{dataset}/date=*/*.parquet (hive partitioning). It also
+  adds station_areas over {data_dir}/areas/station_areas.parquet when that file exists.
+  Missing datasets must yield empty views, not errors.'
+- 'coverage.py: full_days(con) returns the Europe/Berlin calendar dates that count
+  as full days. Definition (ADR-0003): station_status has a snapshot within the first
+  hour and within the last hour of that local day, and gaps rows overlapping that
+  local day total less than 1 hour. A 23-hour or 25-hour DST day counts as exactly
+  one day.'
+- '__init__.py: MIN_FULL_DAYS = 14 and a MetricResult dataclass (name, full_days,
+  status ''ok'' or ''insufficient_data'', message, rows). guard(name, n_days, compute)
+  returns status ''insufficient_data'', message ''not enough data yet'' / ''noch nicht
+  genug Daten'' and rows=None when n_days < 14, without calling compute. Otherwise
+  it returns the rows from compute and full_days=n_days.'
+- Tests build 13-day and 14-day datasets in tmp_path with tests.synthetic.build_dataset(...,
+  gap=False) at small scale (e.g. 6 stations, 96 snapshots/day). Assert that 13 days
+  gives insufficient_data with rows None, and 14 days gives ok with full_days 14.
+  Separately, build with gap=True and assert that the day returned by tests.synthetic.gap_date(start_date)
+  (90-minute gap) is not counted. Also assert that a range covering 2026-10-25 counts
+  that day once.
+- Do not edit tests/synthetic.py or tests/conftest.py. If the builder lacks something
+  this needs, stop and leave a followup.
+created: 2026-10-02T06:59:00+0200
+max_diff_lines: 450
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0012
+project: berlin-bike-data
+charter_goal: G3
+roadmap_ref: M3
+title: 'Analysis foundation: DuckDB views over the Parquet datasets, full-day counting
+  and the 14-day ''not enough data yet'' guard'
+why: G3 requires DuckDB queries over the Parquet files, and every metric must report
+  how many days of data it is based on and refuse to publish below 14 full days. The
+  definition of done tests that guard at 13 and 14 days. Every later metric task builds
+  on this shared layer.
+acceptance:
+- uv run pytest -q tests/test_analysis_guard.py
+- uv run python -c "from berlinbikes.analysis import MIN_FULL_DAYS; assert MIN_FULL_DAYS
+  == 14"
+- uv run pytest -q
+allowed_paths:
+- src/berlinbikes/analysis/__init__.py
+- src/berlinbikes/analysis/db.py
+- src/berlinbikes/analysis/coverage.py
+- tests/test_analysis_guard.py
+- pyproject.toml
+- uv.lock
+protected_paths:
+- docs/CHARTER.md
+- LICENSE
+- README.md
+- tests/fixtures/**
+- tests/synthetic.py
+- tests/conftest.py
+- '*.sql'
+- '*.sh'
+- '*.rb'
+- analysis/**
+- nyct2010_15b/**
+- taxi_zones/**
+- data/**
+rank: 2
+merged_sha: 38c504a
+merged_at: 2026-10-03T05:28:03+0200

@@ -1,0 +1,119 @@
+depends_on:
+- T-0011
+new_tests_required: true
+attempts: 2
+notes:
+- Stdlib only. Do not add dependencies and do not touch pyproject.toml or uv.lock.
+- 'Provide a Backoff class (or equivalent) with: base (default 120 s), factor (default
+  2), cap (default 1800 s), full or equal jitter from an injected random.Random, next_delay(retry_after:
+  float | None = None) -> float, and reset() after a success. Keep an attempts counter
+  readable by the collector, which reports it in gap rows.'
+- 'Retry-After: if given, the delay is max(retry_after, the computed delay), still
+  capped. Provide a small helper that parses an HTTP Retry-After value given as delta-seconds
+  or an HTTP-date (email.utils.parsedate_to_datetime) relative to an injected now.
+  An invalid value returns None.'
+- Define a tiny Clock protocol (now() -> aware UTC datetime, sleep(seconds)) plus
+  a FakeClock for tests that records sleeps and advances time without waiting. The
+  GBFS client (T-0019) and the collector (T-0006) reuse it, so put it in backoff.py.
+- 'Tests: assert the exact delay sequence with a seeded RNG, the cap, reset after
+  success, Retry-After overriding a shorter delay, Retry-After parsing (seconds, HTTP-date,
+  garbage), and that FakeClock never calls time.sleep.'
+- Keep the commits small. This is the first half of the parked T-0003. The second
+  half is T-0019.
+- 'attempt 1: reviewer said revise: Mostly good: it is stdlib only, stays inside the
+  two allowed paths, and Backoff, Clock, FakeClock and parse_retry_after match the
+  task notes. Two things need fixing before approval. (1) Correctness bug: parse_retry_after
+  uses str.isdigit(), which also accepts non-ASCII digits. I ran it: parse_retry_after(''²'',
+  now) raises ValueError (''could not convert string to float''). The task says invalid
+  values must return None, and httpx decodes headers as latin-1, so a garbage header
+  like b''\xb2'' would crash the GBFS client and the collector instead of falling
+  back to computed backoff. Also, parse_retry_after(''١٢٠'', now) returns 120.0 even
+  though RFC 9110 delta-seconds allows only ASCII digits. Fix: use `value.isascii()
+  and value.isdigit()`, or match `re.fullmatch(r''[0-9]+'', value)`. Add ''²'' and
+  ''١٢٠'' to the invalid-value parametrize list. (2) test_delay_is_capped is weak.
+  It draws from a seeded uniform and only checks delay <= 300, so it would still pass
+  with the cap removed whenever the 10 random draws happen to land low. It never checks
+  that the delay actually reaches the cap. Use the MaxRandom stub, which already exists
+  in the file: after enough attempts, assert next_delay() == cap exactly, and assert
+  the bounds before that are 120, 240, then 300 (capped). Optional, not blocking:
+  test_delay_sequence_matches_seeded_rng rebuilds the expected values with rng.uniform
+  calls that mirror the implementation. Pinning the literal floats for seed 42, or
+  using MaxRandom to assert the exact bounds 120/240/480, would better catch a wrong
+  exponent. Assumptions recorded by the worker (a past HTTP-date clamps to 0, attempts
+  counts calls) are reasonable.'
+- 'attempt 2: reviewer said revise: Both attempt-1 findings are fixed. Delta-seconds
+  now accepts only ASCII digits through isascii() plus the [0-9]+ fullmatch, and ''²''
+  and ''١٢٠'' are in the invalid-value list. The cap is now asserted exactly with
+  MaxRandom, and test_bounds_grow_exponentially_then_cap pins 120/240/480/960/1800,
+  which catches a wrong exponent. The seeded sequence uses literal floats. The change
+  is stdlib only, touches only the two allowed paths, uses 260 diff lines, and the
+  gates are green. One blocking problem remains, of the same kind as attempt 1: some
+  garbage Retry-After values still raise instead of returning None. I ran `parse_retry_after(''Fri,
+  31 Dec 9999 23:59:59 -2359'', now)` and it raised `OverflowError: date value out
+  of range`. The error comes from the astimezone/subtraction after parsedate_to_datetime
+  succeeds, which the narrow `except (TypeError, ValueError)` does not cover. A server
+  or proxy sending such a header would crash the GBFS client and the collector (T-0019/T-0006)
+  instead of falling back to computed backoff. Fix: put the timezone conversion and
+  subtraction inside the try block too, catch (TypeError, ValueError, OverflowError)
+  and return None. Add ''Fri, 31 Dec 9999 23:59:59 -2359'' (and, if you like, ''Mon,
+  01 Jan 0001 00:00:00 +2359'') to test_parse_retry_after_invalid_returns_none. Minor,
+  not blocking: a very long digit string (''1''*400) returns inf. Backoff caps that
+  at cap, so the result is harmless, but you could document it or return None for
+  non-finite values. The worker''s assumptions are reasonable: attempts counts next_delay
+  calls, the first delay uses the bound base, a naive HTTP-date is treated as UTC,
+  and a past date clamps to 0. Implementing only full jitter satisfies ''full or equal''.'
+created: 2026-10-02T07:57:01+0200
+max_diff_lines: 300
+timeout_min: 30
+max_turns: 40
+status: parked
+id: T-0018
+project: berlin-bike-data
+charter_goal: G1
+roadmap_ref: M1
+title: 'Backoff policy module: exponential backoff with jitter, cap and Retry-After,
+  injectable clock/RNG (first half of parked T-0003)'
+why: 'G1 requires the collector (and later the G2 Bright Sky client) to back off on
+  errors. T-0003 was parked twice: once over the diff limit and once at the turn limit.
+  Splitting the pure, stdlib-only backoff policy into its own small task lets the
+  GBFS client and the collector''s outage test build on a verified piece.'
+acceptance:
+- uv run pytest -q tests/test_backoff.py
+- uv run pytest -q
+allowed_paths:
+- src/berlinbikes/backoff.py
+- tests/test_backoff.py
+protected_paths:
+- docs/CHARTER.md
+- LICENSE
+- README.md
+- tests/fixtures/**
+- '*.sql'
+- '*.sh'
+- '*.rb'
+- analysis/**
+- nyct2010_15b/**
+- taxi_zones/**
+- data/**
+- pyproject.toml
+- uv.lock
+rank: 0
+park_reason: "reviewer said revise: Both attempt-1 findings are fixed. Delta-seconds\
+  \ now accepts only ASCII digits through isascii() plus the [0-9]+ fullmatch, and\
+  \ '²' and '١٢٠' are in the invalid-value list. The cap is now asserted exactly with\
+  \ MaxRandom, and test_bounds_grow_exponentially_then_cap pins 120/240/480/960/1800,\
+  \ which catches a wrong exponent. The seeded sequence uses literal floats. The change\
+  \ is stdlib only, touches only the two allowed paths, uses 260 diff lines, and the\
+  \ gates are green. One blocking problem remains, of the same kind as attempt 1:\
+  \ some garbage Retry-After values still raise\n  […clipped…]\n(TypeError, ValueError)`\
+  \ does not cover. A server or proxy sending such a header would crash the GBFS client\
+  \ and the collector (T-0019/T-0006) instead of falling back to computed backoff.\
+  \ Fix: put the timezone conversion and subtraction inside the try block too, catch\
+  \ (TypeError, ValueError, OverflowError) and return None. Add 'Fri, 31 Dec 9999\
+  \ 23:59:59 -2359' (and, if you like, 'Mon, 01 Jan 0001 00:00:00 +2359') to test_parse_retry_after_invalid_returns_none.\
+  \ Minor, not blocking: a very long digit string ('1'*400) returns inf. Backoff caps\
+  \ that at cap, so the result is harmless, but you could document it or return None\
+  \ for non-finite values. The worker's assumptions are reasonable: attempts counts\
+  \ next_delay calls, the first delay uses the bound base, a naive HTTP-date is treated\
+  \ as UTC, and a past date clamps to 0. Implementing only full jitter satisfies 'full\
+  \ or equal'."

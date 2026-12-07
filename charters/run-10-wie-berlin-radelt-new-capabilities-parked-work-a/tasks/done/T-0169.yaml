@@ -1,0 +1,51 @@
+depends_on:
+- T-0171
+new_tests_required: true
+attempts: 0
+notes:
+- The grid lives in data/dock_odds.json, not profiles.json (see T-0171 and the ADR).
+  In build_site, compute dock_odds_payload(data_dir) once and pass map_dock = dock_chance(dock_payload,
+  map_default['id'], 0, MAP_DEFAULT_HOUR) into the template context, next to map_ebike.
+- 'Render exactly one <p id="plan-dock"> in the plan panel and switch its text with
+  a conditional expression (lesson 15): t(''map.plan.dock'', pct=...) when a value
+  exists, t(''map.plan.dock_unknown'') otherwise. Add both keys to i18n.STRINGS in
+  de and en (lesson 4), and add them to the JS strings object in map.html as the ebike
+  keys are.'
+- 'Test with html.parser against STRINGS[key][lang] for each page''s language (lessons
+  5 and 6). Cover the unknown branch with a monkeypatched dock payload (lesson 12).
+  Below the guard the not-enough-data state shows, not #plan-dock.'
+created: 2026-11-11T03:33:43+0100
+max_diff_lines: 300
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0169
+project: berlin-bike-data
+charter_goal: G1
+roadmap_ref: M12
+title: 'Dock chance part 3: server-rendered #plan-dock sentence in the plan panel
+  on map.html and map.en.html, DE and EN'
+why: Without JS, the default selection must already tell a rider whether they are
+  likely to find a free dock at that station, in their language.
+acceptance:
+- uv run pytest -q tests/test_site_dock.py
+- uv run pytest -q tests/test_site_plan.py tests/test_site_i18n.py
+allowed_paths:
+- src/berlinbikes/site/builder.py
+- src/berlinbikes/site/templates/map.html
+- src/berlinbikes/site/i18n.py
+- tests/test_site_dock.py
+protected_paths:
+- src/berlinbikes/analysis/**
+- src/berlinbikes/site/static/map.js
+- src/berlinbikes/collector.py
+- tests/synthetic.py
+- tests/conftest.py
+- deploy/**
+- Dockerfile
+- pyproject.toml
+- uv.lock
+- docs/CHARTER.md
+rank: 1
+merged_sha: 65c6d62
+merged_at: 2026-11-11T05:30:23+0100

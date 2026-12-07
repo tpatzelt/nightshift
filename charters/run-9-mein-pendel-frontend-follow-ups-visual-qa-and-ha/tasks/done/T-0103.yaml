@@ -1,0 +1,108 @@
+depends_on: []
+new_tests_required: true
+attempts: 1
+notes:
+- 'In _commute_list_item (src/pendel/app.py), add ''return_href'': ''/commutes/new?''
+  + urllib.parse.urlencode of origin_stop_id=<destination_stop_id>, origin_name=<destination_name>,
+  destination_stop_id=<origin_stop_id>, destination_name=<origin_name>. Also add ''return_aria''
+  from a new key commutes_return_aria (''Rückfahrt zu {title} anlegen'' / ''Add return
+  trip for {title}''). Add commutes_return_button (''Rückfahrt anlegen'' / ''Add return
+  trip'') in both languages in i18n.py.'
+- In commutes.html, render it inside the existing .actions div as `<a class="button
+  button-secondary" href="{{ item.return_href }}" aria-label="{{ item.return_aria
+  }}">`. It is a control, so it must reach 44px through the existing .button rules.
+  Do not restructure the card.
+- If a saved commute has an empty origin_name or destination_name (legacy rows), omit
+  the link for that card, because /commutes/new needs all four params. Test this case.
+- Put the new tests in a new file tests/test_web_return_trip.py, not in tests/test_web_commutes.py,
+  which other backlog tasks edit. Reuse the client/db setup pattern from tests/test_web_commutes.py.
+- 'Tests, parametrized over lang with the string for that lang only (lesson 7), each
+  assert with a message (lesson 6): (1) each card''s link href, parsed with urllib.parse,
+  has exactly the four swapped params; (2) the link text and aria-label match i18n
+  for that lang; (3) GET on that href with the fixture HAFAS mock returns 200 and
+  shows the former destination''s name as origin; (4) a legacy row with empty names
+  has no return link; (5) no new i18n key is unused (the existing unused-key test
+  must still pass).'
+- Add one sentence to the README's 'Using Mein Pendel' /commutes paragraph that names
+  the return-trip link.
+- No visual check is required in this task; T-0105 screenshots it. Do not edit tests/visual_pages.py.
+- "attempt 1: reviewer said revise: The implementation is small, matches the task\
+  \ notes and stays within allowed_paths. The params are swapped correctly through\
+  \ urlencode, the legacy-row guard is present, both strings exist in de and en, and\
+  \ the link reuses the .button rules for its 44px target. The href, text/aria and\
+  \ legacy tests are meaningful and the lang asserts are per-language. I am blocking\
+  \ only on the GET test: it passes even with the swap reverted, because the new-commute\
+  \ page shows both names and both ids.\nBlocking, fix all of these:\n  1. tests/test_web_return_trip.py,\
+  \ test_return_href_opens_line_picking_at_former_destination: the test claims to\
+  \ show that the former destination becomes the origin, but its asserts cannot tell\
+  \ origin from destination. commute_new.html renders both `Origin: {{ origin_name\
+  \ }}` and `Destination: {{ destination_name }}`, and it writes both stop ids into\
+  \ hidden inputs. So `html.escape(_DESTINATION[1]) in response.text` and `'value=\"\
+  900120003\"' in response.text` would still pass if _commute_list_item stopped swapping\
+  \ (origin_stop_id=commute.origin_stop_id and so on). Assert the exact markers for\
+  \ the role instead (lesson 5): `f'<p>{STRINGS[lang][\"commute_new_origin_label\"\
+  ]}: {html.escape(_DESTINATION[1])}</p>'` and `f'name=\"origin_stop_id\" value=\"\
+  {_DESTINATION[0]}\"'`, and the matching destination markers for _ORIGIN. Each assert\
+  \ needs a message that names lang and the field. Also make the MockTransport record\
+  \ request bodies and assert that the HAFAS departures request was made for _DESTINATION[0].\
+  \ That shows line picking really happens at the former destination."
+- 'attempt 1 handoff from the worker:
+
+  T-0103 done: link, i18n, README, tests/test_web_return_trip.py'
+created: 2026-11-09T18:18:21+0100
+max_diff_lines: 300
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0103
+project: mein-pendel
+charter_goal: G6
+roadmap_ref: M7
+title: Return-trip link on each /commutes card that opens /commutes/new with origin
+  and destination swapped, de and en
+why: G6 feature M7. Almost every commuter rides the same route home, and today they
+  have to search both stops again on /stops. Each commute card already carries both
+  stop ids and names. A link to /commutes/new with the four params swapped takes them
+  straight to line picking at the former destination. No schema change and no JS are
+  needed.
+acceptance:
+- uv run pytest -q
+- uv run pytest -q tests/test_web_return_trip.py tests/test_web_commutes.py tests/test_web_a11y.py
+  tests/test_design.py
+- grep -q 'commutes_return_button' src/pendel/i18n.py
+- grep -q 'commutes_return_aria' src/pendel/i18n.py
+- grep -q 'return_href' src/pendel/templates/commutes.html
+allowed_paths:
+- src/pendel/app.py
+- src/pendel/i18n.py
+- src/pendel/templates/commutes.html
+- src/pendel/static/css/style.css
+- tests/test_web_return_trip.py
+- README.md
+protected_paths:
+- src/pendel/migrations/**
+- src/pendel/db.py
+- tests/fixtures/**
+- tests/test_web_a11y.py
+- tests/test_design.py
+- Dockerfile
+- deploy/**
+- docs/CHARTER.md
+rank: 0
+prior_blocking:
+- 'tests/test_web_return_trip.py, test_return_href_opens_line_picking_at_former_destination:
+  the test claims to show that the former destination becomes the origin, but its
+  asserts cannot tell origin from destination. commute_new.html renders both `Origin:
+  {{ origin_name }}` and `Destination: {{ destination_name }}`, and it writes both
+  stop ids into hidden inputs. So `html.escape(_DESTINATION[1]) in response.text`
+  and `''value="900120003"'' in response.text` would still pass if _commute_list_item
+  stopped swapping (origin_stop_id=commute.origin_stop_id and so on). Assert the exact
+  markers for the role instead (lesson 5): `f''<p>{STRINGS[lang]["commute_new_origin_label"]}:
+  {html.escape(_DESTINATION[1])}</p>''` and `f''name="origin_stop_id" value="{_DESTINATION[0]}"''`,
+  and the matching destination markers for _ORIGIN. Each assert needs a message that
+  names lang and the field. Also make the MockTransport record request bodies and
+  assert that the HAFAS departures request was made for _DESTINATION[0]. That shows
+  line picking really happens at the former destination.'
+saved_attempt: '7564982'
+merged_sha: 277113f
+merged_at: 2026-11-09T18:24:23+0100

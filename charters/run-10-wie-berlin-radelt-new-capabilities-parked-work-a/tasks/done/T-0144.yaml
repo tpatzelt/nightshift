@@ -1,0 +1,49 @@
+depends_on:
+- T-0120
+- T-0125
+- T-0137
+new_tests_required: false
+attempts: 0
+notes:
+- Move 'import berlinbikes.site.builder as b' to the top of the module once, keeping
+  the import blocks alphabetical. Also wrap the long berlinbikes.site.plan import
+  in parentheses, since you are editing that block anyway.
+- Normalise whitespace (re.sub(r'\s+', ' ', ...)) before checking 'appendEbike();
+  appendReliability();'. The message should name map.js renderPlan and both helpers.
+- In test_panel_reliability_sentence_on_synthetic_build, assert which branch the default
+  station reaches (known or unknown), and say so in a failure message. In the monkeypatch
+  test, add one docstring line explaining why profiles_payload is patched.
+- Tests may only get stricter (charter G5/G6).
+created: 2026-11-10T21:59:02+0100
+max_diff_lines: 120
+timeout_min: 30
+max_turns: 40
+status: done
+id: T-0144
+project: berlin-bike-data
+charter_goal: G6
+roadmap_ref: M6
+title: 'tests/test_site_plan.py: builder import at module top, whitespace-tolerant
+  appendEbike/appendReliability check with a full message, and an assert on the default
+  station''s reliability branch'
+why: 'Follow-ups from the T-0129 and T-0130 reviews: six in-function imports break
+  lesson 13, one assertion pins exact whitespace and its message names only appendEbike,
+  and the synthetic sentence test does not say which branch it covers.'
+acceptance:
+- PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_plan.py
+allowed_paths:
+- tests/test_site_plan.py
+protected_paths:
+- src/**
+- tests/synthetic.py
+- tests/__pycache__/**
+- tests/helpers/__pycache__/**
+- '**/*.pyc'
+- pyproject.toml
+- uv.lock
+- Dockerfile
+- deploy/**
+- .github/**
+rank: 5
+merged_sha: d43c187
+merged_at: 2026-11-11T01:57:55+0100

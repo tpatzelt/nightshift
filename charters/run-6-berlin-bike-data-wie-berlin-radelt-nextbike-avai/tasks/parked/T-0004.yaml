@@ -1,0 +1,157 @@
+depends_on:
+- T-0011
+new_tests_required: true
+attempts: 2
+notes:
+- 'Add the pyarrow runtime dependency (uv add pyarrow). The scaffold deliberately
+  deferred it. Justify it in the commit message body: the charter requires Parquet
+  output and names pyarrow as preferred.'
+- 'Layout: {BIKES_DATA_DIR}/{source}/{dataset}/date=YYYY-MM-DD/part-<snapshot_utc
+  HHMMSS>.parquet. The date is the UTC date of snapshot_ts. Never overwrite or rewrite
+  an existing file: write to a temp name in the same dir, fsync, then os.replace.
+  That makes a crash leave either no file or a complete one.'
+- 'Datasets and pyarrow schemas (all timestamps are timestamp[us, tz=UTC]):'
+- 'station_status: snapshot_ts, fetched_at, source, station_id, num_bikes_available,
+  num_docks_available, num_bikes_disabled (nullable), is_installed, is_renting, is_returning,
+  last_reported, vehicle_types_available as list<struct<vehicle_type_id:string,count:int32>>
+  (nullable).'
+- 'station_information: snapshot_ts, source, station_id, name, lat, lon, capacity
+  (nullable).'
+- 'vehicle_types: snapshot_ts, source, vehicle_type_id, form_factor, propulsion_type,
+  name (nullable).'
+- 'free_bike_cells: snapshot_ts, fetched_at, source, cell (string), vehicle_type_id,
+  at_station (bool), num_bikes, num_disabled, num_reserved. There is no bike_id and
+  no per-bike coordinate column.'
+- 'gaps: source, feed, gap_start, gap_end, reason (string: fetch_error | collector_down
+  | stale_feed), attempts (int32).'
+- 'API: write(dataset, source, table) -> path; existing_snapshots(source, dataset,
+  date) -> set of snapshot_ts; latest_snapshot(source, dataset) -> ts | None. Reject
+  a write whose snapshot_ts already exists for that dataset and source. That rejection
+  is the dedupe guarantee.'
+- Tests cover round-trip, refusal to duplicate, atomic write (no partial file after
+  a simulated exception), and UTC partitioning near midnight Europe/Berlin.
+- 'attempt 1: reviewer said revise: The work is well scoped and stays inside allowed_paths.
+  The pyarrow dependency is justified in commit 86e14fa, and the tests are real (round-trip,
+  duplicate rejection, atomic write, UTC partitioning). Two defects break the task''s
+  core guarantees, and I reproduced both against this branch.
+
+
+  (1) The ''never overwrite'' guarantee is broken. The filename is part-<HHMMSS>,
+  but dedupe compares the full microsecond timestamp. Two snapshot_ts values in the
+  same second but with different microseconds (for example 08:02:00.000000 and 08:02:00.500000)
+  both pass the duplicate check and map to the same final_path. os.replace then silently
+  overwrites the first file. Reproduced: after the second write, part-080200.parquet
+  held only the second table''s rows, and existing_snapshots returned only the second
+  timestamp. That is silent data loss. Fix: before os.replace, refuse if final_path
+  already exists (or use os.link from the temp file for a create-exclusive move),
+  or truncate/require snapshot_ts at whole seconds and reject anything else. Add a
+  test where two same-second timestamps differ only in microseconds and assert the
+  first file is untouched.
+
+
+  (2) Gap rows are deduped per (source, dataset) on gap_start alone, ignoring `feed`.
+  If station_status and free_bike_status fail at the same instant, which is the normal
+  case when the whole feed host is down, the second gap write is rejected with DuplicateSnapshotError.
+  Reproduced. The charter requires outages to be recorded as explicit gap rows, so
+  this could drop gap rows. Fix: make the gaps dedupe key (feed, gap_start) and include
+  feed in the gaps filename, or reject explicitly and document that all feeds'' gaps
+  for one instant must go in a single write. Add a test either way.
+
+
+  Minor, optional: write() does not check that the table''s `source` column matches
+  the `source` argument. latest_snapshot reads every partition of the dataset on each
+  call, which will get slow over time; that is acceptable for now. The worker''s assumptions
+  are reasonable: one partition value per write, gap_start as the gaps key, and exact
+  schema equality.'
+- 'attempt 2: reviewer said revise: Both defects from attempt 1 are fixed properly.
+  The create-exclusive os.link raises SnapshotFileCollisionError instead of overwriting
+  a file. Gaps now dedupe on (feed, gap_start), and the filename includes the feed.
+  Commit dc886c9 justifies the pyarrow dependency. All changes stay inside allowed_paths,
+  the diff is 493 lines, and the tests are real regressions. One blocking defect remains,
+  and I reproduced it on this branch.
+
+
+  (1) BLOCKING: a crash leaves a leftover temp file that permanently breaks restart.
+  tempfile.mkstemp creates `.tmp-XXXX.parquet` inside the partition directory, and
+  only the `finally` block in write() deletes it. A real crash (SIGKILL, OOM or power
+  loss) during pq.write_table, or before the unlink, leaves that file behind, possibly
+  empty or truncated. pathlib''s glob(''*.parquet'') also matches dotfiles. So existing_snapshots()
+  and latest_snapshot() both try pq.read_table on it and raise. Reproduced: I put
+  a 0-byte `.tmp-abc.parquet` in a partition, and both calls raised `ArrowInvalid:
+  Parquet file size is 0 bytes`. The collector''s restart path depends on these calls
+  to avoid gaps and duplicates, so after any hard crash it would fail on every start.
+  That defeats the guarantee that ''a crash leaves either no file or a complete one''.
+  Fix: make every reader include only finished files. Either glob `part-*.parquet`
+  in both existing_snapshots and latest_snapshot, or give the temp file a suffix that
+  is not .parquet (for example `.tmp-*.partial`). Optionally, delete stale temp files
+  when write() starts. Add a test that puts a 0-byte or truncated `.tmp-*` file in
+  a partition and asserts that existing_snapshots, latest_snapshot and a later write()
+  all still work. The current atomic-write test only covers a Python exception, where
+  the finally block runs. It never covers the leftover file a hard crash leaves.
+
+
+  (2) Minor, please address. The task says existing_snapshots returns a set of snapshot_ts,
+  but for gaps it returns (feed, ts) tuples. That follows from the fix for defect
+  2 and is reasonable, but say so in the existing_snapshots docstring so the collector
+  author knows. latest_snapshot correctly returns a plain ts.
+
+
+  Non-blocking, already listed as followups: there is no check that the table''s `source`
+  column matches the source argument, gaps.reason values are not validated, and latest_snapshot
+  scans every partition on each call. The UTC partitioning test uses a fixed +02:00
+  offset instead of ZoneInfo(''Europe/Berlin''). That is acceptable, but ZoneInfo
+  would test the real zone.'
+created: 2026-10-01T21:22:57+0200
+max_diff_lines: 500
+timeout_min: 45
+max_turns: 60
+status: parked
+id: T-0004
+project: berlin-bike-data
+charter_goal: G1
+roadmap_ref: M1
+title: 'Parquet storage: dataset schemas and append-only daily writer under BIKES_DATA_DIR'
+why: G1 writes append-only daily Parquet files and must survive restarts without duplicate
+  rows. That needs fixed schemas and a writer that never rewrites existing files and
+  can report which snapshots are already on disk.
+acceptance:
+- uv run pytest -q tests/test_storage.py
+- uv run pytest -q
+allowed_paths:
+- src/berlinbikes/storage.py
+- src/berlinbikes/schemas.py
+- tests/test_storage.py
+- pyproject.toml
+- uv.lock
+protected_paths:
+- docs/CHARTER.md
+- LICENSE
+- README.md
+- tests/fixtures/**
+- '*.sql'
+- '*.sh'
+- '*.rb'
+- analysis/**
+- nyct2010_15b/**
+- taxi_zones/**
+- data/**
+rank: 1
+park_reason: "reviewer said revise: Both defects from attempt 1 are fixed properly.\
+  \ The create-exclusive os.link raises SnapshotFileCollisionError instead of overwriting\
+  \ a file. Gaps now dedupe on (feed, gap_start), and the filename includes the feed.\
+  \ Commit dc886c9 justifies the pyarrow dependency. All changes stay inside allowed_paths,\
+  \ the diff is 493 lines, and the tests are real regressions. One blocking defect\
+  \ remains, and I reproduced it on this branch.\n\n(1) BLOCKING: a crash leaves a\
+  \ leftover temp file that permanently breaks restart. tempfile.mkstemp creates `.tmp-XXXX.parquet`\
+  \ inside the partition\n  […clipped…]\ns, latest_snapshot and a later write() all\
+  \ still work. The current atomic-write test only covers a Python exception, where\
+  \ the finally block runs. It never covers the leftover file a hard crash leaves.\n\
+  \n(2) Minor, please address. The task says existing_snapshots returns a set of snapshot_ts,\
+  \ but for gaps it returns (feed, ts) tuples. That follows from the fix for defect\
+  \ 2 and is reasonable, but say so in the existing_snapshots docstring so the collector\
+  \ author knows. latest_snapshot correctly returns a plain ts.\n\nNon-blocking, already\
+  \ listed as followups: there is no check that the table's `source` column matches\
+  \ the source argument, gaps.reason values are not validated, and latest_snapshot\
+  \ scans every partition on each call. The UTC partitioning test uses a fixed +02:00\
+  \ offset instead of ZoneInfo('Europe/Berlin'). That is acceptable, but ZoneInfo\
+  \ would test the real zone."

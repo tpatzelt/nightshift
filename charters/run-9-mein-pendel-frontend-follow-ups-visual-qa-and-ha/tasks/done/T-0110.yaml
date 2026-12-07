@@ -1,0 +1,61 @@
+depends_on:
+- T-0109
+new_tests_required: true
+attempts: 0
+notes:
+- 'Add a ''return_trip=1'' param to return_href in _commute_list_item. When commutes_new_form
+  is ready and return_trip == ''1'' (exact match only, otherwise ignore it), render
+  a heading of its own in <h1> and <title>: de ''Rückfahrt speichern'', en ''Save
+  the return trip''. Below it, add one <p> hint: de ''Rückweg von {destination} nach
+  {origin}.'', en ''Your way back from {destination} to {origin}.'' with the new origin
+  and destination names, autoescaped.'
+- The plain /stops flow and the edit page keep their current headings. Assert both
+  stay unchanged in de and en.
+- 'Assumption: the POST error re-render falls back to the generic heading. That is
+  acceptable, and the worker should mention it in the report.'
+- Every new i18n key exists in de and en and is used (the unused-key test must stay
+  green).
+- 'Followups from T-0104: replace `v in "0123456" and len(v) == 1` with membership
+  in an explicit set of ''0''..''6''. Split test_invalid_params_fall_back_to_defaults
+  into separate parametrize columns for the weekday value and the delay value, each
+  with its own expected result. Add one lang=de case to _form.'
+- 'Tests: for each lang, the return link''s href has return_trip=1, the return form''s
+  <h1> equals that lang''s heading, and the hint names both stops. return_trip=0 or
+  ''x'' gives the generic heading. Every assert has a message naming lang.'
+created: 2026-11-09T19:04:07+0100
+max_diff_lines: 250
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0110
+project: mein-pendel
+charter_goal: G6
+roadmap_ref: M7
+title: 'Return-trip form says it is a return trip: own heading and a one-line hint
+  naming the outward commute, de and en'
+why: G6 feature M7. The T-0105 visual check found that the return form shows the generic
+  'Verbindung speichern' / 'Save a commute' heading, so nothing tells riders they
+  are creating their way home. A heading of its own makes the feature clear to the
+  user.
+acceptance:
+- uv run pytest -q tests/test_web_return_trip.py
+- uv run pytest -q tests/test_web_language.py tests/test_web_a11y.py tests/test_design.py
+- uv run pytest -q
+allowed_paths:
+- src/pendel/app.py
+- src/pendel/i18n.py
+- src/pendel/templates/commute_new.html
+- tests/test_web_return_trip.py
+protected_paths:
+- src/pendel/migrations/**
+- src/pendel/db.py
+- tests/fixtures/**
+- tests/test_web_a11y.py
+- tests/test_design.py
+- tests/test_web_commutes.py
+- Dockerfile
+- deploy/**
+- docs/CHARTER.md
+rank: 1
+merged_sha: e7f9e68
+merged_at: 2026-11-09T19:10:40+0100

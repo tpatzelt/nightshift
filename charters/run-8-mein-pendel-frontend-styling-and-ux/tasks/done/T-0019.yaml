@@ -1,0 +1,68 @@
+depends_on: []
+new_tests_required: true
+attempts: 0
+notes:
+- 'Change only the `.primary-nav` / `.primary-nav a` rules. Remove `overflow-wrap:
+  anywhere` and do not add `word-break: break-all`. Let items size to their content,
+  for example `flex: 1 1 auto`, so the long label gets more room. Use a smaller nav
+  font token (`--font-size-small`) only if the screenshot shows it is needed. Keep
+  the 44px min-height.'
+- 'Add a CSS test in tests/test_design.py that reads the `.primary-nav a` rule body.
+  It must assert that the body has no `overflow-wrap: anywhere` and no `word-break:
+  break-all`, and that the nav items keep min-height 44px (via the shared `nav a`
+  rule). Check the re.search result before calling .group().'
+- Leave the soft hyphen out of the label. tests/test_web_shell.py pins the exact label
+  text in DE and EN.
+- Screenshot /today?lang=de and /notifications?lang=de at 360px and 1280px in light
+  and dark mode. Save the PNGs under /work, open them, and confirm all three nav labels
+  sit on one row at 360px with no word split and no horizontal scroll. Also look at
+  /commutes and /notifications for crowded card actions and list what you saw in the
+  commit body. Delete the PNGs before committing.
+created: 2026-10-12T16:47:24+0200
+max_diff_lines: 120
+timeout_min: 30
+max_turns: 45
+status: done
+id: T-0019
+project: mein-pendel
+charter_goal: G1
+roadmap_ref: M1
+title: 'Header nav at 360px: no mid-word break in ''Benachrichtigungen'', items sized
+  to their labels'
+why: 'G1: on phones the header navigation must fit at 360px and stay usable with one
+  thumb. Workers report that `.primary-nav a { flex: 1 1 0; overflow-wrap: anywhere
+  }` in style.css splits ''Benachrichtigungen'' in the middle of the word at 360px.
+  Three items of equal width (about 105px each) are narrower than that one word.'
+acceptance:
+- uv run pytest -q tests/test_web_shell.py tests/test_design.py
+- uv run pytest -q
+allowed_paths:
+- src/pendel/static/css/style.css
+- tests/test_design.py
+- tests/test_web_shell.py
+protected_paths:
+- src/pendel/app.py
+- src/pendel/i18n.py
+- src/pendel/templates/**
+- src/pendel/engine.py
+- src/pendel/scheduler.py
+- src/pendel/runner.py
+- src/pendel/tracker.py
+- src/pendel/alternatives.py
+- src/pendel/db.py
+- src/pendel/commute.py
+- src/pendel/hafas/**
+- src/pendel/notify/**
+- src/pendel/telegram_link.py
+- src/pendel/telegram_poll.py
+- src/pendel/migrations/**
+- src/pendel/static/icons/**
+- tests/fixtures/**
+- Dockerfile
+- deploy/**
+- docs/**
+- pyproject.toml
+- uv.lock
+rank: 0
+merged_sha: 896c283
+merged_at: 2026-10-12T16:50:08+0200

@@ -1,0 +1,101 @@
+depends_on:
+- T-0103
+new_tests_required: true
+attempts: 1
+notes:
+- Render the numbers from site.plan constants through the builder context, not as
+  literals in the strings.
+- The test asserts that each page shows STRINGS[key][lang] for its own language and
+  not the other language's text, and that the rendered thresholds match site.plan.LIKELY_PCT
+  and NEARBY_MAX_M.
+- 'Visual check: ns-screenshot methodology.html and methodology.en.html at 360 and
+  1280, light and dark. Report what you saw.'
+- "attempt 1: reviewer said revise: The diff is small, in scope and within allowed_paths.\
+  \ All numbers come from the site.plan constants and MIN_FULL_DAYS through the builder\
+  \ context. The new test parses the pages with html.parser, checks each page against\
+  \ its own language and not the other one, and would fail if the change were reverted.\
+  \ I built the synthetic site and confirmed that all four new paragraphs render correctly\
+  \ in DE and EN (14 days, 8 snapshots, 50 %, 3 stations, 1000 m), and the rest of\
+  \ the alternatives text matches plan_ride (also shown when the odds are unknown,\
+  \ nearest first, haversine distance). One blocker: the odds definition leaves out\
+  \ the installed-only rule that the task's 'why' and odds.py both state. Visual check:\
+  \ I ran ns-screenshot on both methodology pages at 360 and 1280 px, light and dark\
+  \ (8 PNGs written), but the NIGHTSHIFT guard also blocks me from reading /tmp/shots\
+  \ ('path is outside /work'). So I have not seen the screenshots either and cannot\
+  \ judge the layout. I did not try to get around the guard. The worker reported this\
+  \ honestly, and since it is an environment restriction I do not count it against\
+  \ the work. Assumption recorded: the change is two plain <p> paragraphs that reuse\
+  \ existing styles, so layout risk is low, but the visual check is still outstanding\
+  \ and needs a reader with access to /tmp/shots.\nBlocking, fix all of these:\n \
+  \ 1. src/berlinbikes/site/i18n.py, methodology.p.odds (de and en): the definition\
+  \ leaves out the installed-only rule, so the page misstates the metric. The task's\
+  \ 'why' defines the odds as the 'share of installed snapshots with at least one\
+  \ bike', and analysis/odds.py (`WHERE s.is_installed`) only counts snapshots where\
+  \ the station is installed, in both the numerator and the denominator. As rendered,\
+  \ the page says 'the share of snapshots in which the station had at least one bike'\
+  \ / 'der Anteil der Momentaufnahmen, in denen die Station mindestens ein Rad hatte'.\
+  \ A reader would assume that snapshots of an uninstalled (out-of-service) station\
+  \ count as 'no bike', which is not how the odds are computed. Add the restriction\
+  \ in both languages, for example 'the share of snapshots in which the station was\
+  \ in service (installed) and had at least one bike' and 'der Anteil der Momentaufnahmen,\
+  \ in denen die Station in Betrieb war und mindestens ein Rad hatte'. The existing\
+  \ test then covers it automatically, because it compares against STRINGS[key][lang]."
+- 'attempt 1 handoff from the worker:
+
+  T-0106 done and committed; acceptance passes (319). Screenshots taken but unreadable
+  (Read guard blocks /tmp/shots).'
+created: 2026-11-10T15:26:20+0100
+max_diff_lines: 200
+timeout_min: 40
+max_turns: 45
+status: done
+id: T-0106
+project: berlin-bike-data
+charter_goal: G1
+roadmap_ref: M7
+title: 'Ride planner part 5: methodology page explains the chance-of-a-bike definition
+  and the alternatives rule in DE and EN'
+why: Readers and the existing methodology tests expect every published metric to be
+  defined. Need 1's likelihood (share of installed snapshots with at least one bike,
+  full days only, 14-day guard) and the 1000 m / 50 % alternatives rule must be stated
+  in both languages.
+acceptance:
+- uv run pytest -q tests/test_site_methodology.py tests/test_site_i18n.py tests/test_site_layout.py
+allowed_paths:
+- src/berlinbikes/site/templates/methodology.html
+- src/berlinbikes/site/i18n.py
+- src/berlinbikes/site/builder.py
+- tests/test_site_methodology.py
+protected_paths:
+- src/berlinbikes/analysis/**
+- src/berlinbikes/site/static/map.js
+- src/berlinbikes/site/templates/impressum.html
+- src/berlinbikes/site/templates/datenschutz.html
+- src/berlinbikes/collector.py
+- tests/synthetic.py
+- tests/conftest.py
+- pyproject.toml
+- uv.lock
+- Dockerfile
+- deploy/**
+- .github/**
+- docs/CHARTER.md
+- upstream-nyc/**
+rank: 3
+prior_blocking:
+- 'src/berlinbikes/site/i18n.py, methodology.p.odds (de and en): the definition leaves
+  out the installed-only rule, so the page misstates the metric. The task''s ''why''
+  defines the odds as the ''share of installed snapshots with at least one bike'',
+  and analysis/odds.py (`WHERE s.is_installed`) only counts snapshots where the station
+  is installed, in both the numerator and the denominator. As rendered, the page says
+  ''the share of snapshots in which the station had at least one bike'' / ''der Anteil
+  der Momentaufnahmen, in denen die Station mindestens ein Rad hatte''. A reader would
+  assume that snapshots of an uninstalled (out-of-service) station count as ''no bike'',
+  which is not how the odds are computed. Add the restriction in both languages, for
+  example ''the share of snapshots in which the station was in service (installed)
+  and had at least one bike'' and ''der Anteil der Momentaufnahmen, in denen die Station
+  in Betrieb war und mindestens ein Rad hatte''. The existing test then covers it
+  automatically, because it compares against STRINGS[key][lang].'
+saved_attempt: 4cd47a7
+merged_sha: 928f526
+merged_at: 2026-11-10T16:24:43+0100

@@ -1,0 +1,111 @@
+depends_on: []
+new_tests_required: true
+attempts: 1
+notes:
+- 'Create src/berlinbikes/analysis/refill.py, modelled on analysis/odds.py: the same
+  full_days() and guard() usage, the same Europe/Berlin weekday (0=Monday) and local_hour
+  extraction, and an is_installed filter. Reuse _full_days_values from analysis.profiles
+  the way odds.py does.'
+- Define WAIT_HORIZONS_MIN = (30, 60, 120) as a module constant. Function station_refill(con)
+  -> MetricResult with rows (station_id, weekday, local_hour, p_30, p_60, p_120, n_empty).
+- An empty snapshot is an installed snapshot on a full day with num_bikes_available
+  = 0. Its wait is the time to the first later snapshot of the same (source, station_id)
+  that is installed and has num_bikes_available >= 1. p_H is the share of empty snapshots
+  whose wait is <= H minutes (inclusive). An empty snapshot with no such later snapshot
+  counts as not refilled.
+- Exclude empty snapshots later than (the station's last snapshot_ts minus 120 minutes),
+  so the end of the data is not counted as 'no bike came'. Group by s.source, s.station_id
+  like odds.py.
+- 'Known answers on the session synthetic_data_dir: S-EMPTY-0800 is empty on weekdays
+  in the half-open window 07:45-08:30 at 15-minute snapshots. Monday 07h: p_30=0.0,
+  p_60=1.0, p_120=1.0 (07:45 waits 45 min). Monday 08h: p_30=p_60=p_120=1.0. No row
+  for Saturday 08h. Stations that are never empty have no rows. Each assertion carries
+  a failure message naming the station and cell.'
+- Also test that the metric returns insufficient_data below 14 full days, using a
+  small dataset like test_metric_odds.py does, and that an empty snapshot followed
+  only by an uninstalled snapshot with bikes is not counted as refilled (a hand-built
+  tiny dataset via Storage, in the style of test_metric_odds.py).
+- Bike ids are never read, written or joined on.
+- "attempt 1: reviewer said revise: The metric's SQL is correct and follows odds.py.\
+  \ It uses the same full-days and guard handling, the same Berlin weekday and hour\
+  \ extraction, and groups by source and station. The next-bike lookup is a window\
+  \ over installed snapshots only, so the is_installed rule holds, and the hand-built\
+  \ test does catch a missing is_installed filter: the uninstalled 10:15 snapshot\
+  \ would turn p_30 into 1.0. I checked the known answers by reasoning: 07:45 waits\
+  \ 45 minutes until 08:30, so p_30=0 and p_60=1. The diff stays within the allowed\
+  \ paths, adds no dependency and never touches bike ids. The gates are green. The\
+  \ one blocking issue is that the data-end exclusion, which the task requires and\
+  \ the test's name claims to cover, is never exercised: the test would still pass\
+  \ with the cutoff reverted. I reached this by reasoning about the data, not by running\
+  \ a mutated copy.\nBlocking, fix all of these:\n  1. tests/test_metric_refill.py:\
+  \ the test `test_uninstalled_bikes_do_not_refill_and_data_end_is_excluded` says\
+  \ in its name and docstring that 'The last 120 minutes of data are not counted',\
+  \ but nothing checks it. In the hand-built dataset every snapshot on the last day\
+  \ (Sunday 2026-01-18) has 3 bikes. In the session synthetic dataset the last day\
+  \ (2026-11-08) is a Sunday and S-EMPTY-0800 is empty only on weekdays. If you delete\
+  \ `AND w.snapshot_ts <= l.last_ts - INTERVAL 120 MINUTE` from refill.py, all three\
+  \ tests still pass. Fix: in the hand-built dataset, make one or more snapshots empty\
+  \ inside the station's last 120 minutes (for example Sunday 2026-01-18 at 22:30\
+  \ and 23:00) and nothing after them except non-empty or no snapshots. Then assert\
+  \ that the matching cell (6, 22) or (6, 23) is absent, with a failure message naming\
+  \ ST1 and the cell. Also make one empty snapshot just at or before the cutoff and\
+  \ assert it is counted with the expected p values, so the boundary is pinned. With\
+  \ the cutoff removed, the test must fail."
+- 'attempt 1 handoff from the worker:
+
+  T-0110 done: refill.py + tests committed; acceptance passes.'
+created: 2026-11-10T16:28:29+0100
+max_diff_lines: 300
+timeout_min: 45
+max_turns: 50
+status: done
+id: T-0110
+project: berlin-bike-data
+charter_goal: G1
+roadmap_ref: M8
+title: 'Waiting outlook part 1: station_refill metric, the share of empty snapshots
+  followed by a bike within 30, 60 and 120 minutes, per station, weekday and local
+  hour'
+why: Need 2 asks whether waiting at an empty station helps. Today the site shows only
+  the marginal odds per hour (M7). Those odds cannot tell how fast an empty station
+  gets a bike back, so a rider cannot get this answer today with any number of clicks.
+  This is a new analysis on station_status data that is already collected. It adds
+  no new source and changes no collector or existing metric.
+acceptance:
+- PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_metric_refill.py
+- PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_metric_odds.py tests/test_metric_empty.py
+  tests/test_analysis_guard.py
+allowed_paths:
+- src/berlinbikes/analysis/refill.py
+- tests/test_metric_refill.py
+protected_paths:
+- src/berlinbikes/analysis/odds.py
+- src/berlinbikes/analysis/profiles.py
+- src/berlinbikes/analysis/empty.py
+- src/berlinbikes/analysis/coverage.py
+- src/berlinbikes/analysis/__init__.py
+- src/berlinbikes/collector.py
+- tests/synthetic.py
+- tests/conftest.py
+- deploy/**
+- Dockerfile
+- '**/__pycache__/**'
+- '**/*.pyc'
+rank: 0
+prior_blocking:
+- 'tests/test_metric_refill.py: the test `test_uninstalled_bikes_do_not_refill_and_data_end_is_excluded`
+  says in its name and docstring that ''The last 120 minutes of data are not counted'',
+  but nothing checks it. In the hand-built dataset every snapshot on the last day
+  (Sunday 2026-01-18) has 3 bikes. In the session synthetic dataset the last day (2026-11-08)
+  is a Sunday and S-EMPTY-0800 is empty only on weekdays. If you delete `AND w.snapshot_ts
+  <= l.last_ts - INTERVAL 120 MINUTE` from refill.py, all three tests still pass.
+  Fix: in the hand-built dataset, make one or more snapshots empty inside the station''s
+  last 120 minutes (for example Sunday 2026-01-18 at 22:30 and 23:00) and nothing
+  after them except non-empty or no snapshots. Then assert that the matching cell
+  (6, 22) or (6, 23) is absent, with a failure message naming ST1 and the cell. Also
+  make one empty snapshot just at or before the cutoff and assert it is counted with
+  the expected p values, so the boundary is pinned. With the cutoff removed, the test
+  must fail.'
+saved_attempt: 09e7a4e
+merged_sha: 7178a66
+merged_at: 2026-11-10T16:34:39+0100

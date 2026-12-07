@@ -1,0 +1,66 @@
+depends_on:
+- T-0012
+- T-0042
+new_tests_required: true
+attempts: 2
+notes:
+- A snapshot counts as empty when num_bikes_available = 0 and is_installed is true.
+  Its duration runs until that station's next snapshot, capped at 2x the median snapshot
+  interval of the dataset. Time overlapping a gaps row is not counted. This keeps
+  both the 2-minute real feed and the 15-minute synthetic data correct.
+- empty_minutes_by_station(con, window=None) and empty_minutes_by_ortsteil(con, window=None)
+  return MetricResults ranked descending, with rows (station_id or ortsteil, [bezirk],
+  empty_minutes_total, empty_minutes_per_day). window is an optional (weekdays, local
+  start, local end) filter in Europe/Berlin.
+- 'morning_shortage(con) is the headline: weekdays Mon-Fri, local window 07:30-08:30.
+  It returns the ranked stations and Ortsteile for that window plus the share of stations
+  empty at the 08:00 local snapshot on weekdays.'
+- 'Table-driven test against synthetic_data_dir: S-EMPTY-0800 is empty 45 minutes
+  on each weekday (07:45, 08:00 and 08:15 snapshots at 15 minutes each), ranks first
+  and is the only station with nonzero minutes. Its Ortsteil ranks first. Expected
+  totals come from the tests.synthetic constants.'
+- Every function goes through the T-0012 guard, so below 14 full days it says 'not
+  enough data yet'.
+- Do not edit tests/synthetic.py or tests/conftest.py. If a known answer there is
+  wrong, stop and leave a followup.
+- "attempt 1: gate failures:\n  - worker stopped before reporting: turn limit reached\
+  \ (61 turns, limit 60)"
+- "attempt 2: gate failures:\n  - worker stopped before reporting: turn limit reached\
+  \ (61 turns, limit 60)"
+created: 2026-10-02T06:59:00+0200
+max_diff_lines: 400
+timeout_min: 45
+max_turns: 60
+status: parked
+id: T-0014
+project: berlin-bike-data
+charter_goal: G3
+roadmap_ref: M3
+title: 'Metric: empty station minutes ranked by station and Ortsteil, with the weekday
+  8:00 shortage headline'
+why: G3 requires 'empty station minutes' (a station with 0 bikes) ranked by station
+  and Ortsteil, with the 8:00 morning shortage as the headline. The synthetic station
+  scripted to be empty every weekday 7:45-8:30 is the charter's own known-answer example.
+acceptance:
+- uv run pytest -q tests/test_metric_empty.py
+- uv run pytest -q
+allowed_paths:
+- src/berlinbikes/analysis/empty.py
+- tests/test_metric_empty.py
+protected_paths:
+- docs/CHARTER.md
+- LICENSE
+- README.md
+- tests/fixtures/**
+- tests/synthetic.py
+- tests/conftest.py
+- '*.sql'
+- '*.sh'
+- '*.rb'
+- analysis/**
+- nyct2010_15b/**
+- taxi_zones/**
+- data/**
+rank: 1
+park_reason: "gate failures:\n  - worker stopped before reporting: turn limit reached\
+  \ (61 turns, limit 60)"

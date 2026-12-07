@@ -1,0 +1,62 @@
+depends_on: []
+new_tests_required: true
+attempts: 0
+notes:
+- 'Model the module on src/berlinbikes/analysis/odds.py: same full_days CTE via _full_days_values,
+  same Europe/Berlin weekday (0=Monday) and local_hour, and the same guard(''station_dock_odds'',
+  len(days), ...). Rows are (station_id, weekday, local_hour, p_dock, n_snapshots).'
+- Only snapshots with is_installed true, on full days, and with num_docks_available
+  IS NOT NULL count, in the numerator and the denominator. p_dock is AVG(CASE WHEN
+  is_returning AND num_docks_available >= 1 THEN 1.0 ELSE 0.0 END). A station that
+  never reports docks yields no rows. Write this definition in the module docstring.
+- Never read or join on bike ids; this metric reads only station_status.
+- 'Tests, modelled on tests/test_metric_odds.py: (a) the synthetic known answer: S-EMPTY-0800
+  (EMPTY_STATION_ID) has p_dock 1.0 on Monday 08h, because CAPACITY_SLACK keeps 5
+  docks free, and has 7*24 cells; (b) a hand-built 14-day dataset with Storage in
+  which Monday 10h has docks 0 at :00 and 3 at :30, so p_dock is 0.5; a snapshot with
+  is_returning false and docks 4 counts as no dock; a not-installed snapshot and a
+  snapshot with num_docks_available None are excluded from n_snapshots; a second station
+  with docks always None has no rows; (c) fewer than 14 full days gives status ''insufficient_data''.
+  Say in the docstring that the synthetic data never reaches 0 docks, so the hand-built
+  payload covers that branch (lesson 12).'
+- Give every assertion a failure message naming the station, weekday and hour (lesson
+  7).
+created: 2026-11-11T03:33:43+0100
+max_diff_lines: 300
+timeout_min: 40
+max_turns: 50
+status: done
+id: T-0167
+project: berlin-bike-data
+charter_goal: G1
+roadmap_ref: M12
+title: 'Dock chance part 1: station_dock_odds metric, the share of snapshots with
+  a free dock that accepts returns per station, weekday and local hour'
+why: Riders name full stations, along with empty ones, as their top complaint. Today
+  the app can only tell them whether a bike is likely to be there, not whether they
+  can return one. The collector already stores num_docks_available and is_returning,
+  so this answers a new question from data already collected, without changing any
+  existing metric.
+acceptance:
+- uv run pytest -q tests/test_metric_dock_odds.py
+- test -f src/berlinbikes/analysis/dock_odds.py
+allowed_paths:
+- src/berlinbikes/analysis/dock_odds.py
+- tests/test_metric_dock_odds.py
+protected_paths:
+- src/berlinbikes/analysis/odds.py
+- src/berlinbikes/analysis/ebike_odds.py
+- src/berlinbikes/analysis/profiles.py
+- src/berlinbikes/analysis/coverage.py
+- src/berlinbikes/collector.py
+- src/berlinbikes/schemas.py
+- tests/synthetic.py
+- tests/conftest.py
+- deploy/**
+- Dockerfile
+- pyproject.toml
+- uv.lock
+- docs/CHARTER.md
+rank: 0
+merged_sha: de0e83e
+merged_at: 2026-11-11T03:36:36+0100

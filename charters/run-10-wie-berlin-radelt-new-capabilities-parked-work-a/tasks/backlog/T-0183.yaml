@@ -1,0 +1,48 @@
+depends_on:
+- T-0164
+new_tests_required: true
+attempts: 0
+notes:
+- 'This changes a rule. test_sources_table_css_left_aligns_and_wraps currently asserts
+  ''word-break: break-all'' in the .source-url rule. Replace that assertion with a
+  stricter one: the rule keeps overflow-wrap: anywhere as the last resort and does
+  not contain break-all.'
+- In methodology.html, render each URL with a <wbr> after every '/' and '.', keeping
+  the URL text HTML-escaped (escape first, then insert the <wbr> markup). Do not add
+  a JS step.
+- Add test_source_url_breaks_only_after_slashes_and_dots. With html.parser, it checks
+  on both pages that each .source-url span's joined text equals DataSource.url exactly
+  and that its <wbr> elements follow only '/' or '.' characters. Name the page and
+  source in every message.
+- Take ns-screenshot shots of methodology.html and methodology.en.html at 360 and
+  1280, light and dark, d28 and d7, with a viewport shot of the sources table at 360.
+  Report what you saw.
+created: 2026-11-11T06:11:38+0100
+max_diff_lines: 120
+timeout_min: 40
+max_turns: 50
+status: ready
+id: T-0183
+project: berlin-bike-data
+charter_goal: G3
+roadmap_ref: M3
+title: 'methodology.html and methodology.en.html, 360px, light and dark, both data
+  states: source URLs break mid-word (''gbfs.nextbik/e.net''); break them only after
+  ''/'' and ''.'''
+why: 'G3 lists broken wrapping. T-0161''s worker found the defect, and its reviewer
+  confirmed it in the d7 360 dark shot. word-break: break-all on .sources-table .source-url
+  breaks at any character, even inside a host name.'
+acceptance:
+- PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_methodology.py -k "source_url
+  or sources_table"
+allowed_paths:
+- src/berlinbikes/site/static/site.css
+- src/berlinbikes/site/templates/methodology.html
+- tests/test_site_methodology.py
+protected_paths:
+- src/berlinbikes/analysis/**
+- src/berlinbikes/site/sources.py
+- deploy/**
+- Dockerfile
+- .github/**
+rank: 3

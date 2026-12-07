@@ -1,0 +1,55 @@
+depends_on:
+- T-0146
+new_tests_required: true
+attempts: 0
+notes:
+- 'In the /today route, the fetch loop and the item loop use commute.is_off_on(today_date).
+  Precedence: paused first, then the manual skip (existing texts unchanged), then
+  the holiday. The holiday card uses status ''inactive'', with message t(''today_holiday_skipped'').format(name=t(''holiday_''
+  + key)).'
+- 'i18n: today_holiday_skipped de ''Feiertag: {name} – heute ausgesetzt'', en ''Public
+  holiday: {name} – skipped today''. Names: neujahr Neujahr/New Year''s Day; frauentag
+  Internationaler Frauentag/International Women''s Day; karfreitag Karfreitag/Good
+  Friday; ostermontag Ostermontag/Easter Monday; tag_der_arbeit Tag der Arbeit/Labour
+  Day; himmelfahrt Christi Himmelfahrt/Ascension Day; pfingstmontag Pfingstmontag/Whit
+  Monday; einheit Tag der Deutschen Einheit/German Unity Day; weihnachten_1 1. Weihnachtstag/Christmas
+  Day; weihnachten_2 2. Weihnachtstag/Boxing Day.'
+- The holiday_* keys are looked up dynamically. Make the unused-i18n-key test in tests/test_web_language.py
+  accept exactly the keys in pendel.holidays.BERLIN_HOLIDAY_KEYS (prefixed with holiday_),
+  not the whole holiday_ prefix. Never loosen it.
+- 'Tests per lang, with now frozen on 2026-12-25 (Berlin): a flagged commute''s card
+  carries the exact text with its name, scoped to that card, and data-status inactive.
+  A recording HAFAS client sees no call when it is the only commute. An unflagged
+  commute from the same origin is still fetched once. On 2026-12-23 the flagged commute
+  renders normally.'
+created: 2026-11-10T01:29:14+0100
+max_diff_lines: 350
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0149
+project: mein-pendel
+charter_goal: G6
+roadmap_ref: M10
+title: '/today shows a holiday-skipped commute as not active with ''Feiertag: <name>
+  – heute ausgesetzt'' / ''Public holiday: <name> – skipped today'' and makes no HAFAS
+  call for it'
+why: 'M10: on a Berlin holiday the status board must say why the commute is not checked,
+  and must not fetch for it.'
+acceptance:
+- uv run pytest -q tests/test_web_holidays.py tests/test_web_today.py tests/test_web_skip_today.py
+- uv run pytest -q
+allowed_paths:
+- src/pendel/app.py
+- src/pendel/i18n.py
+- tests/test_web_holidays.py
+- tests/test_web_language.py
+protected_paths:
+- docs/CHARTER.md
+- src/pendel/migrations/**
+- Dockerfile
+- deploy/**
+- pyproject.toml
+- uv.lock
+merged_sha: 775672f
+merged_at: 2026-11-10T01:50:28+0100

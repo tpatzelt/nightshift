@@ -1,0 +1,94 @@
+depends_on:
+- T-0158
+- T-0159
+new_tests_required: true
+attempts: 1
+notes:
+- 'Add scenarios: commutes-labels (one card named with 40 German characters, e.g.
+  ''Zur Arbeit über Ostkreuz und Warschauer'', and one unnamed card), today-labels
+  (the same commutes on /today), commute-edit-label (the edit page of the named commute)
+  and commute-new-label-error (a POST with a 41-character name, status 400). Add scoped
+  tests in tests/test_visual_pages.py.'
+- Render each scenario at 360 and 1280, light and dark, de and en. Use --full-page
+  where the second card or the field would fall below the fold. Open every shot and
+  write one row per shot (lessons 2 and 3).
+- 'Audit only: file each defect as an Open row in docs/visual-qa/defects.md (lesson
+  8).'
+- "attempt 1: reviewer said revise: This is an audit-only task. It adds the four requested\
+  \ scenarios, documents 32 opened shots (24 in commutes.md, 8 in today.md) and files\
+  \ one Open defect. I confirmed that defect's root cause: `.commute-form > input[type=\"\
+  text\"]` in css/style.css sets no width, and the rendered input has no size attribute,\
+  \ so it keeps the default width. Scope stays within allowed_paths, no PNGs are tracked\
+  \ and the gates are green. The one blocking issue is the test's card splitting,\
+  \ which breaks lesson 13. I confirmed it on the rendered today-labels page: the\
+  \ first card is cut off at its first nested departure `</li>`, so the 'scoped to\
+  \ the card' assertions only pass by coincidence. Assumption: lesson violations count\
+  \ as blocking, as the reviewer instructions say.\nBlocking, fix all of these:\n\
+  \  1. tests/test_visual_pages.py, test_label_scenarios_name_exactly_one_card: the\
+  \ card splitters break lesson 13 ('never on the first </li>, a literal attribute\
+  \ prefix'). For today-labels, `r\"<li data-commute-id.*?</li>\"` stops at the first\
+  \ nested `</li>`. The first /today card contains `<ul class=\"departures\"><li>…</li>`,\
+  \ so I ran the regex on the rendered today-labels.de.html and cards[0] ends right\
+  \ after the 08:04 S3 departure. The test still finds 2 'cards', but only because\
+  \ the second card happens to have no departures. Any departure in the second card,\
+  \ or heading or route markup placed after the departure list, would make the scoped\
+  \ assertions check the wrong text or a fragment. For commutes-labels, `r'<li class=\"\
+  card commute-card.*?</li>'` is keyed on a literal class prefix and also ends at\
+  \ the first `</li>`. Fix: split both pages on the card's own attribute, e.g. `re.split(r'(?=<li\\\
+  b[^>]*\\bdata-commute-id=)', text)[1:]`, and cut each chunk at its owning list's\
+  \ closing tag (or simply drop the trailing `</li>` requirement). Then keep the exact\
+  \ count of 2 and the per-card assertions."
+- 'attempt 1 handoff from the worker:
+
+  T-0161 done: scenarios+tests+docs committed; open defect: name input width'
+created: 2026-11-10T04:47:50+0100
+max_diff_lines: 350
+timeout_min: 50
+max_turns: 90
+status: done
+id: T-0161
+project: mein-pendel
+charter_goal: G6
+roadmap_ref: M11
+title: Visual check of commute names on commute-new, commute-edit, commutes-list and
+  today-board, including a 40-character German name and the too-long error, 360px
+  and 1280px, light and dark, de and en
+why: M11's exit criteria require the form, /commutes and /today with named commutes
+  to be screenshotted in all eight combinations. The 40-character German name at 360px
+  is the likeliest place for overflow.
+acceptance:
+- uv run pytest -q
+- uv run python tests/visual_pages.py .shots/pages
+- grep -q 'T-0161' docs/visual-qa/commutes.md
+- grep -q 'T-0161' docs/visual-qa/today.md
+- test -z "$(git ls-files | grep -E '\.png$' | grep -v '^src/pendel/static/icons/')"
+allowed_paths:
+- tests/visual_pages.py
+- tests/test_visual_pages.py
+- docs/visual-qa/commutes.md
+- docs/visual-qa/today.md
+- docs/visual-qa/defects.md
+protected_paths:
+- src/**
+- tests/test_design.py
+- tests/test_web_a11y.py
+- docs/CHARTER.md
+rank: 4
+prior_blocking:
+- 'tests/test_visual_pages.py, test_label_scenarios_name_exactly_one_card: the card
+  splitters break lesson 13 (''never on the first </li>, a literal attribute prefix'').
+  For today-labels, `r"<li data-commute-id.*?</li>"` stops at the first nested `</li>`.
+  The first /today card contains `<ul class="departures"><li>…</li>`, so I ran the
+  regex on the rendered today-labels.de.html and cards[0] ends right after the 08:04
+  S3 departure. The test still finds 2 ''cards'', but only because the second card
+  happens to have no departures. Any departure in the second card, or heading or route
+  markup placed after the departure list, would make the scoped assertions check the
+  wrong text or a fragment. For commutes-labels, `r''<li class="card commute-card.*?</li>''`
+  is keyed on a literal class prefix and also ends at the first `</li>`. Fix: split
+  both pages on the card''s own attribute, e.g. `re.split(r''(?=<li\b[^>]*\bdata-commute-id=)'',
+  text)[1:]`, and cut each chunk at its owning list''s closing tag (or simply drop
+  the trailing `</li>` requirement). Then keep the exact count of 2 and the per-card
+  assertions.'
+saved_attempt: 7d59df5
+merged_sha: d209cb0
+merged_at: 2026-11-10T05:27:11+0100

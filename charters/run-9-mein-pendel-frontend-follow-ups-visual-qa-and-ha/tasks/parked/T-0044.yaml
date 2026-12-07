@@ -1,0 +1,69 @@
+depends_on: []
+new_tests_required: true
+attempts: 2
+notes:
+- 'Box model: main/footer have max-width 480px with padding var(--space-3), so their
+  content box is 448px. The header uses the same horizontal padding, so giving it
+  the same max-width lines up the content boxes.'
+- Brand, three nav items and the language switch probably do not fit on one 448px
+  row ('Benachrichtigungen' is long). If they do not fit, keep the wrapping two-row
+  layout at every width instead of shrinking text or breaking words. test_primary_nav_items_size_to_labels_without_mid_word_breaks
+  must keep passing.
+- Add test_header_main_footer_share_max_width to tests/test_design.py. It asserts
+  that every max-width given to .site-header, including the one inside media queries,
+  equals the one on main/footer.
+- Render with `uv run python tests/visual_pages.py .shots/html` and screenshot into
+  .shots/ with ns-screenshot. Look at today-board, commute-new, notifications-linked
+  and index at 360 and 1280px, light and dark, de and en, before and after the fix.
+  Report the left x of the header, main and footer at 1280px.
+- "attempt 1: gate failures:\n  - worker reported status='blocked', not 'done'"
+- 'attempt 1 handoff from the worker:
+
+  T-0044: CSS fix + test committed, pytest 700 pass. Visual check blocked: guard refuses
+  Read of /tmp/shots PNG.'
+- 'attempt 2: reviewer produced no usable JSON'
+- 'attempt 2 handoff from the worker:
+
+  T-0044 done: CSS fix + test committed; pytest 700 pass; screenshots checked in .shots/
+  at 360/1280.'
+created: 2026-11-09T09:42:34+0100
+max_diff_lines: 200
+timeout_min: 45
+max_turns: 60
+status: parked
+id: T-0044
+project: mein-pendel
+charter_goal: G1
+roadmap_ref: M1
+title: 'Fix: header 960px wide vs 480px main/footer at 1280px on every page, light
+  and dark, de and en'
+why: 'Every audit (today, commutes, setup-flow, notifications, static pages) at 1280px,
+  light and dark, de and en, records the same defect. The `@media (min-width: 640px)`
+  rule in style.css sets `.site-header { max-width: 960px }` while `main, footer`
+  stay at 480px, so the brand, nav and footer do not line up and the nav items spread
+  unevenly. This is one base-layout defect, so one fix covers every page. It also
+  serves G2''s ''header, main and footer line up at every width''.'
+acceptance:
+- uv run pytest -q tests/test_design.py -k header_main_footer_share_max_width
+- uv run pytest -q
+allowed_paths:
+- src/pendel/static/css/style.css
+- tests/test_design.py
+protected_paths:
+- docs/CHARTER.md
+- Dockerfile
+- deploy/**
+- .github/**
+- pyproject.toml
+- uv.lock
+- src/pendel/migrations/**
+- src/pendel/hafas/**
+- src/pendel/notify/**
+- src/pendel/engine.py
+- src/pendel/scheduler.py
+- src/pendel/templates/impressum.html
+- src/pendel/templates/datenschutz.html
+- tests/fixtures/**
+- tests/test_web_a11y.py
+saved_attempt: ca54ccf
+park_reason: reviewer produced no usable JSON

@@ -1,0 +1,89 @@
+depends_on:
+- T-0176
+new_tests_required: true
+attempts: 1
+notes:
+- 'Seed one rider with three commutes: two non-paused ones skipped through the same
+  date by the skip-all rule (skipped_on=_DAY, the same skipped_until), one of them
+  with a long German stop name, and one paused. Add _Scenario(''commutes-skip-all'',
+  uid, ''/commutes''), _Scenario(''commutes-skip-all-error'', uid2, ''/commutes?skip_all_error=1'')
+  (uid2 with unskipped, non-paused commutes so the form shows) and _Scenario(''today-skip-all'',
+  uid, ''/today'').'
+- 'In tests/test_visual_pages.py, add scoped tests per language: commutes-skip-all
+  has the undo-all button exactly once, and both non-paused cards carry the skipped-until
+  badge (split cards on data-commute-id, lesson 13); commutes-skip-all-error has exactly
+  one role=alert error, inside .skip-all-form.'
+- Open all 24 shots (3 scenarios × 360/1280 × light/dark × de/en) and write one row
+  per shot, each with a detail of its own (lessons 2 and 3).
+- This is an audit task. File defects in docs/visual-qa/defects.md and do not fix
+  them (lesson 8).
+- "attempt 1: reviewer said revise: The scenarios match the task notes: two commutes\
+  \ skipped by the skip-all rule through the same date, one of them with a long German\
+  \ stop name, plus a paused one, and a separate rider for the error case. The tests\
+  \ are scoped per language and would fail with the change reverted. They split cards\
+  \ on data-commute-id (lesson 13), use exact counts (lesson 5) and give every assert\
+  \ a message (lesson 6). I confirmed that the card template has no nested <li>, so\
+  \ the split is safe, and the targeted tests pass. All 24 rows are present and the\
+  \ defect is filed rather than fixed, as an audit task should. The only blocker is\
+  \ the lesson-3 violation in the today.md dark rows at 1280, which is a quick doc\
+  \ fix.\nBlocking, fix all of these:\n  1. docs/visual-qa/today.md, row 'today-skip-all\
+  \ | 1280 | dark | en': the text 'ok: dark, same content; no overflow' does not describe\
+  \ anything seen in that one shot. Lesson 3 says every row needs at least one detail\
+  \ specific to its own shot and must never say 'same'. Open the 1280 dark en shot\
+  \ again and rewrite the row with something observed there, such as the badge colour,\
+  \ the y position of the third card or the 'Skipped until 9 Oct 2026' text colour.\
+  \ Do the same for 'today-skip-all | 1280 | dark | de' ('dark variant, badge and\
+  \ text legible, both skipped cards identical in structure'), which also has no shot-specific\
+  \ detail."
+- 'attempt 1 handoff from the worker:
+
+  T-0177 done: scenarios, tests, docs written; all 24 shots opened.'
+created: 2026-11-10T06:02:54+0100
+max_diff_lines: 300
+timeout_min: 50
+max_turns: 90
+status: done
+id: T-0177
+project: mein-pendel
+charter_goal: G1
+roadmap_ref: M12
+title: Visual check of skip-all on commutes-skip-all, commutes-skip-all-error and
+  today-skip-all, 360px and 1280px, light and dark, de and en
+why: M12's exit criteria need /commutes and /today with the skip-all form, its error
+  and the undo button screenshotted in all eight combinations (G1).
+acceptance:
+- uv run pytest -q
+- grep -q '"commutes-skip-all"' tests/visual_pages.py
+- grep -q '"commutes-skip-all-error"' tests/visual_pages.py
+- grep -q '"today-skip-all"' tests/visual_pages.py
+- uv run python tests/visual_pages.py .shots/pages && test -f .shots/pages/commutes-skip-all.de.html
+  && test -f .shots/pages/commutes-skip-all-error.en.html && test -f .shots/pages/today-skip-all.de.html
+- grep -q 'commutes-skip-all' docs/visual-qa/commutes.md
+- grep -q 'today-skip-all' docs/visual-qa/today.md
+- test -z "$(git ls-files | grep -E '\.png$' | grep -v '^src/pendel/static/icons/')"
+- test -z "$(git ls-files .shots)"
+allowed_paths:
+- tests/visual_pages.py
+- tests/test_visual_pages.py
+- docs/visual-qa/commutes.md
+- docs/visual-qa/today.md
+- docs/visual-qa/defects.md
+protected_paths:
+- src/**
+- tests/test_web_a11y.py
+- tests/test_design.py
+- deploy/**
+- Dockerfile
+rank: 5
+prior_blocking:
+- 'docs/visual-qa/today.md, row ''today-skip-all | 1280 | dark | en'': the text ''ok:
+  dark, same content; no overflow'' does not describe anything seen in that one shot.
+  Lesson 3 says every row needs at least one detail specific to its own shot and must
+  never say ''same''. Open the 1280 dark en shot again and rewrite the row with something
+  observed there, such as the badge colour, the y position of the third card or the
+  ''Skipped until 9 Oct 2026'' text colour. Do the same for ''today-skip-all | 1280
+  | dark | de'' (''dark variant, badge and text legible, both skipped cards identical
+  in structure''), which also has no shot-specific detail.'
+saved_attempt: a77eba7
+merged_sha: 0f51a73
+merged_at: 2026-11-10T06:33:26+0100

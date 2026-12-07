@@ -1,0 +1,47 @@
+depends_on:
+- T-0064
+new_tests_required: false
+attempts: 0
+notes:
+- Tests only, no visual change. No screenshots are needed; say so in the commit body.
+- 'Extend _StationOptions in tests/test_site_map.py to record the value and text of
+  the #pick-station option that carries the `selected` attribute. In test_no_js_profile_title_is_the_default_stations_profiles_json_label,
+  assert that exactly one option is selected (lesson 13). Then assert that its text
+  equals the default station''s profiles.json label and its value equals the default
+  station''s id.'
+- Read the page text once into a local variable and feed both parsers from it.
+- new_tests_required is false because this tightens an existing test rather than adding
+  one.
+created: 2026-10-12T06:44:10+0200
+max_diff_lines: 60
+timeout_min: 60
+max_turns: 40
+status: done
+id: T-0065
+project: berlin-bike-data
+charter_goal: G4
+roadmap_ref: M4
+title: Map profile-title test compares against the option that carries `selected`,
+  and reads the page once
+why: G4 needs the no-JS map page to show a server-rendered profile for a default selection.
+  The T-0063 test says the default station is the one preselected in the no-JS select,
+  but it compares against select_texts[1], the first real option, and never checks
+  which option carries `selected`. If the default were ever a different station, the
+  test would still pass as long as the first option's label matched. The T-0063 reviewer
+  asked for the comparison against the selected option itself.
+acceptance:
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_map.py
+- test -z "$(git status --porcelain)"
+allowed_paths:
+- tests/test_site_map.py
+protected_paths:
+- src/**
+- deploy/**
+- Dockerfile
+- pyproject.toml
+- uv.lock
+- '**/__pycache__/**'
+- '**/*.pyc'
+rank: 4
+merged_sha: 92e3c82
+merged_at: 2026-10-12T07:41:01+0200

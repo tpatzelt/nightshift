@@ -1,0 +1,58 @@
+depends_on: []
+new_tests_required: false
+attempts: 0
+notes:
+- 'Known sites: tests/test_web_commutes.py ~518-524 and ~1439-1463, tests/test_web_stops.py
+  ~346-347, tests/test_web_shell.py ~72, tests/test_design.py ~229, and others. Also
+  cover multi-line `re.search(\n...\n).group(1)` calls that the grep may miss.'
+- Bind the match, `assert match is not None, "<what was expected>"`, then use it.
+  Never loosen an assertion. Tests that pass now must behave the same.
+created: 2026-11-09T08:43:01+0100
+max_diff_lines: 300
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0039
+project: mein-pendel
+charter_goal: G4
+roadmap_ref: M4
+title: Guard every `.group()` on a possibly absent regex match in web and design tests
+why: 'G4: `re.search(...).group(1)` raises AttributeError instead of failing clearly
+  when the match is absent. Each call needs an explicit `is not None` assert with
+  a message.'
+acceptance:
+- sh -c '! grep -nE "\\)\\.group\\(" tests/test_web_*.py tests/test_design.py'
+- uv run pytest -q
+allowed_paths:
+- tests/test_web_commutes.py
+- tests/test_web_stops.py
+- tests/test_web_shell.py
+- tests/test_design.py
+- tests/test_web_setup_flow.py
+- tests/test_web_today.py
+protected_paths:
+- src/pendel/db.py
+- src/pendel/migrations/**
+- src/pendel/engine.py
+- src/pendel/scheduler.py
+- src/pendel/runner.py
+- src/pendel/tracker.py
+- src/pendel/alternatives.py
+- src/pendel/commute.py
+- src/pendel/ratelimit.py
+- src/pendel/telegram_link.py
+- src/pendel/telegram_poll.py
+- src/pendel/hafas/**
+- src/pendel/notify/**
+- src/pendel/templates/impressum.html
+- src/pendel/templates/datenschutz.html
+- tests/fixtures/**
+- Dockerfile
+- deploy/**
+- .github/**
+- docs/CHARTER.md
+- pyproject.toml
+- uv.lock
+rank: 7
+merged_sha: 976fdc4
+merged_at: 2026-11-09T09:38:34+0100

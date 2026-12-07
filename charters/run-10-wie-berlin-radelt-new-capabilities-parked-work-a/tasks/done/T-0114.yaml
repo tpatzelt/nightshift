@@ -1,0 +1,92 @@
+depends_on:
+- T-0111
+new_tests_required: true
+attempts: 1
+notes:
+- Add methodology.p.wait in de and en, after methodology.p.alternatives. Take the
+  horizons from analysis.refill.WAIT_HORIZONS_MIN and the threshold from site.plan.MIN_EMPTY_SNAPSHOTS
+  through builder.py context variables, not literals.
+- The text says the outlook describes what happened in past snapshots and is not a
+  forecast.
+- 'Test with an HTMLParser: the rendered paragraph equals STRINGS[''methodology.p.wait''][lang]
+  formatted with the constants, for each page''s own language, with failure messages
+  naming the page.'
+- 'While in that file: drop the weak `str(NEARBY_MAX_M) in text and str(LIKELY_PCT)
+  in text` assertion and the no-op re.sub tag stripping in test_defines_chance_of_a_bike_and_alternatives_rule
+  (T-0106 reviewer follow-ups). The exact paragraph match already covers both.'
+- 'Visual: run ns-screenshot on methodology.html and methodology.en.html at 360px
+  and 1280px, light and dark, saving the PNGs to site-out/shots/, and report what
+  you saw.'
+- "attempt 1: reviewer said revise: I checked the paragraph's claims against analysis/refill.py\
+  \ and they are correct. Empty means num_bikes_available = 0. The horizons are (30,\
+  \ 60, 120). Snapshots after the station's last snapshot minus 120 minutes are excluded.\
+  \ MIN_EMPTY_SNAPSHOTS = 4 gates the cells in profiles.py. Both languages say the\
+  \ outlook is not a forecast, and the numbers come from builder.py context variables,\
+  \ not literals. The new test parses the page with HTMLParser and compares the exact\
+  \ paragraph against STRINGS in the page's own language. It rejects the other language,\
+  \ checks that the paragraph sits right after the alternatives paragraph, and names\
+  \ the page in its failure messages. It would fail if the change were reverted. The\
+  \ two T-0106 follow-ups (the weak substring assertion and the no-op re.sub) are\
+  \ removed correctly, and `re` is still used elsewhere in the file. Scope stays within\
+  \ allowed_paths, the diff is 68 lines, the gates are green, and there is no new\
+  \ dependency. The only blocker is a small fix: two function-local imports that break\
+  \ lesson 13.\nBlocking, fix all of these:\n  1. tests/test_site_methodology.py,\
+  \ test_defines_waiting_outlook: this breaks lesson 13 ('Import at the top of the\
+  \ test module'). The new test imports `WAIT_HORIZONS_MIN` from berlinbikes.analysis.refill\
+  \ and `MIN_EMPTY_SNAPSHOTS` from berlinbikes.site.plan inside the function body.\
+  \ In the same diff the worker moved the older function-local plan import to module\
+  \ level for exactly this reason, so the file now follows the rule in one test and\
+  \ breaks it in the next. Fix: move both imports to the module-level import block.\
+  \ Add MIN_EMPTY_SNAPSHOTS to the existing `from berlinbikes.site.plan import ...`\
+  \ line, add `from berlinbikes.analysis.refill import WAIT_HORIZONS_MIN` beside the\
+  \ other analysis imports, and delete the two local import lines."
+- 'attempt 1 handoff from the worker:
+
+  T-0114 done: methodology.p.wait added (de/en), builder context wait_horizons_min/wait_min_empty,
+  test added, weak asserts dropped. Screenshots in site-out/shots.'
+created: 2026-11-10T16:28:29+0100
+max_diff_lines: 200
+timeout_min: 30
+max_turns: 45
+status: done
+id: T-0114
+project: berlin-bike-data
+charter_goal: G1
+roadmap_ref: M8
+title: 'Waiting outlook part 5: the methodology page defines the waiting outlook in
+  DE and EN'
+why: 'M8''s exit criteria require the methodology page to explain the new measure:
+  what counts as empty, the 30/60/120-minute horizons, the end-of-data exclusion and
+  the MIN_EMPTY_SNAPSHOTS threshold. Readers can then tell what the percentages mean.'
+acceptance:
+- PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_methodology.py tests/test_site_i18n.py
+allowed_paths:
+- src/berlinbikes/site/templates/methodology.html
+- src/berlinbikes/site/builder.py
+- src/berlinbikes/site/i18n.py
+- tests/test_site_methodology.py
+protected_paths:
+- src/berlinbikes/analysis/**
+- src/berlinbikes/site/plan.py
+- src/berlinbikes/site/static/map.js
+- src/berlinbikes/collector.py
+- tests/synthetic.py
+- tests/conftest.py
+- deploy/**
+- Dockerfile
+- '**/__pycache__/**'
+- '**/*.pyc'
+rank: 4
+prior_blocking:
+- 'tests/test_site_methodology.py, test_defines_waiting_outlook: this breaks lesson
+  13 (''Import at the top of the test module''). The new test imports `WAIT_HORIZONS_MIN`
+  from berlinbikes.analysis.refill and `MIN_EMPTY_SNAPSHOTS` from berlinbikes.site.plan
+  inside the function body. In the same diff the worker moved the older function-local
+  plan import to module level for exactly this reason, so the file now follows the
+  rule in one test and breaks it in the next. Fix: move both imports to the module-level
+  import block. Add MIN_EMPTY_SNAPSHOTS to the existing `from berlinbikes.site.plan
+  import ...` line, add `from berlinbikes.analysis.refill import WAIT_HORIZONS_MIN`
+  beside the other analysis imports, and delete the two local import lines.'
+saved_attempt: 78365d0
+merged_sha: 329f9aa
+merged_at: 2026-11-10T17:11:10+0100

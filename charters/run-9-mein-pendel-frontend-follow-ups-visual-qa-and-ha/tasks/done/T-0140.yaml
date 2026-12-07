@@ -1,0 +1,52 @@
+depends_on:
+- T-0139
+new_tests_required: true
+attempts: 0
+notes:
+- 'Add two new scenarios in tests/visual_pages.py and leave the existing ones unchanged:
+  ''commutes-skip-until'' (one commute skipped from _DAY through 2026-10-09, plus
+  one unskipped commute) at /commutes, and ''commutes-skip-error'' (one unskipped
+  commute) at /commutes?skip_error=<its id>.'
+- 'tests/test_visual_pages.py: a test named test_skip_until_* that asserts, per lang
+  and for that lang only, exactly one ''Ausgesetzt bis 09.10.2026'' / ''Skipped until
+  9 Oct 2026'' badge inside the skipped card, and exactly one role=alert skip error
+  inside the error card. Scope both checks to the card element (lesson 5).'
+- 'Render with `uv run python tests/visual_pages.py .shots/pages` (lesson 4). Screenshot
+  both scenarios at 360 and 1280, light and dark, de and en: 16 shots. Open every
+  one and write one row per shot in a new section of docs/visual-qa/commutes.md, following
+  lessons 2, 3 and 11.'
+- 'This is an audit: do not fix defects (lesson 8). Report each one as a followup
+  naming the page, viewport, mode, language and defect.'
+created: 2026-11-10T00:51:46+0100
+max_diff_lines: 300
+timeout_min: 45
+max_turns: 90
+status: done
+id: T-0140
+project: mein-pendel
+charter_goal: G6
+roadmap_ref: M9
+title: Visual check of skip-until on commutes-list (a card skipped until a date, and
+  a skip_error card), 360px and 1280px, light and dark, de and en
+why: 'M9 exit criteria and G1: the new /commutes states must be screenshotted in all
+  eight combinations before the feature counts as finished.'
+acceptance:
+- uv run pytest -q
+- uv run pytest -q tests/test_visual_pages.py -k skip_until
+- grep -q 'Ausgesetzt bis' docs/visual-qa/commutes.md
+- grep -q 'Skipped until' docs/visual-qa/commutes.md
+- test -z "$(git ls-files | grep -E '\.png$' | grep -v '^src/pendel/static/icons/')"
+allowed_paths:
+- tests/visual_pages.py
+- tests/test_visual_pages.py
+- docs/visual-qa/commutes.md
+protected_paths:
+- docs/CHARTER.md
+- src/**
+- Dockerfile
+- deploy/**
+- pyproject.toml
+- uv.lock
+rank: 4
+merged_sha: c000cb2
+merged_at: 2026-11-10T01:13:28+0100

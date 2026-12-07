@@ -1,0 +1,44 @@
+depends_on: []
+new_tests_required: false
+attempts: 0
+notes:
+- Add a helper in tests/helpers/svg.py, for example css_raw_token_blocks(css) -> (root_text,
+  dark_text), and have css_token_blocks use it. Keep css_token_blocks' signature and
+  behaviour so its other callers do not change.
+- In test_site_contrast.py, replace the copied regexes with the helper. Keep every
+  existing assertion, including the per-block --series-N count and the unparsed-color
+  check. Tests may be extended, never weakened.
+- grep for other callers of css_token_blocks and run their test files too.
+- Tests only. No screenshots are needed. Say so in the commit body.
+created: 2026-10-12T04:30:23+0200
+max_diff_lines: 100
+timeout_min: 60
+max_turns: 40
+status: done
+id: T-0052
+project: berlin-bike-data
+charter_goal: G5
+roadmap_ref: M5
+title: css_token_blocks also returns the raw :root and dark block texts, so the contrast
+  test stops copying its regexes
+why: The G5 contrast test (tests/test_site_contrast.py) repeats the two block regexes
+  from tests/helpers/svg.py css_token_blocks so it can count --series-N tokens in
+  the raw dark block. Lesson 7 says shared helpers live in tests/helpers/svg.py, and
+  the T-0048 worker and reviewer both raised this. _used_tokens also globs the same
+  files in a way the T-0042 reviewer suggested simplifying.
+acceptance:
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_contrast.py tests/test_site_layout.py
+  tests/test_site_charts.py
+- test -z "$(git status --porcelain)"
+allowed_paths:
+- tests/helpers/svg.py
+- tests/test_site_contrast.py
+protected_paths:
+- src/**
+- deploy/**
+- Dockerfile
+- '**/__pycache__/**'
+- '**/*.pyc'
+rank: 0
+merged_sha: 07bc0c4
+merged_at: 2026-10-12T05:12:33+0200

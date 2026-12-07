@@ -1,0 +1,105 @@
+depends_on:
+- T-0178
+new_tests_required: true
+attempts: 1
+notes:
+- In the /today route, call db.recent_alerts(db_conn, uid, now - 7 days) once and
+  pass each card its list through _status_item, for every status (ok, disrupted, failed,
+  paused, inactive). It reads the database only, so it adds no HAFAS call.
+- 'Template: inside the card, after the departures, only when the list is non-empty:
+  `<h3>` with t(''today_recent_alerts_heading'') (''Letzte Meldungen'' / ''Recent
+  alerts'') and `<ul class="recent-alerts">`. Each `<li>` has `<time datetime=ISO>`
+  with the first-sent time in Europe/Berlin (''09.11. 07:42'' de, ''9 Nov 07:42''
+  en), the line, the reason in the page language (left out when it is ''''), and the
+  state as text with an aria-hidden icon: ''● Noch aktiv'' / ''● Still active'', or
+  ''✓ Behoben 09.11. 08:10'' / ''✓ Resolved 9 Nov 08:10''. Never colour alone.'
+- A card with no recent alerts must render exactly as before; assert that the heading
+  and class are absent on it.
+- Add the new keys to both languages in i18n.py, and make sure the unused-key test
+  still passes. Use only existing tokens in any CSS (muted small text is fine). Long
+  German reasons must wrap inside the card at 360px (overflow-wrap).
+- 'Tests in a new tests/test_web_recent_alerts.py, parametrized over de and en, asserting
+  only that language''s strings (lesson 7). Seed notifications rows directly and inject
+  `now` with the existing get_now override. Cover: an active entry, a resolved entry
+  with its time, 3 shown out of 4, newest first, an 8-day-old row hidden, another
+  rider''s alert hidden, an old row with '''' reasons showing only the line, a paused
+  card showing its alerts with zero HAFAS calls (use the existing recording-client
+  pattern), and a card without alerts having no ''recent-alerts'' list. Split cards
+  on data-commute-id (lesson 13).'
+- Add one sentence to README.md's 'Using Mein Pendel' /today paragraph.
+- Run ns-screenshot on today-board (or a page you seed) at 360px dark de and 1280px
+  light en, and report what you saw. The full eight-combination check is T-0180.
+- "attempt 1: reviewer said revise: The /today route calls db.recent_alerts once per\
+  \ request. It reads only the database and passes each card's list through every\
+  \ `_status_item` branch: paused, inactive (all three paths), failed and ok/disrupted.\
+  \ The template shows the heading and `<ul class=\"recent-alerts\">` only when the\
+  \ list is non-empty. Each entry has a `<time datetime>` in Berlin time, the line,\
+  \ the reason in the page language (left out when empty), and the state as text with\
+  \ an aria-hidden ●/✓ icon, so state is not shown by colour alone. The i18n keys\
+  \ exist in de and en. The CSS uses only existing tokens and adds overflow-wrap:anywhere\
+  \ for long German reasons. The README gained one sentence, and there is no scope\
+  \ creep. The tests are parametrized over de and en and assert only that language's\
+  \ strings. They split cards on data-commute-id and cover the cases the task lists,\
+  \ and most would fail with the change reverted. The one blocking item is the lesson-6\
+  \ violation: an unguarded `.group(1)`. The screenshots were seeded by hand because\
+  \ tests/visual_pages.py is outside allowed_paths. That is acceptable for this task,\
+  \ and T-0180 does the full eight-combination check.\nBlocking, fix all of these:\n\
+  \  1. tests/test_web_recent_alerts.py, test_three_of_four_newest_first: `lines =\
+  \ [re.search(r'class=\"line\">(\\w+)<', li).group(1) for li in lis]` calls `.group(1)`\
+  \ on a match that may be missing, with no `is not None` guard and no failure message.\
+  \ This breaks lesson 6. If a template change renames or drops the `line` span, the\
+  \ test fails with a bare `AttributeError: 'NoneType' object has no attribute 'group'`\
+  \ and does not say which entry or language broke. Fix: for each li, run the search,\
+  \ then `assert m is not None, f\"{lang}: entry {i} has no line span\"`, then take\
+  \ `m.group(1)`. Also add `assert len(lis) == 3, f\"{lang}: expected exactly 3 of\
+  \ 4 entries\"` before the order check."
+- 'attempt 1 handoff from the worker:
+
+  T-0179 done: implemented, tests pass.'
+created: 2026-11-10T06:55:27+0100
+max_diff_lines: 500
+timeout_min: 60
+max_turns: 80
+status: done
+id: T-0179
+project: mein-pendel
+charter_goal: G6
+roadmap_ref: M13
+title: '/today shows ''Letzte Meldungen'' / ''Recent alerts'' on each card with alerts
+  from the last 7 days: time, line, reason and state as text, de and en'
+why: 'M13''s user-visible part: a rider who missed or swiped away an alert can re-read
+  it on /today, the page every notification links to, and see whether it has cleared.'
+acceptance:
+- uv run pytest -q
+- uv run pytest -q tests/test_web_recent_alerts.py
+- uv run pytest -q tests/test_design.py tests/test_web_a11y.py
+- grep -q 'today_recent_alerts_heading' src/pendel/i18n.py
+allowed_paths:
+- src/pendel/app.py
+- src/pendel/templates/today.html
+- src/pendel/i18n.py
+- src/pendel/static/css/style.css
+- tests/test_web_recent_alerts.py
+- tests/test_web_today.py
+- README.md
+protected_paths:
+- src/pendel/migrations/**
+- tests/test_design.py
+- tests/test_web_a11y.py
+- tests/fixtures/**
+- Dockerfile
+- deploy/**
+- docs/CHARTER.md
+rank: 1
+prior_blocking:
+- 'tests/test_web_recent_alerts.py, test_three_of_four_newest_first: `lines = [re.search(r''class="line">(\w+)<'',
+  li).group(1) for li in lis]` calls `.group(1)` on a match that may be missing, with
+  no `is not None` guard and no failure message. This breaks lesson 6. If a template
+  change renames or drops the `line` span, the test fails with a bare `AttributeError:
+  ''NoneType'' object has no attribute ''group''` and does not say which entry or
+  language broke. Fix: for each li, run the search, then `assert m is not None, f"{lang}:
+  entry {i} has no line span"`, then take `m.group(1)`. Also add `assert len(lis)
+  == 3, f"{lang}: expected exactly 3 of 4 entries"` before the order check.'
+saved_attempt: 3e877d7
+merged_sha: 07b495b
+merged_at: 2026-11-10T09:15:22+0100

@@ -1,0 +1,41 @@
+depends_on:
+- T-0196
+new_tests_required: false
+attempts: 0
+notes:
+- Use a module-scoped fixture with pytest.MonkeyPatch.context() to patch builder.map_profile_chart
+  and build once into tmp_path_factory. Both parametrized languages read from that
+  build.
+- Keep every assertion and failure message. Assertions may only become stricter.
+- Also widen test_map_js_headline_does_not_round's negative check so that Math.round
+  anywhere in the function that sets the headline fails, not only up to the first
+  ';' (T-0188 reviewer).
+created: 2026-11-11T08:05:40+0100
+max_diff_lines: 120
+timeout_min: 45
+max_turns: 50
+status: ready
+id: T-0193
+project: berlin-bike-data
+charter_goal: G6
+roadmap_ref: M6
+title: 'tests/test_site_map.py: build the hand-built 2.5 curve site once in a module
+  fixture shared by both languages in test_headline_matches_table_value'
+why: T-0188's worker and reviewer report that test_site_map.py takes about 6 minutes
+  because test_headline_matches_table_value calls build_site again for each language.
+  One shared build halves that without weakening the test.
+acceptance:
+- uv run pytest -q tests/test_site_map.py -k headline
+allowed_paths:
+- tests/test_site_map.py
+protected_paths:
+- tests/__pycache__/**
+- tests/helpers/__pycache__/**
+- deploy/**
+- Dockerfile
+- .github/**
+- pyproject.toml
+- uv.lock
+- docs/CHARTER.md
+- src/**
+rank: 15

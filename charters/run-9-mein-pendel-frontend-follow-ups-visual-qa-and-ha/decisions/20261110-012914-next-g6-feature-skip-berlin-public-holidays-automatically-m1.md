@@ -1,0 +1,12 @@
+# Next G6 feature: skip Berlin public holidays automatically (M10)
+
+_Recorded 20261110-012914 by the NIGHTSHIFT planner._
+
+## Context
+M9 (skip until a date) is merged and screenshotted in all eight combinations (T-0136 to T-0141). Its open defects, the error icon and invalid border and the German button wrap at 360, are filed as G1 fixes T-0151 and T-0152. The charter asks for the next feature. Commutes default to Mon–Fri, so on the eight or so Berlin public holidays that fall on weekdays each year the scheduler still checks and can notify riders who are not travelling, unless they remember a manual skip each time. Alternatives considered: (a) custom names for commutes ('Arbeit', 'Kita'), which mostly helps people with many commutes and is cosmetic next to the generated origin→destination title; (b) quiet hours for notifications, which overlap with the existing departure window and delay threshold; (c) an ICS calendar export, which is low value for a disruption alerter and adds a new surface; (d) the holiday auto-skip.
+
+## Decision
+Build (d): an opt-in checkbox per commute, 'An Feiertagen in Berlin aussetzen' / 'Skip on Berlin public holidays', backed by an offline stdlib holiday calendar (fixed dates, Berlin's Frauentag on 8 March, and the Easter-based holidays), one additive migration (skip_holidays INTEGER NOT NULL DEFAULT 0), Commute.is_off_on(day) used by the scheduler and /today, a summary row on /commutes, and a holiday card on /today. It is split into T-0145 to T-0150. It reuses the skip semantics just shipped: the off day is the Berlin date a window starts on, and paused and manual skips take precedence. Assumption, chosen as the conservative reading: the checkbox is unchecked by default, so existing and new commutes keep today's behaviour unless the rider opts in. The calendar covers Berlin only, because the product is BVG and Berlin-focused, and leaves out one-off holidays.
+
+## Consequences
+Riders who opt in stop getting holiday pings, and their holidays need no HAFAS calls, with no manual action. No new dependency, no network and no non-additive schema change. If the holiday list ever changes (for example a new one-off state holiday), it needs a code change; a test pins the list. The unused-i18n-key test must learn the dynamic holiday_* keys exactly (T-0149), which fits the tightening in T-0088. The new form control and card states get a visual check in all eight combinations in T-0150 before M10 is considered done.

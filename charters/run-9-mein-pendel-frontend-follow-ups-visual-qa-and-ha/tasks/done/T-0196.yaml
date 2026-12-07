@@ -1,0 +1,85 @@
+depends_on:
+- T-0195
+new_tests_required: true
+attempts: 1
+notes:
+- 'Add a committed ''today-planned'' scenario to tests/visual_pages.py (lesson 15).
+  It seeds planned_works rows directly: one card with an Ersatzverkehr work with dates,
+  one with a construction work whose long German detail includes ''Schienenersatzverkehr''
+  and ''Benachrichtigungen'', one card that also has a recent alert, and one card
+  without works. Add a test in tests/test_visual_pages.py that the scenario renders
+  the heading on exactly the cards seeded with works (lesson 13).'
+- Render with `uv run python tests/visual_pages.py .shots/pages` and ns-screenshot
+  to explicit .shots/ paths (lessons 1 and 4). Open all eight combinations (360/1280
+  × light/dark × de/en) and write one line per shot in docs/visual-qa/today.md under
+  'Planned works (T-0196)', each with a detail specific to that shot (lessons 2-3).
+- 'This is an audit: do not fix defects. File each one as a followup naming page,
+  viewport, mode, language and defect, after checking defects.md (lesson 8), and add
+  it to defects.md under ''Open (T-0196)''.'
+- "attempt 1: reviewer said revise: This is a re-review of nothing; it is the first\
+  \ review of this attempt. The scenario covers all four cards the task asks for:\
+  \ Ersatzverkehr with dates, the long German construction text, a card with works\
+  \ plus a recent alert, and a card without works. The seeded dates come after _NOW\
+  \ (2026-09-30). Cards are split on data-commute-id, as lesson 13 asks. The today.md\
+  \ rows are specific to each shot and the diff stays within allowed_paths. All gates\
+  \ pass. The one blocking item is the card lookup in the test, which accepts either\
+  \ language and so breaks lesson 7: the en case cannot catch German reasons rendered\
+  \ on the English page. I did not open the screenshots myself; I judged the visual-QA\
+  \ rows on how specific they are.\nBlocking, fix all of these:\n  1. tests/test_visual_pages.py,\
+  \ test_today_planned_heading_is_on_exactly_the_cards_with_works: the `by_work` lookup\
+  \ finds each card with `\"Replacement service on S3\" in c or \"Ersatzverkehr auf\
+  \ S3\" in c` (and the same for RB26 and S5). That accepts either language with `or`,\
+  \ which lesson 7 forbids. Scenario: if the en page rendered `reason_de` (a broken\
+  \ language pick in /today's planned-works list), the en case would still find all\
+  \ three cards and pass. Fix: choose the reason string by lang, for example `reasons\
+  \ = {\"de\": {\"S3\": \"Ersatzverkehr auf S3\", ...}, \"en\": {\"S3\": \"Replacement\
+  \ service on S3\", ...}}[lang]`. Then match only `reasons[k] in c`, and also assert\
+  \ that the other language's reason is absent from the card."
+created: 2026-11-10T10:27:37+0100
+max_diff_lines: 300
+timeout_min: 45
+max_turns: 90
+status: done
+id: T-0196
+project: mein-pendel
+charter_goal: G6
+roadmap_ref: M14
+title: Visual check of planned works on a new today-planned scenario, 360px and 1280px,
+  light and dark, de and en
+why: M14 and the charter require every visual change to be checked by eye in all eight
+  combinations, including a long German reason at 360px, before the feature counts
+  as finished.
+acceptance:
+- uv run python tests/visual_pages.py .shots/pages && test -f .shots/pages/today-planned.de.html
+  && test -f .shots/pages/today-planned.en.html
+- grep -q 'today-planned' docs/visual-qa/today.md
+- uv run pytest -q tests/test_visual_pages.py
+- uv run pytest -q
+allowed_paths:
+- tests/visual_pages.py
+- tests/test_visual_pages.py
+- docs/visual-qa/today.md
+- docs/visual-qa/defects.md
+protected_paths:
+- src/**
+- deploy/**
+- Dockerfile
+- docs/CHARTER.md
+- pyproject.toml
+- uv.lock
+- tests/test_design.py
+- tests/test_web_a11y.py
+rank: 5
+prior_blocking:
+- 'tests/test_visual_pages.py, test_today_planned_heading_is_on_exactly_the_cards_with_works:
+  the `by_work` lookup finds each card with `"Replacement service on S3" in c or "Ersatzverkehr
+  auf S3" in c` (and the same for RB26 and S5). That accepts either language with
+  `or`, which lesson 7 forbids. Scenario: if the en page rendered `reason_de` (a broken
+  language pick in /today''s planned-works list), the en case would still find all
+  three cards and pass. Fix: choose the reason string by lang, for example `reasons
+  = {"de": {"S3": "Ersatzverkehr auf S3", ...}, "en": {"S3": "Replacement service
+  on S3", ...}}[lang]`. Then match only `reasons[k] in c`, and also assert that the
+  other language''s reason is absent from the card.'
+saved_attempt: eda300d
+merged_sha: 6f0b288
+merged_at: 2026-11-10T11:04:45+0100

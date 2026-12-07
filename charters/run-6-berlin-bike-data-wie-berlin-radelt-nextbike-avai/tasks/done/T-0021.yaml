@@ -1,0 +1,87 @@
+depends_on:
+- T-0011
+- T-0002
+- T-0020
+new_tests_required: true
+attempts: 0
+notes:
+- This is the first half of parked T-0019. Do NOT implement ttl/next_due/should_fetch
+  or per-feed Backoff here. That is T-0022, which builds on this file. Keep gbfs.py
+  small so T-0022 has room.
+- 'Add the httpx runtime dependency with `uv add httpx`. Use one commit whose message
+  body justifies it: httpx is the charter''s preferred HTTP client, and its MockTransport
+  replays fixtures offline. Commit the uv.lock change in that commit too.'
+- 'API: GbfsClient(root_url: str, user_agent: str, transport: httpx.BaseTransport
+  | None = None, clock: Clock = SystemClock()). discover() fetches gbfs.json and returns
+  {feed_name: url}. Pick the language block that contains the feeds (the fixture has
+  ''de'' first, so prefer ''de'' if present and otherwise use the first block). Raise
+  FeedError if any of station_status, station_information, free_bike_status or vehicle_types
+  is missing. fetch(feed_name) returns a small result object or dataclass with payload
+  (dict), last_updated (int), ttl (int) and fetched_at (clock.now()). It calls discover()
+  lazily if it has not run yet.'
+- Import Clock and SystemClock from berlinbikes.backoff and parse_retry_after for
+  the Retry-After header. Do not edit backoff.py.
+- 'FeedError(feed, status: int | None, retry_after: float | None, reason: str). Raise
+  it for connection errors, timeouts, any HTTP status >= 400 (document this as an
+  assumption: it is a superset of 429/5xx), a non-JSON body, a JSON root that is not
+  a dict, and an envelope missing last_updated, ttl or data. For 429 and 503 with
+  Retry-After, retry_after comes from parse_retry_after(header, clock.now()).'
+- 'Tests: build Settings with Settings.from_env({''BIKES_DATA_DIR'': str(tmp_path),
+  ''BIKES_USER_AGENT'': ''berlinbikes-test/1.0 (+https://github.com/tpatzelt/berlin-bike-data)''}),
+  pass settings.user_agent to the client, and assert that every recorded request''s
+  User-Agent equals settings.user_agent. Replay tests/fixtures/gbfs/nextbike_bn/*.json
+  through httpx.MockTransport by mapping the last path segment of the URL to a fixture
+  file. Cover discovery resolving all four required feeds, and fetch of each one returning
+  last_updated and ttl from the fixture. Use one table-driven test for the FeedError
+  cases: 503, 429 with Retry-After ''120'', 404, garbage body, JSON array root, missing
+  ttl, httpx.ConnectError, and httpx.ReadTimeout.'
+- 'Never log payloads or bike ids. Log only feed name, status and timing. Add a caplog
+  test: serve a free_bike_status payload containing the sentinel bike_id ''SENTINEL-BIKE-ID-42'',
+  then assert the sentinel is absent from caplog.text and from str() of any FeedError
+  raised.'
+- 'Budget: target about 200 lines for gbfs.py plus tests, not counting uv.lock. Do
+  not make exploratory live calls; the fixtures already exist.'
+created: 2026-10-02T11:50:43+0200
+max_diff_lines: 500
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0021
+project: berlin-bike-data
+charter_goal: G1
+roadmap_ref: M1
+title: 'GBFS client part 1 (rework of parked T-0019): httpx dependency, gbfs.json
+  discovery, feed fetch with configured User-Agent, FeedError on failures'
+why: G1 says the collector polls the nextbike_bn GBFS 2.3 feed through gbfs.json and
+  sends a descriptive User-Agent taken from config. Parked T-0019 was close to done
+  but went over its diff budget (627 of 450 lines), largely because the httpx uv.lock
+  churn shared a diff with the ttl and backoff logic. This half covers only discovery,
+  fetching and error classification.
+acceptance:
+- uv run pytest -q tests/test_gbfs_client.py
+- uv run pytest -q
+allowed_paths:
+- src/berlinbikes/gbfs.py
+- tests/test_gbfs_client.py
+- pyproject.toml
+- uv.lock
+protected_paths:
+- docs/CHARTER.md
+- LICENSE
+- README.md
+- tests/fixtures/**
+- '*.sql'
+- '*.sh'
+- '*.rb'
+- analysis/**
+- nyct2010_15b/**
+- taxi_zones/**
+- data/**
+- src/berlinbikes/backoff.py
+- src/berlinbikes/config.py
+- src/berlinbikes/storage.py
+- src/berlinbikes/schemas.py
+- tests/conftest.py
+rank: 0
+merged_sha: 1e37897
+merged_at: 2026-10-02T11:56:02+0200

@@ -1,0 +1,76 @@
+depends_on:
+- T-0015
+new_tests_required: true
+attempts: 2
+notes:
+- Add a macro (for example not_enough_data(days, needed) in _chart.html) and use it
+  in all six index.html sections. Keep the outer element as <p class="not-enough-data">,
+  because existing tests look for that tag and class and for the 'N/14' or 'N / 14'
+  text. Put a native <progress value="N" max="14"> (phrasing content, valid inside
+  <p>) and a visible day-count text inside it.
+- Any new string, such as '{days} of {needed} days collected', goes into i18n.STRINGS
+  with both de and en. No fallback to the other language.
+- The weather 'missing' message at index.html:250 is a different state. Leave it alone
+  unless it naturally reuses the component's styling.
+- 'map.js showStatus for not-enough-data should render the same component (a progress
+  element and the count) using the catalog strings from #map-i18n. If you add a key
+  there, update the key-set assertion in tests/test_site_map.py.'
+- 'Style it with tokens only: no border box, a quiet surface, and a progress bar that
+  is visible in light and dark mode. Check index and map with empty data at 360px
+  and 1280px, light and dark.'
+- Add a test in tests/test_site_layout.py. With empty data, every .not-enough-data
+  on index.html and index.en.html contains a <progress> with value and max=14 and
+  the day count in the text.
+- "attempt 1: gate failures:\n  - worker stopped before reporting: timed out"
+- "attempt 2: gate failures:\n  - worker stopped before reporting: timed out"
+- 'attempt 2 handoff from the worker:
+
+  T-0017: implementation committed (macro, css, map.js, tests). Remaining: run acceptance
+  tests (slow, ~10+ min) and report.'
+created: 2026-10-10T23:59:28+0200
+max_diff_lines: 400
+timeout_min: 60
+max_turns: 70
+status: parked
+id: T-0017
+project: berlin-bike-data
+charter_goal: G3
+roadmap_ref: M3
+title: 'Designed not-enough-data component: a shared macro with a <progress> toward
+  14 days and the day count, used by every article section and the map status'
+why: 'G3: the ''not enough data yet'' state must be a designed component that shows
+  progress toward 14 days, not a bordered box. The done test requires that it renders
+  a progress indication with the day count. Today index.html repeats a bare <p class="not-enough-data">
+  six times, and the stylesheet draws a border around it.'
+acceptance:
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_layout.py tests/test_site_article.py
+  tests/test_site_bezirk.py tests/test_site_flow.py tests/test_site_shortage.py tests/test_site_footprint.py
+  tests/test_site_weather.py tests/test_site_i18n.py tests/test_site_map.py
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q
+allowed_paths:
+- src/berlinbikes/site/templates/_chart.html
+- src/berlinbikes/site/templates/index.html
+- src/berlinbikes/site/templates/map.html
+- src/berlinbikes/site/static/site.css
+- src/berlinbikes/site/static/map.js
+- src/berlinbikes/site/i18n.py
+- tests/test_site_layout.py
+- tests/test_site_i18n.py
+- tests/test_site_map.py
+protected_paths:
+- src/berlinbikes/analysis/**
+- src/berlinbikes/collector.py
+- src/berlinbikes/gbfs.py
+- src/berlinbikes/weather.py
+- src/berlinbikes/storage.py
+- src/berlinbikes/cells.py
+- Dockerfile
+- deploy/**
+- .github/**
+- '**/__pycache__/**'
+- pyproject.toml
+- uv.lock
+- data/**
+rank: 4
+saved_attempt: 2efff3c
+park_reason: "gate failures:\n  - worker stopped before reporting: timed out"

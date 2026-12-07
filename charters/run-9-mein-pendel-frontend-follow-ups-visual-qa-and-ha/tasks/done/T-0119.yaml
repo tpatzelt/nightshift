@@ -1,0 +1,85 @@
+depends_on:
+- T-0079
+new_tests_required: false
+attempts: 1
+notes:
+- 'One line per followup: done (naming the task) or declined (with a reason).'
+- 'Done by T-0117: the PNG check now excludes the icons. Done by T-0118: return_trip
+  is carried through the error re-render, and there is an HTML-escape test for the
+  hint.'
+- 'Decline: the POST /commutes redirect to ''/'' (M7 only requires the commute to
+  appear on /commutes and /today, and changing the redirect is out of scope). Decline:
+  the hint duplicating the Origin/Destination lines (the hint is what marks the form
+  as a return trip, per T-0110). The step-indicator wrap and the ''Löschen'' wrap
+  are already tracked by T-0107 and G1 tasks.'
+- 'The T-0109 and T-0110 test-precision items (the .group(1) guard in _card_titles,
+  the window fallbacks, posting _checked_days, the card-split helper, the _h1_and_title
+  guards, following the href): record each as declined for now with the reason ''low
+  risk, M8 has priority'', unless a merged task covers it.'
+- "attempt 1: reviewer said revise: Small, in-scope, docs-only diff, and the gates\
+  \ pass. As a G5 decision record, though, it is wrong in two ways. Three of the seven\
+  \ rows cite the wrong source task, which I checked against /plan/followups.jsonl.\
+  \ Three followups (T-0109 /today active-day coverage, T-0110 return-form screenshots,\
+  \ T-0111 off-centre chips) get no decision at all. Both problems break the traceability\
+  \ G5 asks for. The fix is a few lines in the same file.\nBlocking, fix all of these:\n\
+  \  1. docs/followup-decisions.md: three new rows name the wrong source task. In\
+  \ /plan/followups.jsonl the 'PNG check also matched the icons' followup comes from\
+  \ T-0111, not T-0109. The 'POST /commutes redirects to /' followup comes from T-0109\
+  \ (worker and reviewer), not T-0111. The 'Return hint repeats the Origin/Destination\
+  \ lines' followup comes from T-0111, not T-0110. T-0116 already needed a fix commit\
+  \ for this same kind of mistake ('Fix source task of four rows'). Correct the source\
+  \ column of these three rows to T-0111, T-0109 and T-0111.\n  2. docs/followup-decisions.md:\
+  \ three followups in /plan/followups.jsonl have no decision, and G5 requires a decision\
+  \ for every followup. First, T-0109 (worker): '/today cards for a commute that is\
+  \ active today are not covered; a variant with weekdays including Wednesday would\
+  \ check live departures for both'. Second, T-0110 (worker and reviewer): 'Take screenshots\
+  \ of the return form at 360px and 1280px, light and dark, in both languages'. This\
+  \ was done by T-0111/T-0117, since T-0117 finished the T-0111 visual report. Third,\
+  \ T-0111 (worker): 'unchecked chip labels sit right of centre', which is already\
+  \ decided in T-0101. Add one row for each, with the source task, done or declined,\
+  \ and the reason or task id."
+created: 2026-11-09T19:16:20+0100
+max_diff_lines: 120
+timeout_min: 30
+max_turns: 40
+status: done
+id: T-0119
+project: mein-pendel
+charter_goal: G5
+roadmap_ref: M5
+title: Record one-line decisions for the T-0109, T-0110 and T-0111 followups
+why: G5 requires a done or declined decision for every followup raised this run. The
+  T-0109, T-0110 and T-0111 followups are not covered by T-0079, T-0102 or T-0116.
+acceptance:
+- test -f docs/followup-decisions.md
+- grep -q 'T-0109' docs/followup-decisions.md
+- grep -q 'T-0110' docs/followup-decisions.md
+- grep -q 'T-0111' docs/followup-decisions.md
+- uv run pytest -q
+allowed_paths:
+- docs/followup-decisions.md
+protected_paths:
+- src/**
+- tests/**
+- docs/CHARTER.md
+rank: 23
+prior_blocking:
+- 'docs/followup-decisions.md: three new rows name the wrong source task. In /plan/followups.jsonl
+  the ''PNG check also matched the icons'' followup comes from T-0111, not T-0109.
+  The ''POST /commutes redirects to /'' followup comes from T-0109 (worker and reviewer),
+  not T-0111. The ''Return hint repeats the Origin/Destination lines'' followup comes
+  from T-0111, not T-0110. T-0116 already needed a fix commit for this same kind of
+  mistake (''Fix source task of four rows''). Correct the source column of these three
+  rows to T-0111, T-0109 and T-0111.'
+- 'docs/followup-decisions.md: three followups in /plan/followups.jsonl have no decision,
+  and G5 requires a decision for every followup. First, T-0109 (worker): ''/today
+  cards for a commute that is active today are not covered; a variant with weekdays
+  including Wednesday would check live departures for both''. Second, T-0110 (worker
+  and reviewer): ''Take screenshots of the return form at 360px and 1280px, light
+  and dark, in both languages''. This was done by T-0111/T-0117, since T-0117 finished
+  the T-0111 visual report. Third, T-0111 (worker): ''unchecked chip labels sit right
+  of centre'', which is already decided in T-0101. Add one row for each, with the
+  source task, done or declined, and the reason or task id.'
+saved_attempt: 7578dfb
+merged_sha: b3ebdac
+merged_at: 2026-11-09T23:34:29+0100

@@ -1,0 +1,42 @@
+depends_on:
+- T-0152
+new_tests_required: true
+attempts: 0
+notes:
+- Add a test that monkeypatches berlinbikes.site.opendata.connect to wrap the real
+  connection and record close(). Assert that close() is called both above and below
+  the guard.
+- Do not change any column, rounding or row. The existing tests must pass unchanged.
+created: 2026-11-11T00:35:42+0100
+max_diff_lines: 120
+timeout_min: 30
+max_turns: 40
+status: done
+id: T-0153
+project: berlin-bike-data
+charter_goal: G6
+roadmap_ref: M6
+title: 'site/opendata.py: close the DuckDB connection in open_tables with try/finally,
+  type _SOURCES as Callable[[DuckDBPyConnection], MetricResult], and mention the map''s
+  tables in the module docstring'
+why: Followups from the T-0139 and T-0140 reviews. write_open_data now runs open_tables
+  on every build, and each call leaves a connection open. The docstring and the type
+  also understate what the registry holds.
+acceptance:
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_opendata.py
+allowed_paths:
+- src/berlinbikes/site/opendata.py
+- tests/test_site_opendata.py
+protected_paths:
+- src/berlinbikes/analysis/**
+- src/berlinbikes/collector.py
+- src/berlinbikes/site/builder.py
+- deploy/**
+- Dockerfile
+- .github/**
+- pyproject.toml
+- uv.lock
+- tests/fixtures/**
+rank: 13
+merged_sha: d4fb78d
+merged_at: 2026-11-11T08:03:09+0100

@@ -1,0 +1,72 @@
+depends_on:
+- T-0007
+new_tests_required: true
+attempts: 1
+notes:
+- 'Reuse T-0007''s conventions. Remove the ''svg.bars text { font-size: 10px }'' rule.
+  All chart text inherits CHART_FONT_SIZE.'
+- 'Shortage: the x value axis gets ticks and gridlines, with title de ''Leere Minuten
+  pro Tag (Mo–Fr 7:30–8:30)'' / en ''Empty minutes per day (Mon–Fri 7:30–8:30)''.
+  The category axis tick labels are the station labels. Headline: the top station''s
+  value.'
+- 'Footprint: the y axis gets ticks and title de ''Räder im System (Anzahl)'' / en
+  ''Bikes in the system (count)''. The x axis gets date ticks, thinned so they never
+  overlap at 28 days. Put the e-bike/pedal/unknown legend inside the figure next to
+  the stacks. Headline: the latest day''s total, using the existing latest_bikes_total.'
+- 'Stacks must not rely on color alone: give the three segments distinct fill patterns
+  or a visible separator plus direct segment labels on the last bar.'
+- Keep the table fallbacks and the test_site_shortage null-share regression.
+- 'attempt 1: reviewer produced no usable JSON'
+- 'attempt 1 handoff from the worker:
+
+  T-0010: implemented shortage+footprint axes, headline, tests; targeted tests pass.
+  Full suite run logged at /tmp/full.log. Screenshots checked.'
+created: 2026-10-10T14:14:50+0200
+max_diff_lines: 600
+timeout_min: 55
+max_turns: 75
+status: done
+id: T-0010
+project: berlin-bike-data
+charter_goal: G2
+roadmap_ref: M2
+title: 'Shortage and footprint bar charts: value axes with ticks and units, gridlines,
+  legible labels, headline callouts'
+why: 'G2: the shortage bar chart has labels at 10px in a 480-unit viewBox, about 7px
+  on a phone, and no value axis. The footprint stacked bars have no axes at all. Both
+  need tick values, unit titles, gridlines, a legend beside the stacks and a headline
+  callout.'
+acceptance:
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_charts.py tests/test_site_shortage.py
+  tests/test_site_footprint.py
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q
+- test -z "$(git status --porcelain)"
+allowed_paths:
+- src/berlinbikes/site/charts.py
+- src/berlinbikes/site/templates/index.html
+- src/berlinbikes/site/templates/_chart.html
+- src/berlinbikes/site/i18n.py
+- src/berlinbikes/site/static/site.css
+- tests/test_site_charts.py
+- tests/test_site_shortage.py
+- tests/test_site_footprint.py
+- tests/helpers/svg.py
+protected_paths:
+- src/berlinbikes/analysis/**
+- src/berlinbikes/collector.py
+- src/berlinbikes/gbfs.py
+- src/berlinbikes/weather.py
+- src/berlinbikes/storage.py
+- src/berlinbikes/cells.py
+- Dockerfile
+- deploy/**
+- .github/**
+- docs/CHARTER.md
+- pyproject.toml
+- uv.lock
+- data/**
+- upstream-nyc/**
+rank: 1
+saved_attempt: 880caef
+merged_sha: dd74169
+merged_at: 2026-10-11T05:52:09+0200

@@ -1,0 +1,48 @@
+depends_on: []
+new_tests_required: true
+attempts: 0
+notes:
+- '_range: read via db.get_commute(conn, uid, cid), not list_commutes(...)[0].'
+- 'test_skip_until_route_missing_field_reports_error: assert status_code == 303, with
+  a message.'
+- 'test_skip_until_form_on_unskipped_card_only: assert the submit button''s exact
+  visible text (''Aussetzen'' / ''Skip'') and its exact aria-label for each lang.'
+- 'New: a card with skipped_on < today < skipped_until shows the ''Ausgesetzt bis
+  …'' / ''Skipped until …'' badge. A card with skipped_until == today shows ''Heute
+  ausgesetzt'' / ''Skipped today''.'
+- 'test_today_skipped_until_range_from_yesterday_makes_no_hafas_call: also assert
+  ''Ausgesetzt bis 01.10.2026'' / ''Skipped until 1 Oct 2026'' appears exactly once.
+  test_today_skip_until_text_in_own_card: spell out the prefix instead of slicing
+  [:12].'
+- '_cards and _today_cards: split on a regex keyed on the card''s data-commute-id
+  attribute, so a nested </li> or a change in attribute order cannot cut a card short.'
+- Only make tests stricter. If a stricter test fails, report blocked and name the
+  app code.
+created: 2026-11-10T01:29:14+0100
+max_diff_lines: 300
+timeout_min: 40
+max_turns: 50
+status: ready
+id: T-0154
+project: mein-pendel
+charter_goal: G4
+roadmap_ref: M4
+title: Tighten the skip-until tests in tests/test_web_skip_today.py (reviewer followups
+  from T-0137, T-0138 and T-0139)
+why: 'Several skip-until tests check less than they claim: the range is read by list
+  position, one route test lacks its status check, the submit button''s text and aria-label
+  are not asserted, ongoing and ends-today ranges are not covered, and _cards cuts
+  a card at the first </li>.'
+acceptance:
+- uv run pytest -q tests/test_web_skip_today.py
+- uv run pytest -q
+allowed_paths:
+- tests/test_web_skip_today.py
+protected_paths:
+- docs/CHARTER.md
+- src/**
+- Dockerfile
+- deploy/**
+- pyproject.toml
+- uv.lock
+rank: 18

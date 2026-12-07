@@ -1,0 +1,59 @@
+depends_on: []
+new_tests_required: true
+attempts: 0
+notes:
+- Add a rem-based max-width to the svg.chart rule in site.css. Do not use px, because
+  test_css_has_no_fixed_px_widths_outside_media_queries must stay green. Choose the
+  value so that CHART_FONT_SIZE * (max_width_rem * 16) / VIEW_WIDTH is at most 24px,
+  which is about 1.4x the body text. Keep width:100% so charts still shrink on phones.
+- Centre the capped chart inside its figure, or align it with the prose column. Make
+  sure the legend and the table fallback still sit next to the chart they belong to.
+- Add a test to tests/test_site_charts.py that reads site.css, asserts that the svg.chart
+  rule exists and declares a max-width in rem (lesson 13), and asserts that CHART_FONT_SIZE
+  * rem * 16 / VIEW_WIDTH <= 24. Import CHART_FONT_SIZE and VIEW_WIDTH from charts.py
+  (lesson 6).
+- Check that the map page's profile chart uses the same class and still looks right
+  beside the map on wide screens.
+- Screenshot index.html and map.html from a synthetic-data build at 360px and 1280px,
+  light and dark, into site-out/shots/ (lessons 5 and 14). Open every PNG and confirm
+  that chart text is no longer much larger than body text at 1280px. List the PNGs
+  you opened in the commit body.
+created: 2026-10-12T03:57:35+0200
+max_diff_lines: 120
+timeout_min: 90
+max_turns: 50
+status: done
+id: T-0044
+project: berlin-bike-data
+charter_goal: G2
+roadmap_ref: M2
+title: Cap the rendered width of chart SVGs so chart text stays close to body size
+  at 1280px
+why: G2 asks for readable charts, and G3 asks for a real type hierarchy. svg.chart
+  is width:100% inside a 64rem main column, and its viewBox is VIEW_WIDTH=480 with
+  CHART_FONT_SIZE=16.5. At 1280px the chart text therefore renders at about 35px,
+  roughly twice the body text. T-0040's worker saw oversized axis labels on index.html
+  at 1280px. A max-width on svg.chart keeps the ticks and labels in proportion. Charts
+  still scale down to the container on phones, so the 11px floor at 360px holds.
+acceptance:
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_charts.py tests/test_site_layout.py
+  tests/test_site_map.py
+- test -z "$(git status --porcelain)"
+allowed_paths:
+- src/berlinbikes/site/static/site.css
+- tests/test_site_charts.py
+protected_paths:
+- src/berlinbikes/site/charts.py
+- src/berlinbikes/site/templates/**
+- src/berlinbikes/analysis/**
+- src/berlinbikes/collector.py
+- deploy/**
+- Dockerfile
+- .github/**
+- pyproject.toml
+- uv.lock
+- '**/__pycache__/**'
+- '**/*.pyc'
+rank: 0
+merged_sha: 894494b
+merged_at: 2026-10-12T04:04:40+0200

@@ -1,0 +1,121 @@
+depends_on:
+- T-0002
+new_tests_required: true
+attempts: 1
+notes:
+- Use only existing var(--...) tokens. A test forbids raw color literals outside :root
+  and the dark block. If you need a new color, add it to both :root and the dark block,
+  and add it to the contrast tests.
+- Lay out each departure row as a CSS grid (line badge | planned | real-time | delay
+  | platform). It must fit at 360px without horizontal scrolling and must not use
+  px widths above 360.
+- Mark a cancellation with a strike-through planned time plus the existing text. Mark
+  a platform change with a bold or outlined platform. Never use color alone.
+- The empty state is one heading-level message plus a single primary call-to-action
+  link to /stops, styled as a button with min-height 44px and no images.
+- Extend tests/test_design.py with a test that the stylesheet defines rules for the
+  card, callout, dep-cancelled and dep-platform-changed classes that today.html uses.
+- tests/test_design.py and tests/test_web_a11y.py may be extended but never weakened.
+  Keep the markup hooks other tests rely on (data-commute-id, data-status, data-stop-id,
+  data-channel-kind, class="departures", <p class="status-...">), unless this task
+  explicitly updates the tests that pin them.
+- Check every page you change with ns-screenshot at --width 360 and --width 1280,
+  with and without --dark, against a local `uv run uvicorn pendel.app:app` server.
+  Never commit screenshots and never add Playwright to the project.
+- "attempt 1: reviewer said revise: Scope and charter alignment are good. Only allowed\
+  \ files changed, only existing tokens are used, the pinned markup hooks (data-commute-id,\
+  \ data-status, class=\"departures\", <p class=\"status-…\">) are kept, and the new\
+  \ tests would fail if the change were reverted. The empty state, badge, card and\
+  \ callout styling match the task. The blocking item is the departure grid. It is\
+  \ the core of the 'aligned table-like list' intent, and by CSS grid auto-placement\
+  \ it misplaces the platform on cancelled rows and on rows without real-time data,\
+  \ and its columns don't align across rows. Visual verification was not possible\
+  \ for me either: I rendered a sample page with ns-screenshot at 360/1280 in light\
+  \ and dark, but the guard blocks reading PNGs under /tmp/shots, so this review rests\
+  \ on CSS analysis. I did not work around the guard. The planner should know that\
+  \ no NIGHTSHIFT role can currently do the required visual check.\nBlocking, fix\
+  \ all of these:\n  1. src/pendel/static/css/style.css: the departure grid does not\
+  \ produce the aligned 'line | planned | real-time | delay | platform' list that\
+  \ G2 and the task notes require, for three reasons. (1) `.dep-cancelled .cancelled\
+  \ { grid-column: span 3 }` fills columns 3–5. today.html still renders `.platform`\
+  \ for a cancelled departure, so in a row like `RE10 07:50 Fällt aus Gleis 2` the\
+  \ platform wraps onto a second grid row under the line badge. (2) A departure without\
+  \ real-time data (the `{% elif dep.realtime_time %}` branch is false) auto-places\
+  \ `.platform` into column 3, the 1fr real-time column, instead of the platform column.\
+  \ (3) Each `<li>` is its own grid with `auto` tracks, so column widths depend on\
+  \ that row's content. With a short line label in one row and a long one in the next\
+  \ (`S1` vs `Bus M41`), the planned and real-time times start at different x positions,\
+  \ so nothing lines up from row to row. To fix it, give the rows shared track sizes.\
+  \ Either make `ul.departures` the grid and use `grid-template-columns: subgrid`\
+  \ on each `li`, or use fixed rem tracks that still fit inside the roughly 294px\
+  \ of card content at 360px. Pin `.departures .platform { grid-column: 5 }` (or `-2\
+  \ / -1`) and change the cancelled label to `grid-column: 3 / 5`. Extend the grid\
+  \ test in tests/test_design.py so it asserts the platform column placement."
+- 'attempt 1 handoff from the worker:
+
+  T-0003: styling done, tests pass. Screenshots could not be viewed (guard blocks
+  reading /tmp/shots).'
+created: 2026-10-12T14:16:41+0200
+max_diff_lines: 400
+timeout_min: 60
+max_turns: 80
+status: done
+id: T-0003
+project: mein-pendel
+charter_goal: G2
+roadmap_ref: M2
+title: 'Today: status-board styling for cards, badge, callout, departures and empty
+  state'
+why: 'G2''s glanceable status board needs styling: a card surface, a large badge (icon
+  + word + color), and a clearly separated callout. Departures need to line up as
+  a table-like list with changes emphasized, and the empty state needs a friendly
+  design with one clear call to action. style.css has none of this.'
+acceptance:
+- uv run pytest -q tests/test_design.py tests/test_web_today.py
+- uv run pytest -q
+allowed_paths:
+- src/pendel/static/css/style.css
+- src/pendel/templates/today.html
+- src/pendel/i18n.py
+- tests/test_design.py
+- tests/test_web_today.py
+protected_paths:
+- src/pendel/engine.py
+- src/pendel/scheduler.py
+- src/pendel/runner.py
+- src/pendel/tracker.py
+- src/pendel/alternatives.py
+- src/pendel/db.py
+- src/pendel/commute.py
+- src/pendel/hafas/**
+- src/pendel/notify/**
+- src/pendel/telegram_link.py
+- src/pendel/telegram_poll.py
+- src/pendel/migrations/**
+- tests/fixtures/**
+- Dockerfile
+- deploy/**
+- docs/**
+- pyproject.toml
+- uv.lock
+prior_blocking:
+- 'src/pendel/static/css/style.css: the departure grid does not produce the aligned
+  ''line | planned | real-time | delay | platform'' list that G2 and the task notes
+  require, for three reasons. (1) `.dep-cancelled .cancelled { grid-column: span 3
+  }` fills columns 3–5. today.html still renders `.platform` for a cancelled departure,
+  so in a row like `RE10 07:50 Fällt aus Gleis 2` the platform wraps onto a second
+  grid row under the line badge. (2) A departure without real-time data (the `{% elif
+  dep.realtime_time %}` branch is false) auto-places `.platform` into column 3, the
+  1fr real-time column, instead of the platform column. (3) Each `<li>` is its own
+  grid with `auto` tracks, so column widths depend on that row''s content. With a
+  short line label in one row and a long one in the next (`S1` vs `Bus M41`), the
+  planned and real-time times start at different x positions, so nothing lines up
+  from row to row. To fix it, give the rows shared track sizes. Either make `ul.departures`
+  the grid and use `grid-template-columns: subgrid` on each `li`, or use fixed rem
+  tracks that still fit inside the roughly 294px of card content at 360px. Pin `.departures
+  .platform { grid-column: 5 }` (or `-2 / -1`) and change the cancelled label to `grid-column:
+  3 / 5`. Extend the grid test in tests/test_design.py so it asserts the platform
+  column placement.'
+saved_attempt: d6c86f5
+merged_sha: 916c8a4
+merged_at: 2026-10-12T14:31:53+0200

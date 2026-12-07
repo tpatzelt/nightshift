@@ -1,0 +1,43 @@
+depends_on: []
+new_tests_required: false
+attempts: 0
+notes:
+- Test-only change with no visual effect, so no screenshots are needed. Say so in
+  the commit body.
+- Move `from berlinbikes.site import charts` to the module-level imports, keeping
+  them sorted, and delete the in-function copies.
+- In test_weather_bucket_color_indexes_wrap_through_series_colors, assert `[b.color_index
+  for b in chart.buckets] == [1, 1]`.
+created: 2026-10-12T06:32:06+0200
+max_diff_lines: 60
+timeout_min: 45
+max_turns: 40
+status: done
+id: T-0061
+project: berlin-bike-data
+charter_goal: G2
+roadmap_ref: M2
+title: 'Weather chart tests: module-level charts import and an exact [1, 1] color_index
+  assertion when SERIES_COLOR_COUNT is 1'
+why: G2 weather series must stay distinguishable. The wrap test only checks a range,
+  so it does not state the expected cycling. The local in-function imports of charts
+  also repeat across tests.
+acceptance:
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_weather.py -k 'color_index
+  or headline_values'
+- grep -q '== \[1, 1\]' tests/test_site_weather.py
+- test -z "$(grep -n '^    from berlinbikes.site import charts' tests/test_site_weather.py)"
+allowed_paths:
+- tests/test_site_weather.py
+protected_paths:
+- docs/CHARTER.md
+- src/**
+- deploy/**
+- Dockerfile
+- pyproject.toml
+- uv.lock
+- '**/__pycache__/**'
+- '**/*.pyc'
+rank: 1
+merged_sha: e44dcce
+merged_at: 2026-10-12T06:35:55+0200

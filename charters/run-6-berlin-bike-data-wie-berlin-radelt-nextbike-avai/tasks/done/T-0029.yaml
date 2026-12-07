@@ -1,0 +1,81 @@
+depends_on:
+- T-0008
+- T-0028
+new_tests_required: true
+attempts: 0
+notes:
+- Read /plan/parked/T-0009.yaml first, especially the attempt-1 review point (4).
+  This task covers only the source class, source selection and the station_status
+  field fix. Parametrizing the existing test files is T-0030/T-0031, and multi-source
+  run_collect is T-0032. Do not touch __main__.py.
+- In sources.py, add class DottSource with name = 'dott_berlin', feeds = REQUIRED_FEEDS
+  and gbfs_url = settings.dott_gbfs_url. Also add enabled_sources(settings) -> list[Source].
+  It always returns NextbikeSource and adds DottSource only when settings.dott_enabled
+  is true.
+- In schemas.py, make STATION_STATUS_SCHEMA's num_docks_available field nullable=True.
+  In collector.py, read it with station.get('num_docks_available'), so a missing value
+  is stored as null, never 0. Change nothing else in the schemas.
+- Station_information from Dott has vehicle_capacity and no capacity. capacity stays
+  null for Dott (already nullable, uses .get). Do not map vehicle_capacity in this
+  task.
+- Dott fixtures report ttl 0 on most feeds and 300 on free_bike_status. The existing
+  ttl logic must still poll 2-minute feeds no more often than every 120 s. Assert
+  this in one test that uses DottSource with FakeClock.
+- 'tests/test_dott_source.py must use DottSource(settings), not StubSource, with fixture_replay_transport(''dott_berlin'').
+  It asserts four things. (a) enabled_sources(make_settings(tmp_path)) yields only
+  nextbike_bn, and with BIKES_DOTT_ENABLED=true it yields nextbike_bn and dott_berlin.
+  (b) Polling all four feeds writes the expected rows under the dott_berlin tree:
+  568 station_status rows with null num_docks_available, 568 station_information rows,
+  1 vehicle_types row, and free_bike_cells num_bikes summing to the number of unique
+  bike_ids in the fixture. (c) No written Parquet file under tmp_path contains any
+  bike_id value from the fixture: read every file and check every string column. (d)
+  The ttl test above.'
+- In tests/test_collector_poll.py, add one test with a nextbike-style station_status
+  override that omits num_docks_available on one station. It asserts that this station's
+  stored value is null and that the other stations keep their integers.
+- 'Record as an assumption: nullable num_docks_available is a schema change. No production
+  data exists yet, because the collector has not been deployed, so no migration is
+  needed.'
+created: 2026-10-02T22:04:25+0200
+max_diff_lines: 350
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0029
+project: berlin-bike-data
+charter_goal: G1
+roadmap_ref: M1
+title: 'Dott source part 1 (rework of parked T-0009): DottSource behind the Source
+  protocol, off by default, Dott station rows writable with a nullable num_docks_available'
+why: G1 requires the Dott Berlin feed as a second source behind the same interface,
+  off by default. sources.py only defines NextbikeSource. The recorded Dott station_status
+  fixture has no num_docks_available on any of its 568 virtual stations, so Collector._station_status_table
+  raises KeyError on station['num_docks_available'] and no Dott station row can be
+  written. The T-0009 reviewer rejected defaulting the field to 0, because that mixes
+  up 'no docks' with 'zero free docks' and would skew the G3 metrics.
+acceptance:
+- uv run pytest -q tests/test_dott_source.py tests/test_collector_poll.py tests/test_storage.py
+- uv run pytest -q
+allowed_paths:
+- src/berlinbikes/sources.py
+- src/berlinbikes/schemas.py
+- src/berlinbikes/collector.py
+- tests/test_dott_source.py
+- tests/test_collector_poll.py
+- tests/helpers/__init__.py
+protected_paths:
+- docs/CHARTER.md
+- LICENSE
+- README.md
+- tests/fixtures/**
+- src/berlinbikes/__main__.py
+- '*.sql'
+- '*.sh'
+- '*.rb'
+- analysis/**
+- nyct2010_15b/**
+- taxi_zones/**
+- data/**
+rank: 0
+merged_sha: 648e46a
+merged_at: 2026-10-02T22:10:10+0200

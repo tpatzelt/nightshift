@@ -1,0 +1,104 @@
+depends_on:
+- T-0073
+new_tests_required: true
+attempts: 1
+notes:
+- Keep border-width at 1px in both states. Show the checked emphasis with border-color
+  plus an inset box-shadow (or another means that does not change the box size), using
+  the existing tokens.
+- Add tests/test_design.py::test_chip_border_width_is_constant_when_checked. It parses
+  the border width of `label.chip` and of every `label.chip:has(input:checked)` /
+  checked rule, and asserts they are equal, with a message.
+- Do not weaken test_chip_checked_state_has_a_fallback_without_has. You may make it
+  stricter.
+- 'Visual check: commute-new at 360/1280 × light/dark with a checked and an unchecked
+  chip. Confirm there is no shift and that the checked state is visible and meets
+  AA contrast in dark mode. Report only the shots you opened.'
+- "attempt 1: reviewer said revise: The CSS fix is correct and minimal. `label.chip:has(input:checked)`\
+  \ now keeps the 1px border from `label.chip` and adds emphasis with border-color\
+  \ and a 1px inset box-shadow, both using the existing accent token, so the box size\
+  \ does not change. I read style.css lines 554–610 and the fallback rules `input:checked\
+  \ + span` (bold) and `::before` (check mark): they are untouched, so the no-:has()\
+  \ fallback still works. The new test locates the base rule through _rule_body and\
+  \ checks every checked-chip rule, including ones nested in @media blocks, and excludes\
+  \ pseudo-element rules. With the old `border: 2px` it would fail, so it is meaningful.\
+  \ All gates pass, and the diff stays inside allowed_paths. The one blocking item\
+  \ is that the visual check the task requires (commute-new at 360/1280 in light and\
+  \ dark, checked vs unchecked chip, no shift, visible checked state, dark-mode contrast)\
+  \ was not done. The worker also says so openly, which is correct reporting. As reviewer\
+  \ I did not render screenshots either: that step belongs to the worker's report.\n\
+  Blocking, fix all of these:\n  1. The visual check the task requires was not done.\
+  \ The task notes say: 'Visual check: commute-new at 360/1280 × light/dark with a\
+  \ checked and an unchecked chip. Confirm there is no shift and that the checked\
+  \ state is visible and meets AA contrast in dark mode.' The charter also says every\
+  \ visual task checks its pages at 360px and 1280px in light and dark mode and reports\
+  \ what it saw. The worker says no screenshots were rendered or opened, and pushes\
+  \ this to a followup instead. Seeing it is part of this task's acceptance intent:\
+  \ border-color plus a 1px inset accent shadow replaces a 2px border, and someone\
+  \ has to look to confirm it is still a clearly visible checked state next to the\
+  \ bold and check-mark fallback. What to change: render commute-new with at least\
+  \ one checked and one unchecked line chip and one checked weekday chip, in 4 combinations\
+  \ (360px light, 360px dark, 1280px light, 1280px dark). Per lessons 1 and 3, write\
+  \ each one to `.shots/<name>.png` in the worktree, open every shot you render, and\
+  \ give the count opened vs rendered. Report one line per shot saying whether the\
+  \ chip shifts when checked and whether the checked state is visible. In dark mode,\
+  \ state the contrast of --color-accent against --color-surface. No code change is\
+  \ expected unless the screenshots show a defect."
+- 'attempt 1 handoff from the worker:
+
+  T-0076 done; css+test committed'
+created: 2026-11-09T13:14:14+0100
+max_diff_lines: 150
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0076
+project: mein-pendel
+charter_goal: G3
+roadmap_ref: M3
+title: Chip checkboxes keep a constant border width checked and unchecked, with the
+  checked state still visible without :has()
+why: 'G3 and its definition of done: `label.chip` has a 1px border, but `label.chip:has(input:checked)`
+  sets a 2px border, so a chip shifts by 1px when it is checked. A test must assert
+  that the chip border width is the same checked and unchecked. The existing fallback
+  without :has() (bold and a check mark on the span) must keep working.'
+acceptance:
+- uv run pytest -q
+- uv run pytest -q tests/test_design.py -k chip_border_width
+- uv run pytest -q tests/test_web_commutes.py -k chip_checked_state_has_a_fallback_without_has
+allowed_paths:
+- src/pendel/static/css/style.css
+- tests/test_design.py
+- tests/test_web_commutes.py
+protected_paths:
+- src/pendel/**/*.py
+- src/pendel/templates/**
+- tests/test_web_a11y.py
+- tests/fixtures/**
+- docs/CHARTER.md
+- deploy/**
+- Dockerfile
+- .github/**
+- pyproject.toml
+- uv.lock
+rank: 21
+prior_blocking:
+- 'The visual check the task requires was not done. The task notes say: ''Visual check:
+  commute-new at 360/1280 × light/dark with a checked and an unchecked chip. Confirm
+  there is no shift and that the checked state is visible and meets AA contrast in
+  dark mode.'' The charter also says every visual task checks its pages at 360px and
+  1280px in light and dark mode and reports what it saw. The worker says no screenshots
+  were rendered or opened, and pushes this to a followup instead. Seeing it is part
+  of this task''s acceptance intent: border-color plus a 1px inset accent shadow replaces
+  a 2px border, and someone has to look to confirm it is still a clearly visible checked
+  state next to the bold and check-mark fallback. What to change: render commute-new
+  with at least one checked and one unchecked line chip and one checked weekday chip,
+  in 4 combinations (360px light, 360px dark, 1280px light, 1280px dark). Per lessons
+  1 and 3, write each one to `.shots/<name>.png` in the worktree, open every shot
+  you render, and give the count opened vs rendered. Report one line per shot saying
+  whether the chip shifts when checked and whether the checked state is visible. In
+  dark mode, state the contrast of --color-accent against --color-surface. No code
+  change is expected unless the screenshots show a defect.'
+saved_attempt: ea42aeb
+merged_sha: d28f439
+merged_at: 2026-11-09T13:57:17+0100

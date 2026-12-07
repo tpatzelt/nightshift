@@ -1,0 +1,44 @@
+depends_on:
+- T-0072
+- T-0124
+new_tests_required: true
+attempts: 0
+notes:
+- Replace _DYNAMIC_KEY_PREFIXES with the exact set of dynamic keys. Derive the suffixes
+  from the code where you can (for example the status values, channel kinds, line
+  groups and window error codes); otherwise list them explicitly. Assert that every
+  key under those prefixes is in the expected set, so a dead key fails the test.
+- Move the Path, pendel and STRINGS imports to the top of the module.
+- 'Add test_header_switch_label_per_language: the header switch reads ''English''
+  on a de page and ''Deutsch'' on an en page. Assert each language''s string only
+  (lesson 6).'
+- If a real dead key turns up, report it as a followup. src/ is outside allowed_paths.
+created: 2026-11-09T14:11:25+0100
+max_diff_lines: 150
+timeout_min: 30
+max_turns: 50
+status: done
+id: T-0088
+project: mein-pendel
+charter_goal: G2
+roadmap_ref: M2
+title: 'Tighten the unused-i18n-key test: exact dynamic keys instead of whole prefixes,
+  top-level imports, and a direct header switch label check'
+why: G2's definition of done is 'no i18n key is unused'. The current test exempts
+  whole prefixes (line_group_, commute_error_window_, today_status_, notifications_kind_),
+  so a dead key such as a removed status slips through (T-0061 worker and reviewer).
+  The renamed header_language_switch key also has no direct render assert.
+acceptance:
+- uv run pytest -q
+- uv run pytest -q tests/test_web_language.py -k 'every_i18n_key_is_used or header_switch_label'
+allowed_paths:
+- tests/test_web_language.py
+protected_paths:
+- src/**
+- docs/CHARTER.md
+- tests/fixtures/**
+- tests/test_design.py
+- tests/test_web_a11y.py
+rank: 23
+merged_sha: e4f4227
+merged_at: 2026-11-10T09:57:40+0100

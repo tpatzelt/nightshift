@@ -1,0 +1,55 @@
+depends_on: []
+new_tests_required: true
+attempts: 0
+notes:
+- 'Add test_column_headers_parser_resets_after_article: feed _ColumnHeaders a hand-built
+  snippet with a table inside <article id=''a''> and a second table after </article>,
+  and assert the second table''s headers are not attributed to article ''a''. It must
+  fail if the reset in handle_endtag is removed (check it by hand once, then restore).'
+- 'Add test_not_enough_data_parser_handles_nested_spans: feed _NotEnoughData a ned-title
+  span that contains a nested <span>, followed by text outside it, and assert the
+  title holds the full inner text and nothing after the closing span.'
+- Add a one-line comment at _ColumnHeaders' article reset saying that articles are
+  assumed not to nest.
+- Keep the days=0 known answer in test_map_tables_absent_without_data (never loosen
+  it). Also parse the page's <progress> element with html.parser and assert value
+  == '0' and max == str(MIN_FULL_DAYS), each with a message naming the page and language.
+- Every assert carries a failure message (lesson 7). Imports stay at the top of the
+  module (lesson 13).
+created: 2026-11-11T04:19:27+0100
+max_diff_lines: 150
+timeout_min: 30
+max_turns: 40
+status: done
+id: T-0178
+project: berlin-bike-data
+charter_goal: G5
+roadmap_ref: M5
+title: 'tests/test_site_i18n.py: hand-built HTML snippet tests for _ColumnHeaders
+  (headers after </article>) and _NotEnoughData (nested spans), a no-nesting comment,
+  and a <progress> check next to the days-collected known answer'
+why: 'G5: T-0165''s reviewer noted that neither parser fix is exercised by a test
+  that would fail without it, and that the empty-site days-collected check rests on
+  an unstated assumption. Snippet tests and a second, independent check of the rendered
+  count make the tests prove what they claim.'
+acceptance:
+- PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_i18n.py -k 'parser or
+  map_tables_absent or column_headers'
+- grep -q 'def test_column_headers_parser_' tests/test_site_i18n.py
+- grep -q 'def test_not_enough_data_parser_' tests/test_site_i18n.py
+allowed_paths:
+- tests/test_site_i18n.py
+protected_paths:
+- src/**
+- tests/conftest.py
+- tests/synthetic.py
+- pyproject.toml
+- uv.lock
+- Dockerfile
+- deploy/**
+- .github/**
+- docs/CHARTER.md
+- '**/*.pyc'
+rank: 12
+merged_sha: 6c9e2aa
+merged_at: 2026-11-11T07:45:19+0100

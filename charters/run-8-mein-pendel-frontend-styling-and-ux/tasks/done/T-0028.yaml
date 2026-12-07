@@ -1,0 +1,47 @@
+depends_on: []
+new_tests_required: true
+attempts: 0
+notes:
+- 'Add one parametrized test that feeds _FocusableBeforeSkipLink small synthetic documents
+  (<body>…<a class="skip-link" href="#main">…). These must be flagged: <button>, <input>
+  without a type, <select>, <textarea>, <a href>, <div tabindex="0">. These must not
+  be flagged: <input type="hidden">, <div tabindex="-1">, <a> without href, and anything
+  after the skip link. Also check that class="x skip-link" counts as the skip link.'
+- Add a one-line comment saying that an <a href> with tabindex="-1" before the skip
+  link is still reported on purpose, because the check errs on the strict side. Do
+  not change the parser's logic.
+- Rename the local `html` variables in _header and test_aria_current_only_on_matching_item
+  to `page`. Do not rename test_skip_link_is_first_link_and_targets_main, because
+  its test id is pinned.
+- In the commit body, say which synthetic case fails if the `tabindex` branch or the
+  hidden-input exclusion is removed (lesson 13).
+created: 2026-10-12T17:50:41+0200
+max_diff_lines: 120
+timeout_min: 30
+max_turns: 40
+status: done
+id: T-0028
+project: mein-pendel
+charter_goal: G1
+roadmap_ref: M1
+title: Pin the skip-link focusable parser with a parametrized unit test on synthetic
+  HTML and rename shadowing html locals
+why: G1 idle work (tests). The T-0023 reviewer had to run their own mutation check
+  to show that _FocusableBeforeSkipLink flags focusable elements placed before the
+  skip link. That behaviour is not pinned in the suite. Two functions in tests/test_web_shell.py
+  also use a local named `html`, which shadows the imported html module and is a trap
+  for later edits.
+acceptance:
+- uv run pytest -q tests/test_web_shell.py
+- uv run pytest -q
+allowed_paths:
+- tests/test_web_shell.py
+protected_paths:
+- src/pendel/**
+- tests/test_design.py
+- tests/test_web_a11y.py
+- Dockerfile
+- deploy/**
+- docs/CHARTER.md
+merged_sha: 1e9fe1c
+merged_at: 2026-10-12T17:51:56+0200

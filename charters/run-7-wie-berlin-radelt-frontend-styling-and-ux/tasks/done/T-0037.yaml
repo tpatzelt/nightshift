@@ -1,0 +1,49 @@
+depends_on: []
+new_tests_required: false
+attempts: 0
+notes:
+- This re-issues T-0032, which timed out twice with zero turns and left no saved commits.
+  Start from main.
+- In i18n.py, change map.ortsteil_button de to 'Ganzen Ortsteil zeigen' (masculine
+  accusative).
+- In English map strings, use 'Ortsteil' consistently instead of 'District'. map.label.ortsteil
+  en and map.ortsteil_title en currently say 'District', while map.intro and map.ortsteil_button
+  en already say 'Ortsteil'.
+- Update any test that pins the old English or German wording, and add a test that
+  no English map.* string contains 'District'.
+- Do not start with the full suite (lesson 4). Run tests/test_site_map.py and tests/test_site_i18n.py
+  first.
+created: 2026-10-11T23:47:57+0200
+max_diff_lines: 60
+timeout_min: 90
+max_turns: 50
+status: done
+id: T-0037
+project: berlin-bike-data
+charter_goal: G4
+roadmap_ref: M4
+title: 'Map copy fixes: ''Ganzen Ortsteil zeigen'' in German, and ''Ortsteil'' used
+  consistently in English map labels'
+why: Re-issue of T-0032, which timed out twice before its first turn. 'Ganzes Ortsteil
+  zeigen' is wrong German, because Ortsteil is masculine. The English map page mixes
+  'District' (map.label.ortsteil, map.ortsteil_title) with 'Ortsteil' (intro, button).
+  G4's map tool should read consistently in both languages.
+acceptance:
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_map.py
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_i18n.py
+- '! grep -n ''Ganzes Ortsteil'' src/berlinbikes/site/i18n.py'
+allowed_paths:
+- src/berlinbikes/site/i18n.py
+- tests/test_site_map.py
+protected_paths:
+- src/berlinbikes/analysis/**
+- src/berlinbikes/collector.py
+- src/berlinbikes/gbfs.py
+- src/berlinbikes/weather.py
+- src/berlinbikes/storage.py
+- src/berlinbikes/cells.py
+- deploy/**
+- Dockerfile
+rank: 4
+merged_sha: 4183cdc
+merged_at: 2026-10-12T02:17:18+0200

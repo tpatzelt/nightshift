@@ -1,0 +1,52 @@
+depends_on: []
+new_tests_required: false
+attempts: 0
+notes:
+- Test-only change with no visual effect, so no screenshots are needed. Say so in
+  the commit body.
+- In the sweep test near line 103, replace n[:-3] with n.removesuffix('_de') / n.removesuffix('_en'),
+  or with a named suffix constant.
+- Collect the text of the .sources-table cells with an HTMLParser-based collector,
+  reusing one from the file or from tests/helpers/svg.py if it exists. Assert that
+  each *_de value is in the German table text and absent from the English table text,
+  and the reverse. Assert the collected text is non-empty first (lesson 13).
+- Around line 332, change the failure message to include len(matching), e.g. f"expected
+  one @media block styling .sources-table td::before, found {len(matching)}".
+- Before you finish, break one DataSource value locally to confirm the sweep fails,
+  revert that change, and mention the check in the commit body.
+created: 2026-10-12T06:32:06+0200
+max_diff_lines: 150
+timeout_min: 45
+max_turns: 40
+status: done
+id: T-0060
+project: berlin-bike-data
+charter_goal: G1
+roadmap_ref: M1
+title: 'Methodology DataSource sweep: pair fields with removesuffix, check values
+  against HTMLParser-collected sources-table text, and name the match count in the
+  media-block failure message'
+why: G1 DoD requires a test proving each methodology page carries no other-language
+  copy. The current DataSource _de/_en sweep pairs fields by slicing n[:-3] and searches
+  the raw HTML, including attributes and markup. Checking only the sources-table text
+  collected by the parser is stricter (lesson 15). The narrow-screen media-block test
+  also reports 'no @media block' when several blocks match, which hides the real count.
+acceptance:
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_methodology.py
+- grep -q 'removesuffix' tests/test_site_methodology.py
+- test -z "$(grep -n '\[:-3\]' tests/test_site_methodology.py)"
+allowed_paths:
+- tests/test_site_methodology.py
+- tests/helpers/svg.py
+protected_paths:
+- docs/CHARTER.md
+- src/**
+- deploy/**
+- Dockerfile
+- pyproject.toml
+- uv.lock
+- '**/__pycache__/**'
+- '**/*.pyc'
+rank: 0
+merged_sha: d473005
+merged_at: 2026-10-12T06:33:04+0200

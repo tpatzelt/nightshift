@@ -1,0 +1,87 @@
+depends_on: []
+new_tests_required: true
+attempts: 1
+notes:
+- 'In charts.py, change only the weather bucket color_index to `(index % SERIES_COLOR_COUNT)
+  + 1`. Rendered output must not change: there are two buckets, so the result is still
+  1 and 2.'
+- In tests/test_site_charts.py, change the width regex to `(?<![-\w])width:\s*100%`,
+  and swap the `from pathlib import Path` and `from datetime import date` lines so
+  the stdlib imports are sorted.
+- Add a small test asserting that every weather bucket's color_index is between 1
+  and SERIES_COLOR_COUNT. Import the constant from charts.py (lesson 6).
+- No visual change, so no screenshots are needed. Say so in the commit body.
+- "attempt 1: reviewer said revise: The charts.py change is the one-line wrap the\
+  \ task asked for, and it matches the pattern already at charts.py:380 and :475.\
+  \ Rendered output is unchanged. The regex tightening and the import sort are correct\
+  \ and stay within allowed_paths, and the gates pass. The one blocking problem is\
+  \ that the new color_index test cannot fail with only two buckets and 7 series colors,\
+  \ so it does not test the wrap. Patching SERIES_COLOR_COUNT to 1 inside the test\
+  \ fixes this. The task notes asked for this test without saying how to make it able\
+  \ to fail, so this is a small revise, not a scope problem.\nBlocking, fix all of\
+  \ these:\n  1. tests/test_site_weather.py, test_weather_bucket_color_indexes_are_valid_series_colors:\
+  \ this test still passes if the charts.py change is reverted. _weather_kind_chart\
+  \ only ever makes two buckets, and SERIES_COLOR_COUNT is 7 (charts.py:74), so the\
+  \ old `index + 1` also gives 1 and 2, both in range. That means nothing tests the\
+  \ new wrap-around. To check: put `color_index=index + 1` back at charts.py:808 and\
+  \ the test stays green. Fix: take pytest's `monkeypatch` fixture and run `monkeypatch.setattr(charts,\
+  \ \"SERIES_COLOR_COUNT\", 1)` before calling `charts._weather_kind_chart(...)`.\
+  \ Then assert `1 <= b.color_index <= charts.SERIES_COLOR_COUNT` against the patched\
+  \ module attribute, or simply assert that every color_index == 1. With the count\
+  \ patched to 1, the old code gives 2 for the second bucket and fails, and the new\
+  \ code gives 1 and 1. This works because charts.py reads SERIES_COLOR_COUNT as a\
+  \ module global when the function runs. Keep the existing `assert chart.buckets`\
+  \ non-vacuity check, and also assert `len(chart.buckets) == 2`, so the second bucket,\
+  \ the one that actually wraps, is checked."
+created: 2026-10-12T04:30:23+0200
+max_diff_lines: 80
+timeout_min: 60
+max_turns: 40
+status: done
+id: T-0050
+project: berlin-bike-data
+charter_goal: G2
+roadmap_ref: M2
+title: Weather bucket color_index cycles through SERIES_COLOR_COUNT; chart-width CSS
+  test matches the width declaration itself and has sorted imports
+why: 'G2 charts need a valid series color for every line. charts.py:808 sets the weather
+  bucket color_index to `index + 1` with no wrap, unlike the other charts, which use
+  `(index % SERIES_COLOR_COUNT) + 1`. In test_site_charts.py, the regex `width:\s*100%`
+  also matches inside `max-width: 100%`, so the chart-width test can pass vacuously
+  (lesson 13). The T-0044 reviewer flagged both.'
+acceptance:
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_charts.py tests/test_site_weather.py
+- test -z "$(git status --porcelain)"
+allowed_paths:
+- src/berlinbikes/site/charts.py
+- tests/test_site_charts.py
+- tests/test_site_weather.py
+protected_paths:
+- src/berlinbikes/analysis/**
+- src/berlinbikes/collector.py
+- src/berlinbikes/gbfs.py
+- src/berlinbikes/weather.py
+- src/berlinbikes/storage.py
+- src/berlinbikes/cells.py
+- deploy/**
+- Dockerfile
+- '**/__pycache__/**'
+- '**/*.pyc'
+prior_blocking:
+- 'tests/test_site_weather.py, test_weather_bucket_color_indexes_are_valid_series_colors:
+  this test still passes if the charts.py change is reverted. _weather_kind_chart
+  only ever makes two buckets, and SERIES_COLOR_COUNT is 7 (charts.py:74), so the
+  old `index + 1` also gives 1 and 2, both in range. That means nothing tests the
+  new wrap-around. To check: put `color_index=index + 1` back at charts.py:808 and
+  the test stays green. Fix: take pytest''s `monkeypatch` fixture and run `monkeypatch.setattr(charts,
+  "SERIES_COLOR_COUNT", 1)` before calling `charts._weather_kind_chart(...)`. Then
+  assert `1 <= b.color_index <= charts.SERIES_COLOR_COUNT` against the patched module
+  attribute, or simply assert that every color_index == 1. With the count patched
+  to 1, the old code gives 2 for the second bucket and fails, and the new code gives
+  1 and 1. This works because charts.py reads SERIES_COLOR_COUNT as a module global
+  when the function runs. Keep the existing `assert chart.buckets` non-vacuity check,
+  and also assert `len(chart.buckets) == 2`, so the second bucket, the one that actually
+  wraps, is checked.'
+saved_attempt: 823971a
+merged_sha: c9943e1
+merged_at: 2026-10-12T05:04:06+0200

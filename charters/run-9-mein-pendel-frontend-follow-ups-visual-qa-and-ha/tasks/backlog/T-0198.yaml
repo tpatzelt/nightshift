@@ -1,0 +1,52 @@
+depends_on:
+- T-0185
+- T-0184
+new_tests_required: false
+attempts: 0
+notes:
+- 'tests/test_web_recent_alerts.py: in the S30 longer-word test, also assert the alert
+  row contains ''S30'' exactly once in the reason span, with a message.'
+- 'tests/test_visual_pages.py: wrap the long final `not in cards[0]` assert in parentheses
+  like the assert above it.'
+- 'tests/test_design.py: in the muted-contrast test added by T-0191, assert each token
+  name is present with a message naming the mode and the token before indexing. Add
+  a test that locates the `.recent-alerts` rule(s) (lesson 12) and asserts the alert
+  text colour is var(--color-muted).'
+- 'src/pendel/app.py _recent_alert_items: make the prefix check `alert.line and reason.startswith(alert.line
+  + '' '')`, a one-line change with no other edits.'
+- Make tests stricter only, never looser.
+created: 2026-11-10T10:27:37+0100
+max_diff_lines: 150
+timeout_min: 30
+max_turns: 45
+status: ready
+id: T-0198
+project: mein-pendel
+charter_goal: G4
+roadmap_ref: M4
+title: 'Tighten the T-0190 and T-0191 tests: count ''S30'' once in the longer-word
+  guard, wrap the long not-in assert, guard token lookups with messages, and pin that
+  .recent-alerts li uses --color-muted'
+why: The reviewers of T-0190 and T-0191 found tests that check less than they claim.
+  The S30 guard would pass with the fix reverted, a missing token fails with a bare
+  KeyError, and nothing ties the measured muted-on-surface pair to the alert row's
+  actual CSS. G4 requires stricter tests.
+acceptance:
+- uv run pytest -q tests/test_web_recent_alerts.py tests/test_visual_pages.py tests/test_design.py
+- uv run pytest -q
+allowed_paths:
+- tests/test_web_recent_alerts.py
+- tests/test_visual_pages.py
+- tests/test_design.py
+- src/pendel/app.py
+protected_paths:
+- src/pendel/templates/**
+- src/pendel/static/**
+- src/pendel/migrations/**
+- deploy/**
+- Dockerfile
+- docs/CHARTER.md
+- pyproject.toml
+- uv.lock
+- tests/test_web_a11y.py
+rank: 24

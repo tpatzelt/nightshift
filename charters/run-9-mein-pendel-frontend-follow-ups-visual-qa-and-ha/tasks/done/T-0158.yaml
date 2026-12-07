@@ -1,0 +1,56 @@
+depends_on:
+- T-0157
+new_tests_required: true
+attempts: 0
+notes:
+- Put a <label for="label"> and <input type="text" id="label" name="label" maxlength="40">
+  as the first field of the commute form. Add a hint paragraph 'z. B. Arbeit' / 'e.g.
+  Work' linked by aria-describedby. On error use the existing field-error pattern
+  (aria-invalid, aria-describedby, p.error.field-error id=err-label).
+- 'i18n keys: commute_label_label ''Name (optional)'' / ''Name (optional)'', commute_label_hint
+  ''z. B. Arbeit'' / ''e.g. Work'', commute_label_too_long ''Höchstens 40 Zeichen.''
+  / ''At most 40 characters.''. Every new key must be used, so the unused-key test
+  stays green.'
+- 'POST /commutes and POST /commutes/{id}: strip the value. If it is longer than 40
+  characters, return 400 with the error, the typed value kept, and nothing saved.
+  Empty is allowed. The edit GET pre-fills the stored name. The return-trip link and
+  the return form do not carry a name.'
+- 'Tests in the new tests/test_web_labels.py, parametrized over de and en, assert
+  only that language''s strings (lesson 7): create stores the stripped name; 41 characters
+  gives 400, the exact error text and no new commute; the edit page shows the stored
+  name in the input''s value attribute; editing changes it. If the existing CSS already
+  stacks a text input like the other fields, no CSS change is needed; otherwise extend
+  the .commute-form > input rule.'
+created: 2026-11-10T04:47:50+0100
+max_diff_lines: 350
+timeout_min: 45
+max_turns: 70
+status: done
+id: T-0158
+project: mein-pendel
+charter_goal: G6
+roadmap_ref: M11
+title: 'Commute form ''Name (optional)'' field on new and edit: maxlength 40, stripped,
+  error ''Höchstens 40 Zeichen.'' / ''At most 40 characters.'', stored on save, de
+  and en'
+why: 'M11: riders enter the commute name on the same form where they set lines and
+  weekdays. It must work without JS and keep the value on an error re-render.'
+acceptance:
+- uv run pytest -q
+- uv run pytest -q tests/test_web_labels.py
+allowed_paths:
+- src/pendel/app.py
+- src/pendel/templates/commute_new.html
+- src/pendel/i18n.py
+- src/pendel/static/css/style.css
+- tests/test_web_labels.py
+protected_paths:
+- src/pendel/migrations/**
+- tests/test_design.py
+- tests/test_web_a11y.py
+- docs/CHARTER.md
+- Dockerfile
+- deploy/**
+rank: 1
+merged_sha: 4cc1bc3
+merged_at: 2026-11-10T05:07:50+0100

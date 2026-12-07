@@ -1,0 +1,70 @@
+depends_on: []
+new_tests_required: true
+attempts: 0
+notes:
+- In today.html, wrap the last-checked line in an element with class 'last-checked'.
+  The refresh stays a plain <a href="/today"> (test_today_refresh_is_plain_link_without_js
+  pins that) and gets class="button", so it picks up the existing 44px rule. Add CSS
+  so the time and the button sit on one row and wrap cleanly at 360px.
+- In test_today_g2_definition_of_done, replace `"Ausfall" in disrupted_card or lang
+  == "en"` with a real check of the reason text in each language. Assert that the
+  ok and paused card slices have no callout and that the disrupted and failed slices
+  each have one.
+- Render the platform-change and cancelled checks in both DE and EN, and assert the
+  localized text in each.
+- Split the grouped `.status-*` selector in style.css into one rule per status, so
+  that test_status_rules_reference_matching_custom_properties checks every rule. Do
+  not weaken that test.
+- 'Keep the markup hooks other tests rely on: data-commute-id, data-status, class="departures",
+  <p class="status-...">, .callout, .dep-cancelled, .dep-platform-changed.'
+- Check /today with ns-screenshot at --width 360 and --width 1280, with and without
+  --dark, against a local `uv run uvicorn pendel.app:app` server with at least one
+  disrupted commute. Write the PNGs inside /work, view them, delete them before committing,
+  and never add Playwright to the project.
+created: 2026-10-12T14:42:25+0200
+max_diff_lines: 250
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0011
+project: mein-pendel
+charter_goal: G2
+roadmap_ref: M2
+title: 'Today: make the refresh a button-styled link and tighten the G2 tests in both
+  languages'
+why: 'G2: refreshing is the main action on the status board and has to work without
+  JS. Right now /today renders it as a bare inline text link next to ''Stand HH:MM'',
+  so on a phone it has no 44px target. The G2 definition-of-done test also has gaps:
+  the EN reason check is a no-op (''Ausfall'' in card or lang == ''en''), the callout
+  count does not say which cards carry it, and the platform-change and cancelled checks
+  render DE only.'
+acceptance:
+- uv run pytest -q tests/test_web_today.py tests/test_design.py tests/test_web_a11y.py
+- uv run pytest -q
+allowed_paths:
+- src/pendel/templates/today.html
+- src/pendel/static/css/style.css
+- tests/test_web_today.py
+- tests/test_design.py
+protected_paths:
+- src/pendel/engine.py
+- src/pendel/scheduler.py
+- src/pendel/runner.py
+- src/pendel/tracker.py
+- src/pendel/alternatives.py
+- src/pendel/db.py
+- src/pendel/commute.py
+- src/pendel/hafas/**
+- src/pendel/notify/**
+- src/pendel/telegram_link.py
+- src/pendel/telegram_poll.py
+- src/pendel/migrations/**
+- tests/fixtures/**
+- Dockerfile
+- deploy/**
+- docs/**
+- pyproject.toml
+- uv.lock
+rank: 0
+merged_sha: '6789109'
+merged_at: 2026-10-12T14:45:02+0200

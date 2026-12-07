@@ -1,0 +1,67 @@
+depends_on:
+- T-0029
+new_tests_required: false
+attempts: 2
+notes:
+- Test-only task. If a test fails for dott_berlin because of a real collector bug,
+  do not edit src/. Report it as a followup and mark only that case xfail(strict=True),
+  with the reason.
+- In tests/conftest.py, add a parametrized fixture source_name with params ['nextbike_bn',
+  'dott_berlin'] and ids equal to the names. Keep the autouse network guard unchanged.
+  In tests/helpers, add make_source(source_name, settings), which returns NextbikeSource(settings)
+  or DottSource(settings), the real classes.
+- Where a test needs only a subset of feeds and uses StubSource, keep StubSource but
+  set name=source_name and gbfs_url to the real source's gbfs_url, and replay fixture_replay_transport(source_name).
+- Replace module constants like SOURCE_NAME = 'nextbike_bn' and hard-coded nextbike
+  counts with values derived from load_fixture(source_name, ...), for example len(payload['stations']).
+  Both fixture sets publish station feeds, so no station assertions should need skipping.
+  If one does, skip only that assertion for that source, never the whole test.
+- Keep the existing test names and their assertions. Each test now runs once per source.
+  Reuse the helpers in tests/helpers instead of per-file _settings/_make_collector
+  copies where that reduces the diff.
+- "attempt 1: gate failures:\n  - worker stopped before reporting: turn limit reached\
+  \ (61 turns, limit 60)"
+- "attempt 2: gate failures:\n  - worker stopped before reporting: turn limit reached\
+  \ (61 turns, limit 60)"
+created: 2026-10-02T22:04:25+0200
+max_diff_lines: 450
+timeout_min: 45
+max_turns: 60
+status: parked
+id: T-0030
+project: berlin-bike-data
+charter_goal: G1
+roadmap_ref: M1
+title: 'Dott source part 2 (rework of parked T-0009): run test_collector_poll/loop/gaps
+  for both nextbike_bn and dott_berlin via a shared source fixture'
+why: G1's definition of done says the Dott source passes the same tests behind the
+  interface. The collector poll, loop and gap/backoff tests currently build only NextbikeSource
+  or StubSource(name='nextbike_bn'). The T-0009 reviewer rejected a hand-picked mirror
+  file and asked for the existing files to be parametrized.
+acceptance:
+- uv run pytest -q tests/test_collector_poll.py tests/test_collector_loop.py tests/test_collector_gaps.py
+- uv run pytest -q tests/test_collector_poll.py tests/test_collector_loop.py tests/test_collector_gaps.py
+  -k dott_berlin
+- uv run pytest -q
+allowed_paths:
+- tests/test_collector_poll.py
+- tests/test_collector_loop.py
+- tests/test_collector_gaps.py
+- tests/helpers/__init__.py
+- tests/conftest.py
+protected_paths:
+- docs/CHARTER.md
+- LICENSE
+- README.md
+- tests/fixtures/**
+- src/**
+- '*.sql'
+- '*.sh'
+- '*.rb'
+- analysis/**
+- nyct2010_15b/**
+- taxi_zones/**
+- data/**
+rank: 1
+park_reason: "gate failures:\n  - worker stopped before reporting: turn limit reached\
+  \ (61 turns, limit 60)"

@@ -1,0 +1,44 @@
+depends_on: []
+new_tests_required: false
+attempts: 0
+notes:
+- Rename the function and its single call site, about line 651. Do not change what
+  it returns.
+- Pure rename with no output change. Say 'no screenshots needed' in the commit body.
+- Run the full suite once after committing, as lesson 4 says, or say in the commit
+  body why you did not.
+created: 2026-10-12T07:45:43+0200
+max_diff_lines: 20
+timeout_min: 30
+max_turns: 30
+status: done
+id: T-0068
+project: berlin-bike-data
+charter_goal: G2
+roadmap_ref: M2
+title: Rename charts.py _station_label to _bar_station_label so it no longer shares
+  a name with profiles.py's map label helper
+why: G2 chart clarity, as allowed idle refactoring. charts.py:577 _station_label builds
+  the truncated 'id (ortsteil)' bar-chart label. profiles.py:23 has a different _station_label
+  for the map's 'Name (Ortsteil)'. Two private helpers with the same name in sibling
+  modules invite the wrong one being edited. Rendered output is unchanged.
+acceptance:
+- '! grep -n ''def _station_label'' src/berlinbikes/site/charts.py'
+- grep -n 'def _bar_station_label' src/berlinbikes/site/charts.py
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_charts.py tests/test_site_shortage.py
+  tests/test_site_footprint.py
+- test -z "$(git status --porcelain)"
+allowed_paths:
+- src/berlinbikes/site/charts.py
+protected_paths:
+- src/berlinbikes/site/profiles.py
+- src/berlinbikes/analysis/**
+- tests/**
+- '**/__pycache__/**'
+- docs/**
+- deploy/**
+- Dockerfile
+- pyproject.toml
+- uv.lock
+merged_sha: 7cf725d
+merged_at: 2026-10-12T08:02:16+0200

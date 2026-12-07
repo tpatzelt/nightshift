@@ -1,0 +1,47 @@
+depends_on:
+- T-0100
+new_tests_required: true
+attempts: 0
+notes:
+- 'Root cause: the `label.chip input + span::before` rule reserves the check-mark
+  width in both states. Read it before deciding.'
+- Choose one of two options. (a) Accept the offset and record a one-line decision
+  in the visual-qa doc. (b) Rebalance the padding so the label is centred while the
+  chip width stays constant, checked and unchecked. Under (b), the existing test that
+  pins equal chip border width and constant width must keep passing, and you must
+  add a test pinning the rebalanced padding.
+- Under (b), confirm the defect and the fix by eye in before and after shots of commute-new-errors-checked
+  and commute-edit in all eight combinations, one line per opened shot (lessons 2,
+  10, 14).
+created: 2026-11-09T15:03:44+0100
+max_diff_lines: 150
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0101
+project: mein-pendel
+charter_goal: G1
+roadmap_ref: M1
+title: Decide the off-centre label of unchecked chips on commute-new and commute-edit
+  (reserved check-mark space), 360px and 1280px, light and dark, de and en
+why: The T-0091 reviewer saw unchecked chip labels sitting right of centre on commute-new
+  ("S1", "U55", 360 light de) because the hidden check mark keeps its space. That
+  space was reserved by design in T-0080. G1 requires every defect found to get a
+  merged fix or a recorded decision.
+acceptance:
+- uv run pytest -q
+- uv run pytest -q tests/test_design.py tests/test_web_a11y.py
+allowed_paths:
+- src/pendel/static/css/style.css
+- tests/test_design.py
+- docs/visual-qa/setup-flow.md
+- docs/visual-qa/commutes.md
+protected_paths:
+- src/pendel/*.py
+- src/pendel/templates/**
+- tests/fixtures/**
+- tests/test_web_a11y.py
+- docs/CHARTER.md
+rank: 5
+merged_sha: 06b0eb9
+merged_at: 2026-11-09T15:21:52+0100

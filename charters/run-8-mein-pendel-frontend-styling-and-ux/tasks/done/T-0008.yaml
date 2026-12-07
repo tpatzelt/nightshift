@@ -1,0 +1,74 @@
+depends_on:
+- T-0006
+new_tests_required: true
+attempts: 0
+notes:
+- Do not change src/pendel/engine.py (the charter allows no engine changes). Instead,
+  add a small helper in app.py that maps each line choice to its product using departure['line']['product']
+  from the same departures JSON. Map suburban→S, subway→U, tram→Tram and bus→Bus.
+  Anything else, such as regional or express, goes to a 'Regional/Other' group, and
+  so do saved lines that are not in today's departures (see _merge_line_choices).
+- Render one <fieldset> per non-empty group, with a <legend> text label in DE and
+  EN. Each chip is a <label> wrapping a native checkbox, which must stay in the accessibility
+  tree. You may hide the checkbox visually with a clip technique, but only if a :checked
+  state and a :focus-visible state stay visible.
+- Define the product colors as tokens (for example --product-s, --product-u, --product-tram,
+  --product-bus) in :root and in the dark block. Use them only for a small swatch
+  next to the text, never as the only cue.
+- Add a test with 'product' in its name to tests/test_web_setup_flow.py. It asserts
+  groups with text labels for a fixture that contains S, U, tram and bus lines.
+- Every new user-visible string goes into src/pendel/i18n.py in both 'de' and 'en'.
+- tests/test_design.py and tests/test_web_a11y.py may be extended but never weakened.
+  Keep the markup hooks other tests rely on (data-commute-id, data-status, data-stop-id,
+  data-channel-kind, class="departures", <p class="status-...">), unless this task
+  explicitly updates the tests that pin them.
+- Check every page you change with ns-screenshot at --width 360 and --width 1280,
+  with and without --dark, against a local `uv run uvicorn pendel.app:app` server.
+  Never commit screenshots and never add Playwright to the project.
+created: 2026-10-12T14:16:41+0200
+max_diff_lines: 450
+timeout_min: 60
+max_turns: 80
+status: done
+id: T-0008
+project: mein-pendel
+charter_goal: G3
+roadmap_ref: M3
+title: Line choices as chip checkboxes grouped by product (S, U, Tram, Bus) with text
+  labels
+why: 'G3: line choices must be chip-style checkboxes grouped by product, with a text
+  label per group and the product''s conventional color only as a secondary cue. Today
+  they are one flat fieldset of names, and line_choices returns names only.'
+acceptance:
+- uv run pytest -q tests/test_web_commutes.py tests/test_web_a11y.py tests/test_design.py
+- uv run pytest -q tests/test_web_setup_flow.py -k product
+- uv run pytest -q
+allowed_paths:
+- src/pendel/app.py
+- src/pendel/i18n.py
+- src/pendel/templates/commute_new.html
+- src/pendel/static/css/style.css
+- tests/test_web_commutes.py
+- tests/test_web_setup_flow.py
+- tests/test_design.py
+protected_paths:
+- src/pendel/engine.py
+- src/pendel/scheduler.py
+- src/pendel/runner.py
+- src/pendel/tracker.py
+- src/pendel/alternatives.py
+- src/pendel/db.py
+- src/pendel/commute.py
+- src/pendel/hafas/**
+- src/pendel/notify/**
+- src/pendel/telegram_link.py
+- src/pendel/telegram_poll.py
+- src/pendel/migrations/**
+- tests/fixtures/**
+- Dockerfile
+- deploy/**
+- docs/**
+- pyproject.toml
+- uv.lock
+merged_sha: c0344aa
+merged_at: 2026-10-12T14:38:16+0200

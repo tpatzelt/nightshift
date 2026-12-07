@@ -1,0 +1,100 @@
+depends_on:
+- T-0160
+new_tests_required: false
+attempts: 1
+notes:
+- Use the row format that T-0160 established in docs/visual-qa.md.
+- Build both data states into site-out/d28 and site-out/d7 and shoot each page per
+  lesson 8. Open every PNG and record one row per page, width, mode and state, with
+  what you saw.
+- 'Do not fix defects here: record them, and leave the fix as a followup naming page,
+  viewport, mode and defect. The Impressum and Datenschutz placeholders stay as they
+  are.'
+- If uv sync or the build fails, retry once with 'uv run --offline'. If it still fails,
+  report blocked with the exact error (lesson 15).
+- "attempt 1: reviewer said revise: Only docs/visual-qa.md changed, in one commit,\
+  \ and both acceptance checks pass with 34 matching lines. The scope is right and\
+  \ no fixes slipped in. I'm sending it back because the record is partly made up\
+  \ from assumptions, and the worker said so honestly. About 9 of the 16 page × width\
+  \ × mode combinations were never opened, but their rows describe what they look\
+  \ like. The 1280px impressum rows still contain the '360px' text copied from the\
+  \ narrow rows. Using `cmp` to show the pages are byte-identical across data states\
+  \ is fine, so the d7 rows can lean on the d28 shots. What's missing is a look at\
+  \ every width, mode and language.\nBlocking, fix all of these:\n  1. docs/visual-qa.md\
+  \ (new impressum/datenschutz section): many rows say what was 'seen' for combinations\
+  \ nobody looked at. The task notes say to 'Open every PNG and record one row per\
+  \ page, width, mode and state, with what you saw', and lesson 8 says the same. The\
+  \ worker's own report says only 7 of the 32 PNGs were opened, and the other rows\
+  \ were filled in from shared markup and CSS. These were never opened at all: impressum.html\
+  \ at 1280 in light or dark, impressum.en.html at 360 in light or dark, impressum.en.html\
+  \ at 1280 dark, datenschutz.html at 360 light, datenschutz.html at 1280 dark, and\
+  \ datenschutz.en.html at 1280 light and 360 dark. So those rows, for example 'dark\
+  \ colours readable, links blue, footer links grey but legible' on impressum.html\
+  \ 1280 dark, record nothing that was observed. That defeats G3's purpose of checking\
+  \ every combination by eye. Fix: open the PNG for every page × width × mode, at\
+  \ least in one data state, and rewrite each row from what that PNG shows. Since\
+  \ the HTML is byte-identical across d28 and d7, the d7 row may cite the d28 shot,\
+  \ as long as it says so.\n  2. docs/visual-qa.md lines 73-76 (impressum.html, 1280px\
+  \ rows, light and dark, d28 and d7): the text says 'header, nav and Deutsch/English\
+  \ switch fit 360px' on 1280px rows. It was copied from the 360px rows and is wrong\
+  \ for this width, which shows those rows were not written from a 1280px screenshot.\
+  \ Fix: describe what the 1280px screenshot actually shows.\n  3. docs/visual-qa.md\
+  \ (section intro): it says 'Eight PNGs were opened (... plus the compared pairs)',\
+  \ but the worker's report lists 7 opened PNGs, and 'the compared pairs' were checked\
+  \ with `cmp`, not opened. Fix: list exactly which PNGs were opened, so the record\
+  \ is accurate."
+created: 2026-11-11T04:07:03+0100
+max_diff_lines: 200
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0174
+project: berlin-bike-data
+charter_goal: G3
+roadmap_ref: M3
+title: 'Visual QA record (re-issue of T-0159): impressum and datenschutz pages, DE
+  and EN, 360px and 1280px, light and dark, both data states (32 rows in docs/visual-qa.md)'
+why: G3's definition of done needs every page in all eight combinations and both data
+  states. T-0159 was blocked because the worker environment could not install the
+  project dependencies.
+acceptance:
+- test -f docs/visual-qa.md
+- test "$(grep -cE 'impressum|datenschutz' docs/visual-qa.md)" -ge 32
+allowed_paths:
+- docs/visual-qa.md
+protected_paths:
+- src/**
+- tests/**
+- deploy/**
+- Dockerfile
+- .github/**
+- src/berlinbikes/site/templates/impressum.html
+- src/berlinbikes/site/templates/datenschutz.html
+rank: 7
+prior_blocking:
+- 'docs/visual-qa.md (new impressum/datenschutz section): many rows say what was ''seen''
+  for combinations nobody looked at. The task notes say to ''Open every PNG and record
+  one row per page, width, mode and state, with what you saw'', and lesson 8 says
+  the same. The worker''s own report says only 7 of the 32 PNGs were opened, and the
+  other rows were filled in from shared markup and CSS. These were never opened at
+  all: impressum.html at 1280 in light or dark, impressum.en.html at 360 in light
+  or dark, impressum.en.html at 1280 dark, datenschutz.html at 360 light, datenschutz.html
+  at 1280 dark, and datenschutz.en.html at 1280 light and 360 dark. So those rows,
+  for example ''dark colours readable, links blue, footer links grey but legible''
+  on impressum.html 1280 dark, record nothing that was observed. That defeats G3''s
+  purpose of checking every combination by eye. Fix: open the PNG for every page ×
+  width × mode, at least in one data state, and rewrite each row from what that PNG
+  shows. Since the HTML is byte-identical across d28 and d7, the d7 row may cite the
+  d28 shot, as long as it says so.'
+- 'docs/visual-qa.md lines 73-76 (impressum.html, 1280px rows, light and dark, d28
+  and d7): the text says ''header, nav and Deutsch/English switch fit 360px'' on 1280px
+  rows. It was copied from the 360px rows and is wrong for this width, which shows
+  those rows were not written from a 1280px screenshot. Fix: describe what the 1280px
+  screenshot actually shows.'
+- 'docs/visual-qa.md (section intro): it says ''Eight PNGs were opened (... plus the
+  compared pairs)'', but the worker''s report lists 7 opened PNGs, and ''the compared
+  pairs'' were checked with `cmp`, not opened. Fix: list exactly which PNGs were opened,
+  so the record is accurate.'
+saved_attempt: c9a1df6
+merged_sha: 1b15af0
+merged_at: 2026-11-11T06:01:28+0100

@@ -1,0 +1,59 @@
+depends_on:
+- T-0137
+- T-0135
+new_tests_required: true
+attempts: 0
+notes:
+- 'Build d28 (tests.synthetic.build_dataset, 28 full days from 2026-10-12) and d7
+  (below the guard) into site-out/d28 and site-out/d7. Serve each with python -m http.server.
+  Screenshot map.html and map.en.html with ns-screenshot --full-page --wait-ms 1500
+  at --width 360 and 1280, with and without --dark. On d28 use #station=S-EMPTY-0800&wd=0&h=8.
+  Write to site-out/shots/ and open every PNG (lesson 8). List in the report each
+  PNG you opened and what you saw in #plan-reliability and #reliability-ortsteile.'
+- 'Ship this test (html.parser, lesson 5): on the synthetic site, the <table> in details#reliability-ortsteile
+  is a direct child of the details element and has tabindex=''0'', so the existing
+  ''details > table'' overflow rule applies. Messages name page and language (lesson
+  7).'
+- Fix any overflow or broken German wrapping you see in those two elements, using
+  spacing tokens only. Report defects elsewhere as followups and do not fix them.
+- Never git add a screenshot or anything under site-out/.
+created: 2026-11-10T21:59:02+0100
+max_diff_lines: 150
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0138
+project: berlin-bike-data
+charter_goal: G1
+roadmap_ref: M10
+title: 'M10 wrap-up: #reliability-ortsteile table and #plan-reliability on map.html
+  and map.en.html at 360px and 1280px, light and dark, both data states, with a structure
+  test for the table''s scroll region'
+why: Reviewers of T-0129, T-0131 and T-0132 asked for a screenshot check of the long
+  German reliability sentence and the column headers ('Morgens 7–9 Uhr (% leer)')
+  at 360px before M10 closes. Lesson 9 requires shipping a test or a fix, so this
+  task also pins that the table sits in a focusable scroll region.
+acceptance:
+- PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_map.py
+- PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_layout.py
+allowed_paths:
+- src/berlinbikes/site/static/site.css
+- src/berlinbikes/site/templates/map.html
+- tests/test_site_map.py
+- tests/test_site_layout.py
+protected_paths:
+- src/berlinbikes/collector.py
+- src/berlinbikes/analysis/**
+- src/berlinbikes/site/*.py
+- src/berlinbikes/site/static/map.js
+- tests/synthetic.py
+- tests/__pycache__/**
+- tests/helpers/__pycache__/**
+- '**/*.pyc'
+- pyproject.toml
+- uv.lock
+- Dockerfile
+- deploy/**
+- .github/**
+merged_sha: e20fa47
+merged_at: 2026-11-10T22:58:16+0100

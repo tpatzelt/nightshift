@@ -1,0 +1,125 @@
+depends_on:
+- T-0003
+new_tests_required: true
+attempts: 1
+notes:
+- Conventions that every later chart task reuses, so keep them exact. <g class="axis
+  axis-x"> and <g class="axis axis-y"> each hold <text class="tick"> labels. Gridlines
+  are <line class="grid">. Axis titles are <text class="axis-title axis-title-x|axis-title-y">
+  and include the unit in parentheses (for example de 'Uhrzeit (Uhr, Europe/Berlin)'
+  / en 'Local hour (h, Europe/Berlin)'; de 'Verfügbare Räder (Anzahl)' / en 'Bikes
+  available (count)'). The headline is <g class="headline"> with a marker and a <text>.
+- Put a nice-ticks helper (round steps such as 1/2/5×10^n) and an axes dataclass in
+  charts.py. Draw them with a macro in templates/_chart.html. Widen the paddings so
+  tick labels and titles fit inside the viewBox.
+- 'Legibility: set font-size on the root <svg> from one constant CHART_FONT_SIZE so
+  that CHART_FONT_SIZE * 328 / VIEW_WIDTH >= 11. 328px is the 360px viewport minus
+  page padding. Test that inequality.'
+- Weekdays get seven distinct stroke-dasharray values (Monday may be solid). The legend
+  moves into the <figure> directly below the chart, and each swatch shows the line's
+  dash, as a tiny inline SVG line rather than a color block.
+- 'Headline: mark the lowest Monday–Friday value between 6:00 and 10:00 (the 8:00
+  dip) with a dot and a label such as de ''{value} Räder um {hour}:00'' / en ''{value}
+  bikes at {hour}:00''. Compute it from the plotted values only. No new metric and
+  no analysis/ change.'
+- Gridlines and ink use CSS custom properties. You may add a --grid token to both
+  the :root and the dark :root block; use no raw color literals.
+- Put reusable assertions (tick labels on both axes, axis titles containing '(', a
+  headline group, dasharray per series) in tests/helpers/svg.py, and use them in tests/test_site_charts.py
+  on index.html and index.en.html. The table fallback test in test_site_article must
+  still pass unchanged or stronger.
+- "attempt 1: reviewer said revise: The diff fits the task: one commit, only allowed\
+  \ paths, no analysis/ changes, and no new dependency. The conventions the task notes\
+  \ asked for are all present (axis groups, tick and grid classes, axis titles with\
+  \ units, the headline group, seven distinct dash arrays, the --grid token in both\
+  \ themes, and the legend inside the figure with dashed swatches). The headline is\
+  \ computed from the plotted values only. The tests check real rendered output in\
+  \ both languages and would fail if the change were reverted. All gates are green.\
+  \ I could not inspect the result visually either: I took screenshots at 360px and\
+  \ 1280px, light and dark, but the guard blocks reading /tmp/shots. So I checked\
+  \ the geometry from the generated SVG instead. That showed one concrete legibility\
+  \ defect: the headline label overlaps the x tick labels whenever the dip is the\
+  \ chart minimum, which is the usual case. Everything else is a nit. Assumption recorded:\
+  \ I treated an illegible headline callout as a broken G2 acceptance intent (\"the\
+  \ headline value is called out in the chart\", \"readable charts\") and not as a\
+  \ style nit.\nBlocking, fix all of these:\n  1. src/berlinbikes/site/templates/_chart.html\
+  \ (headline macro): the label is always drawn at point.y + 22. The 8:00 dip is normally\
+  \ the chart's lowest value, so the marker sits on axes.bottom and the label lands\
+  \ on the x tick row. I built the site from the synthetic dataset and got: circle\
+  \ cy=238.0 (axes.bottom=238), headline text at x=182.3, y=260.0, reading '284 bikes\
+  \ at 6:00'. The x tick labels are at y=258, with '8' at x=207.1 and '12' at x=276.7.\
+  \ The label sits on top of those ticks, and its background-colored paint-order stroke\
+  \ (site.css `svg.chart .headline text { stroke: var(--bg); stroke-width: 4 }`) erases\
+  \ them. The fix: in charts.py, give Headline a label y, and put the label above\
+  \ the marker whenever point.y + 22 would come within about one font size of axes.bottom.\
+  \ Keep it inside [axes.top + font_size, axes.bottom - 4] and use that value in the\
+  \ macro. Then extend test_all_ticks_and_labels_fit_inside_viewbox, or add a test,\
+  \ asserting that the headline label's y lies inside the plot box (axes.top < label_y\
+  \ < axes.bottom). On the current code that test fails with the synthetic data."
+- 'attempt 1 handoff from the worker:
+
+  T-0007: axes framework + availability chart implemented (charts.py, _chart.html
+  macros, i18n, css, tests). Screenshots unreadable (guard blocks /tmp). Full suite
+  run once at end.'
+created: 2026-10-10T14:14:50+0200
+max_diff_lines: 650
+timeout_min: 60
+max_turns: 80
+status: done
+id: T-0007
+project: berlin-bike-data
+charter_goal: G2
+roadmap_ref: M2
+title: 'Chart axes framework plus the citywide availability chart: ticks, gridlines,
+  axis titles with units, dashed weekdays, 8:00 callout'
+why: 'G2: the availability chart is seven bare polylines with no axes, gridlines or
+  labels, and the weekdays differ only by color. This task builds the shared axis/grid/headline
+  machinery in charts.py with a Jinja macro and applies it to the first chart. That
+  sets the conventions the other charts reuse.'
+acceptance:
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_charts.py tests/test_site_article.py
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q
+- test -z "$(git status --porcelain)"
+allowed_paths:
+- src/berlinbikes/site/charts.py
+- src/berlinbikes/site/templates/index.html
+- src/berlinbikes/site/templates/_chart.html
+- src/berlinbikes/site/i18n.py
+- src/berlinbikes/site/static/site.css
+- tests/test_site_charts.py
+- tests/test_site_article.py
+- tests/helpers/svg.py
+protected_paths:
+- src/berlinbikes/analysis/**
+- src/berlinbikes/collector.py
+- src/berlinbikes/gbfs.py
+- src/berlinbikes/weather.py
+- src/berlinbikes/storage.py
+- src/berlinbikes/cells.py
+- Dockerfile
+- deploy/**
+- .github/**
+- docs/CHARTER.md
+- pyproject.toml
+- uv.lock
+- data/**
+- upstream-nyc/**
+rank: 6
+prior_blocking:
+- 'src/berlinbikes/site/templates/_chart.html (headline macro): the label is always
+  drawn at point.y + 22. The 8:00 dip is normally the chart''s lowest value, so the
+  marker sits on axes.bottom and the label lands on the x tick row. I built the site
+  from the synthetic dataset and got: circle cy=238.0 (axes.bottom=238), headline
+  text at x=182.3, y=260.0, reading ''284 bikes at 6:00''. The x tick labels are at
+  y=258, with ''8'' at x=207.1 and ''12'' at x=276.7. The label sits on top of those
+  ticks, and its background-colored paint-order stroke (site.css `svg.chart .headline
+  text { stroke: var(--bg); stroke-width: 4 }`) erases them. The fix: in charts.py,
+  give Headline a label y, and put the label above the marker whenever point.y + 22
+  would come within about one font size of axes.bottom. Keep it inside [axes.top +
+  font_size, axes.bottom - 4] and use that value in the macro. Then extend test_all_ticks_and_labels_fit_inside_viewbox,
+  or add a test, asserting that the headline label''s y lies inside the plot box (axes.top
+  < label_y < axes.bottom). On the current code that test fails with the synthetic
+  data.'
+saved_attempt: dfca64d
+merged_sha: b8ae611
+merged_at: 2026-10-10T22:24:00+0200

@@ -1,0 +1,80 @@
+depends_on: []
+new_tests_required: true
+attempts: 0
+notes:
+- Start by running `git log --oneline main..HEAD` and `git diff --stat $(git merge-base
+  HEAD main) HEAD` to see what T-0017's saved commits already did. Only finish what
+  is missing. Do not redo work that is already there.
+- 'Target: one Jinja macro (for example `not_enough_data(full_days, min_full_days)`
+  in _chart.html) that renders a container with class not-enough-data, a <progress
+  max=min_full_days value=full_days>, and a visible catalog string with the day count,
+  for example ''9 von 14 Tagen'' / ''9 of 14 days''. Every index.html section uses
+  it. The weather.missing message may keep its own text but should use the same styling.'
+- 'Map status: add min_full_days to the insufficient-data payload in profiles.py (a
+  site module, not analysis). map.js builds the same markup from it: a progress element
+  plus the text, with strings taken from #map-i18n. No literal 14 may remain in map.js.'
+- Style the component with existing tokens only (surface, radius, spacing, accent).
+  Do not add raw color literals, because test_no_color_literal_outside_root_blocks
+  enforces this.
+- 'Tests: assert in both languages that the empty-data index has a <progress> per
+  section with value=the day count and max=MIN_FULL_DAYS imported from berlinbikes.analysis,
+  and that the synthetic site has none.'
+- Previous attempts timed out at 60 minutes with 0 turns. Commit early. Run the targeted
+  test files only, then the full suite once with `timeout 1800 env PYTHONDONTWRITEBYTECODE=1
+  uv run pytest -q -x`.
+- Screenshot index.html and map.html built from an EMPTY data dir at 360px and 1280px,
+  light and dark, into site-out/shots/. For map.html, first copy the page with the
+  unpkg Leaflet <link>/<script> lines removed, so that no tile request is made.
+created: 2026-10-11T16:26:27+0200
+max_diff_lines: 450
+timeout_min: 100
+max_turns: 70
+status: done
+id: T-0025
+project: berlin-bike-data
+charter_goal: G3
+roadmap_ref: M3
+title: 'Finish T-0017: one shared not-enough-data macro with a <progress> toward min_full_days
+  and the day count, used by every article section and by the map status'
+why: G3 requires the not-enough-data state to be a designed component that shows progress
+  toward 14 days. The definition of done says it must render a progress indication
+  with the day count. Today index.html repeats a bare <p class="not-enough-data">text
+  (n/14)</p> six times, and map.js hard-codes '/ 14'. T-0017 timed out twice at 60
+  minutes with saved work, so this task finishes that work with a larger time budget.
+acceptance:
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_layout.py tests/test_site_map.py
+  tests/test_site_i18n.py tests/test_site_article.py
+- grep -q '<progress' src/berlinbikes/site/templates/_chart.html
+- '! grep -n ''/ 14'' src/berlinbikes/site/static/map.js'
+- test -z "$(git status --porcelain)"
+allowed_paths:
+- src/berlinbikes/site/templates/_chart.html
+- src/berlinbikes/site/templates/index.html
+- src/berlinbikes/site/templates/map.html
+- src/berlinbikes/site/static/map.js
+- src/berlinbikes/site/static/site.css
+- src/berlinbikes/site/i18n.py
+- src/berlinbikes/site/builder.py
+- src/berlinbikes/site/profiles.py
+- tests/test_site_layout.py
+- tests/test_site_map.py
+- tests/test_site_i18n.py
+- tests/test_site_article.py
+- tests/helpers/svg.py
+protected_paths:
+- src/berlinbikes/analysis/**
+- src/berlinbikes/collector.py
+- src/berlinbikes/gbfs.py
+- src/berlinbikes/weather.py
+- src/berlinbikes/storage.py
+- src/berlinbikes/cells.py
+- src/berlinbikes/site/templates/impressum.html
+- src/berlinbikes/site/templates/datenschutz.html
+- Dockerfile
+- deploy/**
+- tests/__pycache__/**
+- tests/helpers/__pycache__/**
+continue_from: T-0017
+rank: 0
+merged_sha: 5287c87
+merged_at: 2026-10-11T16:48:50+0200

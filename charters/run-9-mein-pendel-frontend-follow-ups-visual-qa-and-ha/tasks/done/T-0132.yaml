@@ -1,0 +1,62 @@
+depends_on:
+- T-0133
+new_tests_required: true
+attempts: 0
+notes:
+- 'Root cause: the skipped marker in commutes.html has the bare class "status" and
+  no modifier, so the compact .commute-card .status-paused rule does not apply. Preferred
+  fix: give the marker the existing status-paused modifier. Those colour tokens already
+  pass the contrast tests in both modes, and the ⏭ icon plus text keeps the status
+  from relying on colour. Only if that fails, add a token-only compact rule. Do not
+  add new colour tokens.'
+- test_design.py may be extended, never weakened. Add a test in tests/test_web_skip_today.py,
+  parametrized over de and en, asserting that the skipped marker on /commutes carries
+  the compact badge class and its text in that lang only (lesson 7).
+- Render commutes-list with `uv run python tests/visual_pages.py .shots/pages` (lesson
+  4). Open it before and after the fix at 360 and 1280, light and dark, de and en
+  (lesson 10), and update or append the commutes-list skipped rows in docs/visual-qa/commutes.md
+  from the after shots, one row per opened shot (lessons 2 and 3). Font weight cannot
+  be judged from the shots (lesson 11).
+- The today-board marker is out of scope. M8's exit criteria require the 'not active
+  today' label there.
+created: 2026-11-10T00:05:07+0100
+max_diff_lines: 200
+timeout_min: 50
+max_turns: 70
+status: done
+id: T-0132
+project: mein-pendel
+charter_goal: G6
+roadmap_ref: M8
+title: 'Fix: the ''Heute ausgesetzt'' / ''Skipped today'' marker on commutes-list
+  renders as a large body-size box instead of the compact badge, 360px and 1280px,
+  light and dark, de and en'
+why: 'G6/M8 (found by T-0115 by eye): in src/pendel/templates/commutes.html the skipped-today
+  line is <p class="status"> with no modifier, so it misses the compact .commute-card
+  .status-paused treatment and shows as a big bordered box with body-size text next
+  to the small ''Pausiert'' / ''Paused'' badge. The marker should be the same compact,
+  token-only badge.'
+acceptance:
+- uv run pytest -q tests/test_web_skip_today.py tests/test_design.py tests/test_visual_pages.py
+- uv run pytest -q
+- test -z "$(git ls-files | grep -E '\.png$' | grep -v '^src/pendel/static/icons/')"
+allowed_paths:
+- src/pendel/templates/commutes.html
+- src/pendel/static/css/style.css
+- tests/test_web_skip_today.py
+- tests/test_design.py
+- docs/visual-qa/commutes.md
+protected_paths:
+- src/pendel/app.py
+- src/pendel/db.py
+- src/pendel/templates/today.html
+- tests/test_web_a11y.py
+- tests/fixtures/**
+- Dockerfile
+- deploy/**
+- docs/CHARTER.md
+- pyproject.toml
+- uv.lock
+rank: 2
+merged_sha: d4c4972
+merged_at: 2026-11-10T00:17:56+0100

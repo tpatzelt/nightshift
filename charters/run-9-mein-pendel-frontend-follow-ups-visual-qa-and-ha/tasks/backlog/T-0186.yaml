@@ -1,0 +1,75 @@
+depends_on: []
+new_tests_required: false
+attempts: 0
+notes:
+- Append rows to the existing table in the format '| Source | Followup | Decision
+  | Reason / task |'.
+- 'T-0179: pruning alerts older than 7 days, declined (they are hidden, pruning is
+  outside M13''s exit criteria and needs no schema change). today-alerts scenario,
+  done T-0180. Reasons in _STRINGS, unused _entries and missing messages, done T-0185.'
+- 'T-0180: state placement differs per row, done T-0184. Small muted alert text, declined
+  (measured 7.46:1 light #555 on #fff and 7.01:1 dark #a8a8a8 on #1e1e1e, AA holds).
+  Line name shown twice, done T-0183. Orphan word at 1280, declined (normal wrapping;
+  row added by T-0184). Reviewer: .group(0) guard, literal <li> count and per-card
+  heading count, done T-0185. Missing orphan-word row in defects.md, done T-0184.
+  Route the duplicate line to the feature milestone, done T-0183.'
+- 'T-0165: only 3 of 24 combinations, and rendering the other 20 before shots, declined
+  (the representative before shots were accepted at review, and the after shots cover
+  the fix). Legend and ''different stops'' box borders, declined (decorative, not
+  UI component boundaries). Chip borders, done T-0188. Other inputs (stop search,
+  skip-until date), declined (they share the fixed base rule that test_design pins).
+  ''22 before combinations'', done T-0186: change it to 20 in commutes.md. ''same
+  weight'' rows, done T-0186: reword the two 360/1280 dark de rows in commutes.md
+  to ''same 1px line width as the "Linien" fieldset frame, in a lighter grey (--color-control-border
+  #757575 vs --color-border #444)''.'
+- 'T-0181: test name in the evidence column, and the exact calc value, done T-0187.
+  Before-gap measurements per row, declined (the after state is pinned by the exact-value
+  test).'
+- 'T-0153: reserve a 3px transparent border, underline-only current tab, and restyling
+  the current-tab indicator, declined (design preferences; T-0153 found no spacing
+  defect). Token names in the 1280 dark de row, done T-0186: name `--color-surface`
+  #1e1e1e on `--color-bg` #121212 in today.md.'
+- 'T-0088: constants in src for channel kinds and window edges, declined (a src refactor
+  only to serve a test). Comment citing the ''Other'' fallback, declined (the failure
+  names the stray key). Scoping the negative lang-switch checks, declined (whole-page
+  absence is stricter than element-scoped absence).'
+- 'T-0128: .group(1) guard, partly filled stop fields, and the no-return_trip case,
+  done T-0189. Splitting the kept_params line, declined (charter non-goal: no restructuring
+  a task does not require).'
+created: 2026-11-10T10:07:12+0100
+max_diff_lines: 120
+timeout_min: 30
+max_turns: 40
+status: ready
+id: T-0186
+project: mein-pendel
+charter_goal: G5
+roadmap_ref: M5
+title: Record one-line decisions for the T-0179, T-0180, T-0165, T-0181, T-0153, T-0088
+  and T-0128 followups, and correct the two T-0165 notes in commutes.md and the T-0153
+  token note in today.md
+why: G5 requires a done or declined decision for every followup raised in this run.
+  Three of these followups are small doc corrections that reviewers asked for.
+acceptance:
+- grep -q '| T-0179 |' docs/followup-decisions.md
+- grep -q '| T-0180 |' docs/followup-decisions.md
+- grep -q '| T-0165 |' docs/followup-decisions.md
+- grep -q '| T-0181 |' docs/followup-decisions.md
+- grep -q '| T-0153 |' docs/followup-decisions.md
+- grep -q '| T-0088 |' docs/followup-decisions.md
+- grep -q '| T-0128 |' docs/followup-decisions.md
+- uv run pytest -q
+allowed_paths:
+- docs/followup-decisions.md
+- docs/visual-qa/commutes.md
+- docs/visual-qa/today.md
+protected_paths:
+- src/**
+- tests/**
+- deploy/**
+- Dockerfile
+- docs/CHARTER.md
+- pyproject.toml
+- uv.lock
+- docs/visual-qa/defects.md
+rank: 34

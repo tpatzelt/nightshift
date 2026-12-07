@@ -1,0 +1,70 @@
+depends_on:
+- T-0014
+new_tests_required: true
+attempts: 0
+notes:
+- In :root, add a small type scale (e.g. --font-size-small/base/large/xl/xxl), radii
+  (e.g. --radius-sm, --radius-md, --radius-pill), elevation (e.g. --shadow-card, or
+  a border token if you choose borders), --color-accent and --color-on-accent. Redefine
+  --color-accent and --color-on-accent in the dark block; test_dark_mode_redefines_every_color_token
+  requires this for --color-*.
+- 'Keep the current link blue (#0b4fbf light / #7fb2ff dark) as the accent unless
+  contrast forces a change. T-0017 will make theme-color match whatever you pick,
+  so state the final hex values in the commit body.'
+- Replace the hard-coded font sizes, radii and shadows in existing rules with the
+  new tokens, and point .button-primary, focus and chip-checked accents at --color-accent
+  / --color-on-accent. Do not restyle anything beyond that.
+- Extend test_design.py with tests named with 'token'. They check that :root declares
+  the type-scale, radius, elevation and accent tokens, that the dark block redefines
+  the accent, and that the accent on the background and on-accent text on the accent
+  meet WCAG AA (4.5:1) in both modes, using the existing _tokens and _contrast_ratio
+  helpers. Never weaken existing tests.
+- Check /today, /commutes and /notifications with ns-screenshot at --width 360 and
+  --width 1280, with and without --dark. Write the PNGs inside /work, view them, delete
+  them before committing.
+created: 2026-10-12T14:42:25+0200
+max_diff_lines: 350
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0015
+project: mein-pendel
+charter_goal: G5
+roadmap_ref: M5
+title: 'Design tokens: type scale, radii, elevation and one accent color with a dark
+  value'
+why: 'G5: the existing tokens need a type scale, radii, elevation and a single accent
+  color with a matching dark value, and every color must go through tokens. Today
+  the stylesheet has only --font-size-base/small, no radius or elevation tokens, and
+  .button-primary borrows --color-link as an accent.'
+acceptance:
+- uv run pytest -q tests/test_design.py -k token
+- uv run pytest -q tests/test_design.py tests/test_web_a11y.py
+- uv run pytest -q
+allowed_paths:
+- src/pendel/static/css/style.css
+- tests/test_design.py
+protected_paths:
+- src/pendel/engine.py
+- src/pendel/scheduler.py
+- src/pendel/runner.py
+- src/pendel/tracker.py
+- src/pendel/alternatives.py
+- src/pendel/db.py
+- src/pendel/commute.py
+- src/pendel/hafas/**
+- src/pendel/notify/**
+- src/pendel/telegram_link.py
+- src/pendel/telegram_poll.py
+- src/pendel/migrations/**
+- src/pendel/static/icons/**
+- src/pendel/static/manifest.json
+- tests/fixtures/**
+- Dockerfile
+- deploy/**
+- docs/**
+- pyproject.toml
+- uv.lock
+rank: 6
+merged_sha: 349babe
+merged_at: 2026-10-12T16:40:23+0200

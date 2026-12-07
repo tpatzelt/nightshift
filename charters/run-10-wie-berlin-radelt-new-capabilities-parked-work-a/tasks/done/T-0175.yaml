@@ -1,0 +1,35 @@
+depends_on: []
+new_tests_required: false
+attempts: 0
+notes:
+- Ignoring is_returning would give 0.75 (3 of 4 counted snapshots per Monday have
+  a dock). Fix the comment. Name the test case in every assert's message. Mention
+  in the comment that the :15/:20/:25 offsets are added after both :00 and :30. Do
+  not loosen any assertion.
+created: 2026-11-11T04:07:03+0100
+max_diff_lines: 80
+timeout_min: 25
+max_turns: 30
+status: done
+id: T-0175
+project: berlin-bike-data
+charter_goal: G5
+roadmap_ref: M5
+title: 'tests/test_metric_dock_odds.py: correct the ''would give 0.5'' comment to
+  0.75, add failure messages to the status and rows asserts, pass keywords to _status_row,
+  and explain why n_snapshots is 8'
+why: T-0167's reviewer found a wrong comment and asserts without messages (lesson
+  7) in the dock-odds metric tests.
+acceptance:
+- PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_metric_dock_odds.py
+allowed_paths:
+- tests/test_metric_dock_odds.py
+protected_paths:
+- src/**
+- tests/test_site_map.py
+- deploy/**
+- Dockerfile
+- .github/**
+rank: 11
+merged_sha: ece9747
+merged_at: 2026-11-11T04:15:41+0100

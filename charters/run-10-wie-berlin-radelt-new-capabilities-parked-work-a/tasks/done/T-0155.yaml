@@ -1,0 +1,43 @@
+depends_on:
+- T-0150
+new_tests_required: true
+attempts: 0
+notes:
+- For each id'd values table on index.html and index.en.html, assert that its scope=col
+  headers equal the exact STRINGS[key][lang] list for that page's language.
+- In test_map_tables_absent_without_data, also assert that the not-enough-data component
+  (find its class or id in templates/_chart.html or base.html) is present on both
+  map pages. Compare its text against STRINGS for the page's language.
+- 'Add a docstring note to _ColumnHeaders: the table id is expected on a <details>
+  or <table> ancestor.'
+created: 2026-11-11T00:35:42+0100
+max_diff_lines: 200
+timeout_min: 40
+max_turns: 50
+status: done
+id: T-0155
+project: berlin-bike-data
+charter_goal: G6
+roadmap_ref: M6
+title: 'tests/test_site_i18n.py: pin the index pages'' table headers per table id,
+  assert the not-enough-data component replaces the map tables below the guard, and
+  document _ColumnHeaders'' id lookup'
+why: Followups from the T-0147 review. The index tables are only checked for catalog
+  membership, and the below-guard map test checks only that the tables are absent,
+  not what replaces them.
+acceptance:
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_i18n.py
+allowed_paths:
+- tests/test_site_i18n.py
+protected_paths:
+- src/**
+- tests/conftest.py
+- deploy/**
+- Dockerfile
+- .github/**
+- pyproject.toml
+- uv.lock
+- tests/fixtures/**
+rank: 8
+merged_sha: e4bbdab
+merged_at: 2026-11-11T02:03:44+0100

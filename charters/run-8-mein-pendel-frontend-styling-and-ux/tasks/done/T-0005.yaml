@@ -1,0 +1,75 @@
+depends_on:
+- T-0004
+new_tests_required: true
+attempts: 0
+notes:
+- Do all of this in base.html. Use request.url.path to set aria-current="page" on
+  /today, /commutes and /notifications. No Python route changes are needed.
+- The header is a <header> containing the app name as a link to /, a <nav aria-label=...>
+  with the three items, and the language switch link. You may move the switch out
+  of the footer or keep a copy there. The existing footer <nav aria-label="Fußzeilen-Navigation"/"Footer
+  navigation"> with Impressum/Datenschutz/About must stay, because test_web_a11y pins
+  it.
+- 'Follow the ADR layout. At 360px the header has two rows: the name and language
+  switch, then the three nav items as equal-width items with min-height 44px whose
+  labels may wrap. At wider widths it is one row. No fixed positioning.'
+- Create tests/test_web_shell.py. Cover every GET page (/, /stops, /today, /commutes,
+  /commutes/new with stops, /notifications, /about, /impressum, /datenschutz) in DE
+  and EN. Assert the header nav is present with all three items and that the language
+  switch is inside <header>. On /today, /commutes and /notifications, assert exactly
+  one aria-current="page" and that it is on the right item. Reuse fake HAFAS clients
+  the way tests/test_design.py does, and stay offline.
+- Every new user-visible string goes into src/pendel/i18n.py in both 'de' and 'en'.
+- tests/test_design.py and tests/test_web_a11y.py may be extended but never weakened.
+  Keep the markup hooks other tests rely on (data-commute-id, data-status, data-stop-id,
+  data-channel-kind, class="departures", <p class="status-...">), unless this task
+  explicitly updates the tests that pin them.
+- Check every page you change with ns-screenshot at --width 360 and --width 1280,
+  with and without --dark, against a local `uv run uvicorn pendel.app:app` server.
+  Never commit screenshots and never add Playwright to the project.
+created: 2026-10-12T14:16:41+0200
+max_diff_lines: 450
+timeout_min: 60
+max_turns: 80
+status: done
+id: T-0005
+project: mein-pendel
+charter_goal: G1
+roadmap_ref: M1
+title: App header with app name, primary navigation, aria-current and language switch
+why: 'G1: there is no header or app navigation, so the footer is the only way around.
+  Every page needs a compact header with the app name and nav to Heute/Today, Meine
+  Pendel/My commutes and Benachrichtigungen/Notifications. The current page gets aria-current,
+  the language switch sits in the header, and the layout follows the ADR ''Phone navigation:
+  compact header nav row instead of a bottom tab bar''.'
+acceptance:
+- uv run pytest -q tests/test_web_shell.py
+- uv run pytest -q tests/test_web_a11y.py tests/test_web_language.py tests/test_design.py
+- uv run pytest -q
+allowed_paths:
+- src/pendel/templates/base.html
+- src/pendel/static/css/style.css
+- src/pendel/i18n.py
+- tests/test_web_shell.py
+- tests/test_web_language.py
+protected_paths:
+- src/pendel/engine.py
+- src/pendel/scheduler.py
+- src/pendel/runner.py
+- src/pendel/tracker.py
+- src/pendel/alternatives.py
+- src/pendel/db.py
+- src/pendel/commute.py
+- src/pendel/hafas/**
+- src/pendel/notify/**
+- src/pendel/telegram_link.py
+- src/pendel/telegram_poll.py
+- src/pendel/migrations/**
+- tests/fixtures/**
+- Dockerfile
+- deploy/**
+- docs/**
+- pyproject.toml
+- uv.lock
+merged_sha: 2d3db87
+merged_at: 2026-10-12T14:21:48+0200

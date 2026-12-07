@@ -1,0 +1,51 @@
+depends_on: []
+new_tests_required: true
+attempts: 0
+notes:
+- Remove the `<h2>{{ t("methodology.h2") }}</h2>` line, and render the methodology.h3
+  ('Datenquellen' / 'Data sources') heading as an h2. Keep the catalog key names unless
+  renaming them is trivial.
+- If methodology.h2 becomes unused, delete it from i18n.STRINGS in both languages
+  together, so the catalog completeness tests stay green.
+- Update the tests to pin the new outline. Each language version should have exactly
+  one h1, the lead paragraph as the first <p>, an h2 that is the data-sources heading
+  placed before the sources-table, and no h3. Do not weaken test_page_has_exactly_one_h1_before_the_h2;
+  adapt it.
+- Screenshot methodology.html (de and en) at 360px and 1280px, light and dark, into
+  site-out/shots/ and open the PNGs (lesson 5).
+created: 2026-10-12T02:09:39+0200
+max_diff_lines: 120
+timeout_min: 45
+max_turns: 40
+status: done
+id: T-0043
+project: berlin-bike-data
+charter_goal: G5
+roadmap_ref: M5
+title: 'Methodology heading outline: drop the redundant ''Methodik'' h2 under the
+  h1 and make ''Datenquellen'' an h2'
+why: 'G5 asks for the methodology page to get the same typographic care as the article.
+  Right now the h1 ''Methodik: So entstehen die Zahlen'' is followed straight away
+  by an h2 ''Methodik'' that only repeats it, and the data-sources heading is an h3
+  with no real h2 parent. Both T-0035''s worker and its reviewer flagged this.'
+acceptance:
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_methodology.py tests/test_site_i18n.py
+- test -z "$(git status --porcelain)"
+allowed_paths:
+- src/berlinbikes/site/templates/methodology.html
+- src/berlinbikes/site/i18n.py
+- tests/test_site_methodology.py
+protected_paths:
+- src/berlinbikes/site/templates/base.html
+- src/berlinbikes/analysis/**
+- src/berlinbikes/collector.py
+- deploy/**
+- Dockerfile
+- .github/**
+- pyproject.toml
+- uv.lock
+- '**/__pycache__/**'
+- '**/*.pyc'
+rank: 3
+merged_sha: cb49586
+merged_at: 2026-10-12T03:55:54+0200

@@ -1,0 +1,83 @@
+depends_on: []
+new_tests_required: true
+attempts: 0
+notes:
+- 'This reworks parked T-0001. The reviewer approved the code itself, so rebuild the
+  same design: a src layout, requires-python = ">=3.12", hatchling as the build backend
+  and pytest in the dev group.'
+- Do NOT add httpx, pyarrow or duckdb. Nothing here uses them yet. T-0003 adds httpx,
+  T-0004 adds pyarrow and T-0005 adds h3, each with its own justification. Leaving
+  them out also keeps uv.lock small (attempt 1 failed at 506 diff lines).
+- 'Deliver exactly ONE commit. Its message body must justify each dependency: pytest
+  runs the charter''s test command `uv run pytest -q`; hatchling is the build backend
+  for the src/ editable install. The body must also say that httpx, pyarrow and duckdb
+  are deliberately deferred to the tasks that first use them. A commit without this
+  body will be rejected again.'
+- 'config.py: a frozen dataclass Settings with a from_env(environ=os.environ) classmethod.
+  Variables: BIKES_DATA_DIR (required), BIKES_SITE_DIR (default ./site-out), BIKES_USER_AGENT
+  (required, non-empty), BIKES_NEXTBIKE_GBFS_URL (default https://gbfs.nextbike.net/maps/gbfs/v2/nextbike_bn/gbfs.json),
+  BIKES_DOTT_ENABLED (default false), BIKES_DOTT_GBFS_URL (default https://gbfs.api.ridedott.com/public/v2/berlin/gbfs.json).
+  A missing or blank required var raises a clear error. Treat an optional var set
+  to an empty string as unset, so the default applies.'
+- 'tests/conftest.py: an autouse fixture that makes socket.socket.connect, socket.socket.connect_ex
+  and socket.create_connection raise NetworkBlockedError. tests/test_network_guard.py
+  proves the guard trips.'
+- '.gitignore: add .venv/, site-out/, .bikes.env and bikes-data/ (a repo-local BIKES_DATA_DIR).
+  Do NOT ignore data/: it is protected and will hold the committed GeoJSON.'
+- 'deploy/.bikes.env.example: placeholders only, with no real domains, LAN IPs, tokens
+  or personal data. The example User-Agent may cite the public project URL https://github.com/tpatzelt/berlin-bike-data.'
+- '.python-version: pin 3.12, the charter floor, unless uv cannot provide it offline.
+  In that case pin the sandbox interpreter and say so in the commit body.'
+- Do not move or edit upstream NYC files.
+created: 2026-10-01T21:32:01+0200
+max_diff_lines: 500
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0011
+project: berlin-bike-data
+charter_goal: G1
+roadmap_ref: M1
+title: 'Package scaffold (rework of parked T-0001): pyproject (uv), berlinbikes.config
+  from env, offline test guard, justified single commit'
+why: Every M1 task depends on a Python >= 3.12 uv project under src/berlinbikes/.
+  The charter requires config from environment variables documented in .bikes.env.example,
+  a descriptive User-Agent taken from config, and a `uv run pytest -q` that stays
+  fully offline. T-0001 met these but was parked for review reasons (commits without
+  dependency justification, no ignore pattern for a local data dir), and its code
+  never reached agent/integration. The repo still has no Python code.
+acceptance:
+- uv sync
+- uv run pytest -q
+- uv run python -c "import berlinbikes, berlinbikes.config"
+- test -f deploy/.bikes.env.example
+- grep -q BIKES_DATA_DIR deploy/.bikes.env.example
+- grep -q BIKES_USER_AGENT deploy/.bikes.env.example
+- grep -q bikes-data .gitignore
+- uv run pytest -q tests/test_network_guard.py tests/test_config.py
+allowed_paths:
+- pyproject.toml
+- uv.lock
+- .python-version
+- .gitignore
+- src/berlinbikes/__init__.py
+- src/berlinbikes/config.py
+- tests/__init__.py
+- tests/conftest.py
+- tests/test_config.py
+- tests/test_network_guard.py
+- deploy/.bikes.env.example
+protected_paths:
+- docs/CHARTER.md
+- LICENSE
+- README.md
+- '*.sql'
+- '*.sh'
+- '*.rb'
+- analysis/**
+- nyct2010_15b/**
+- taxi_zones/**
+- data/**
+rank: 0
+merged_sha: 14f2763
+merged_at: 2026-10-01T21:36:52+0200

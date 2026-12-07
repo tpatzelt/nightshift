@@ -1,0 +1,47 @@
+depends_on:
+- T-0139
+new_tests_required: true
+attempts: 0
+notes:
+- 'Add three tables: station_odds (long format, one row per station, weekday and hour,
+  from analysis.odds.station_odds), station_reliability and ortsteil_reliability (from
+  analysis.reliability, in the metrics'' own worst-first order, with share_am, share_pm,
+  n_am and n_pm).'
+- 'Known answers: the first station_reliability row is S-EMPTY-0800, and its share_am
+  rounds to 0.38 (3/8). Ortsteil rows keep the metric''s order. Give every assertion
+  a message (lesson 7).'
+created: 2026-11-10T21:59:02+0100
+max_diff_lines: 250
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0140
+project: berlin-bike-data
+charter_goal: G1
+roadmap_ref: M11
+title: 'Open data part 2: station odds and station and Ortsteil commute reliability
+  tables in the open_tables() registry'
+why: The map's planner and reliability ranking are the newest information on the site,
+  and need 5 asks for the table behind every chart, map included.
+acceptance:
+- PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_opendata.py
+allowed_paths:
+- src/berlinbikes/site/opendata.py
+- tests/test_site_opendata.py
+protected_paths:
+- src/berlinbikes/collector.py
+- src/berlinbikes/analysis/**
+- src/berlinbikes/site/builder.py
+- src/berlinbikes/site/templates/**
+- src/berlinbikes/site/static/**
+- tests/synthetic.py
+- tests/__pycache__/**
+- tests/helpers/__pycache__/**
+- '**/*.pyc'
+- pyproject.toml
+- uv.lock
+- Dockerfile
+- deploy/**
+- .github/**
+merged_sha: e5fa3d2
+merged_at: 2026-11-10T23:11:17+0100

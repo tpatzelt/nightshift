@@ -1,0 +1,60 @@
+depends_on: []
+new_tests_required: false
+attempts: 0
+notes:
+- 'Read tests/test_web_*.py, tests/test_design.py and tests/test_web_a11y.py. Write
+  docs/test-precision.md with one section per category slug: language-independent
+  (e.g. `assert A in text or B in text` in tests/test_web_shell.py), any-value-regex
+  (e.g. `datetime="[^"]+"` in the last-checked test in tests/test_web_today.py), helper-name
+  (helpers whose names do not match what they return, e.g. `_titles_in_order` returns
+  statuses), german-only (e.g. tests/test_web_stops.py never requests lang=en), failure-message
+  (asserts on non-obvious conditions without a message), group-on-none (`re.search(...).group(1)`
+  without a None check).'
+- 'Write each entry as `- file:line test_name - what is imprecise - planned fix |
+  decline: reason`. Do not change any test in this task.'
+created: 2026-11-09T08:43:01+0100
+max_diff_lines: 300
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0038
+project: mein-pendel
+charter_goal: G4
+roadmap_ref: M4
+title: Inventory imprecise tests by the charter's G4 categories
+why: This run does not have the run-8 reviewer follow-up list. G4's definition of
+  done needs a concrete list of every imprecise test, each later fixed or declined
+  with a reason.
+acceptance:
+- test -f docs/test-precision.md
+- sh -c 'for c in language-independent any-value-regex helper-name german-only failure-message
+  group-on-none; do grep -q "$c" docs/test-precision.md || exit 1; done'
+- uv run pytest -q
+allowed_paths:
+- docs/test-precision.md
+protected_paths:
+- src/pendel/db.py
+- src/pendel/migrations/**
+- src/pendel/engine.py
+- src/pendel/scheduler.py
+- src/pendel/runner.py
+- src/pendel/tracker.py
+- src/pendel/alternatives.py
+- src/pendel/commute.py
+- src/pendel/ratelimit.py
+- src/pendel/telegram_link.py
+- src/pendel/telegram_poll.py
+- src/pendel/hafas/**
+- src/pendel/notify/**
+- src/pendel/templates/impressum.html
+- src/pendel/templates/datenschutz.html
+- tests/fixtures/**
+- Dockerfile
+- deploy/**
+- .github/**
+- docs/CHARTER.md
+- pyproject.toml
+- uv.lock
+rank: 6
+merged_sha: efeb3db
+merged_at: 2026-11-09T09:35:59+0100

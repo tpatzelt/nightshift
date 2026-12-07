@@ -1,0 +1,43 @@
+depends_on:
+- T-0072
+- T-0080
+- T-0127
+new_tests_required: false
+attempts: 0
+notes:
+- 'Find the rule whose selector list contains both `.commute-form > input[type="time"]`
+  and `.commute-form > input[type="number"]`, in any order and with any whitespace,
+  then assert `display: block` inside it (lesson 13).'
+- Add a message to the `.line-group` margin assert in test_commute_form_fieldset_gap_applies_to_direct_children_only.
+- In test_setup_flow_scenarios_show_their_state, give the `<p>{no_results}</p>` assert
+  a message naming stops-step1-no-results and the language. Keep the literal expected
+  strings; do not read them from i18n.
+- Make tests stricter, never looser.
+created: 2026-11-09T14:11:25+0100
+max_diff_lines: 120
+timeout_min: 30
+max_turns: 50
+status: ready
+id: T-0086
+project: mein-pendel
+charter_goal: G4
+roadmap_ref: M4
+title: Make the commute-form CSS tests locate rules tolerantly and add the missing
+  messages in test_design.py and test_visual_pages.py
+why: G4 test precision, from the T-0073 and T-0043 reviewers. test_commute_form_stacks_labels_and_time_number_inputs
+  matches the exact whitespace of a selector list. The `.line-group` margin assert
+  and the stops-step1-no-results assert have no failure messages.
+acceptance:
+- uv run pytest -q
+- uv run pytest -q tests/test_design.py -k commute_form
+- uv run pytest -q tests/test_visual_pages.py
+allowed_paths:
+- tests/test_design.py
+- tests/test_visual_pages.py
+protected_paths:
+- src/**
+- docs/CHARTER.md
+- tests/fixtures/**
+- tests/test_web_a11y.py
+- tests/visual_pages.py
+rank: 10

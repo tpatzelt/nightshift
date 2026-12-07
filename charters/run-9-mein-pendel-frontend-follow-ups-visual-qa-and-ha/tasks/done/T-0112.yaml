@@ -1,0 +1,64 @@
+depends_on: []
+new_tests_required: true
+attempts: 0
+notes:
+- 'Assumption (planner): T-0111 was finished by T-0117, which has merged, so this
+  task no longer waits on parked T-0111.'
+- 'Create src/pendel/migrations/0004_commute_skipped_on.sql: `ALTER TABLE commutes
+  ADD COLUMN skipped_on TEXT NOT NULL DEFAULT '''';` with a header comment like 0003''s.
+  It holds an ISO date (YYYY-MM-DD, Europe/Berlin). '''' means not skipped. The change
+  is additive, so existing databases keep working.'
+- 'Add `skipped_on: dt.date | None = None` to Commute as the last field, with a default,
+  so existing constructors still work. db.py reads and writes it in add/list/get/update.
+  Add set_skipped_on(conn, user_id, commute_id, date_or_None) -> bool, scoped to the
+  owner like set_paused.'
+- 'Scheduler: _all_commute_rows/_due_commute skip a row whose skipped_on equals the
+  Berlin date on which the window under consideration starts. For a window that crosses
+  midnight and started yesterday, compare against yesterday''s date. A skipped_on
+  in the past has no effect.'
+- 'Tests, each assert with a message: the migration applies on a DB already at 0003
+  with existing rows, and those rows read back with skipped_on None. set_skipped_on
+  round-trips and is owner-scoped. A commute skipped today is not fetched while an
+  unskipped one due at the same time is (mirror test_paused_commute_is_skipped_while_active_commute_due_at_the_same_time_is_fetched,
+  found by name). A commute skipped yesterday is fetched today. A crossing-midnight
+  window that started on the skipped date stays skipped after midnight.'
+created: 2026-11-09T19:04:07+0100
+max_diff_lines: 300
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0112
+project: mein-pendel
+charter_goal: G6
+roadmap_ref: M8
+title: 'Skip-today storage and scheduler: additive skipped_on column, db helpers,
+  and the scheduler ignores a commute on its skipped Berlin date'
+why: G6 feature M8, step 1. Skipping a commute for one day needs a stored date and
+  a scheduler that honours it, so that no fetch or notification happens for that commute
+  on that day. Without these the feature cannot be built.
+acceptance:
+- uv run pytest -q tests/test_db.py tests/test_scheduler.py tests/test_commute.py
+- uv run pytest -q
+allowed_paths:
+- src/pendel/migrations/0004_commute_skipped_on.sql
+- src/pendel/db.py
+- src/pendel/commute.py
+- src/pendel/scheduler.py
+- tests/test_db.py
+- tests/test_scheduler.py
+- tests/test_commute.py
+protected_paths:
+- src/pendel/migrations/0001_initial.sql
+- src/pendel/migrations/0002_commute_stop_names.sql
+- src/pendel/migrations/0003_commute_paused.sql
+- src/pendel/app.py
+- src/pendel/templates/**
+- tests/fixtures/**
+- tests/test_web_a11y.py
+- tests/test_design.py
+- Dockerfile
+- deploy/**
+- docs/CHARTER.md
+rank: 0
+merged_sha: 57156cb
+merged_at: 2026-11-09T23:47:35+0100

@@ -1,0 +1,77 @@
+depends_on:
+- T-0026
+new_tests_required: true
+attempts: 0
+notes:
+- Builds on T-0026, the rework of parked T-0024. T-0026 adds a per-feed `_retry_at`
+  floor of min(interval, 120 s) after any failure, cleared on success, and the effective
+  due time = max(client.next_due, _retry_at). Keep that invariant. Here, set _retry_at
+  to now + max(min(interval, 120 s), client.backoff_delay(feed)) so that sleeps grow
+  per backoff and never fall below the T-0026 floor.
+- 'Outage: while a feed''s fetches keep failing (FeedError or an unexpected exception),
+  the loop waits per the backoff described above instead of the normal interval. Once
+  a fetch succeeds again, or at shutdown (a stop event or max_iterations reached),
+  write one gaps row with reason fetch_error covering [last good snapshot_ts, first
+  good snapshot_ts or clock.now() at shutdown), with attempts = the number of failed
+  fetches. Log a warning when an outage starts.'
+- 'Stale: if last_updated stays unchanged for longer than 3x the poll interval, write
+  one gaps row with reason stale_feed starting at the last snapshot_ts. Write one
+  row per stale episode, not one per poll.'
+- 'Fix (1) from the T-0006 review: storage dedupes gaps on (feed, gap_start) and raises
+  DuplicateSnapshotError. Gap writes must never crash the loop. Catch the error, and
+  design the bookkeeping so that a stale episode followed by an outage, with no new
+  snapshot in between, does not produce a colliding key. Choose a strategy (merge,
+  skip, or start the second gap at the first failed attempt time) and record it as
+  an assumption.'
+- 'Fix (5): when a recovered fetch has last_updated == the pre-outage snapshot_ts,
+  do not write a zero-length gap (gap_start == gap_end). Skip it and log it.'
+- 'Tests with MockTransport + FakeClock + a deterministic backoff_factory: (1) 503
+  for N polls -> exactly one fetch_error gap with correct bounds and attempts, and
+  the recorded sleeps grow per backoff (e.g. 120/240/480 with an upper-bound RNG);
+  (2) last_updated fixed for more than 3 polls -> exactly one stale_feed row with
+  the right gap_start; (3) stale-then-outage sequence -> no exception, and both episodes
+  are recorded or merged per your documented strategy; (4) outage still open at shutdown
+  -> the gap is flushed; (5) recovery with an unchanged last_updated -> no zero-length
+  gap; (6) the warning log during an outage contains no fixture bike_id (caplog).
+  Keep the T-0026 retry-floor tests in test_collector_loop.py green.'
+created: 2026-10-02T12:26:59+0200
+max_diff_lines: 400
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0025
+project: berlin-bike-data
+charter_goal: G1
+roadmap_ref: M1
+title: 'Collector part 3 (rework of parked T-0006): fetch_error and stale_feed gap
+  rows with backoff, collision-safe gap writes'
+why: The G1 definition of done needs a test that simulates a feed outage and proves
+  that gap rows are written and backoff is applied. Outages must become explicit gap
+  rows, never silent holes, and a gap-key collision in storage must never kill the
+  long-running loop. Both were blocking findings in the T-0006 review.
+acceptance:
+- uv run pytest -q tests/test_collector_gaps.py
+- uv run pytest -q
+allowed_paths:
+- src/berlinbikes/collector.py
+- tests/test_collector_gaps.py
+- tests/helpers/**
+protected_paths:
+- docs/CHARTER.md
+- LICENSE
+- README.md
+- tests/fixtures/**
+- '*.sql'
+- '*.sh'
+- '*.rb'
+- analysis/**
+- nyct2010_15b/**
+- taxi_zones/**
+- data/**
+- pyproject.toml
+- uv.lock
+- src/berlinbikes/storage.py
+- src/berlinbikes/schemas.py
+rank: 1
+merged_sha: 71a287b
+merged_at: 2026-10-02T16:55:04+0200

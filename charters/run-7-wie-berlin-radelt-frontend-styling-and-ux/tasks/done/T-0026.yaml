@@ -1,0 +1,139 @@
+depends_on:
+- T-0025
+- T-0024
+new_tests_required: true
+attempts: 1
+notes:
+- 'Default selection = what map.js already picks: the first station of profiles_payload''s
+  sorted list, weekday 0, and a MAP_DEFAULT_HOUR = 8 constant in charts.py. Reuse
+  profiles_payload. Do not compute anything new.'
+- 'Add a charts.py function that turns one 7x24 curve plus a weekday and an hour into
+  the same Axes/Headline structure the other charts use (build_axes, unit axis titles
+  from i18n, gridlines, a marker and headline at the chosen hour). Render it with
+  the _chart.html macros into #profile-chart, and fill #profile-table''s tbody on
+  the server.'
+- 'Server-render every station and Ortsteil as an <option> with the default selected.
+  map.js must keep working on top of the pre-filled markup: clear it before re-rendering,
+  and do not add duplicate options.'
+- Below 14 days the map page shows the not-enough-data macro from T-0025 instead of
+  the curve.
+- 'CSS: at a min-width breakpoint, put .map and the profile figure side by side in
+  a grid. Below the breakpoint, stack them. Use tokens only, no fixed px widths outside
+  media queries.'
+- Make sure the map-page SVG passes the G2 conventions (tests/helpers/svg.py assert_axes_conventions),
+  and add a test that checks it in both languages and that the table has 24 filled
+  rows.
+- 'Screenshots: copy the built map.html with the unpkg Leaflet <link>/<script> lines
+  removed into site-out/shots/, then shoot it at 360px and 1280px, light and dark.
+  Never load the real tile server.'
+- "attempt 1: reviewer said revise: First review. The diff serves G4/M4 and stays\
+  \ within allowed_paths. It reuses profiles_payload, build_axes, _make_headline and\
+  \ the _chart.html macros. All three are server-rendered: every option (with the\
+  \ default selected), the G2-conformant curve with an 8:00 headline, and 24 filled\
+  \ table rows. I checked the synthetic build myself: there are 6 y ticks, 7 x ticks,\
+  \ titles with units, and in both languages no text boxes overlap. Below the 14-day\
+  \ guard the page falls back to the not-enough-data macro, and map.js returns early\
+  \ in that case. The tests are mostly meaningful. They compare the option lists and\
+  \ table cells against profiles_payload, run assert_axes_conventions in both languages,\
+  \ test the chart function including a curve with gaps, and cover the empty-data\
+  \ page. I found no security or dependency risk. Two blocking items remain: the missing\
+  \ overlap test required by lesson 10, and the incomplete screenshot check required\
+  \ by the charter. I could not check the visuals myself because the guard blocks\
+  \ reading /tmp/shots.\nBlocking, fix all of these:\n  1. tests/test_site_map.py:\
+  \ the new map-page chart adds a headline label (\"10 Räder um 8:00\" / \"10 bikes\
+  \ at 8:00\") to an SVG that also has x and y tick labels, but no test checks that\
+  \ these text boxes stay apart. Lesson 10 requires such a test for any chart text\
+  \ that is placed or moved. If a station's 8:00 value sits near a y tick or the plot\
+  \ top, a regression could put the label on top of a tick and no test would catch\
+  \ it. I checked the synthetic build myself and found no overlap today. Add a test,\
+  \ parametrized over map.html and map.en.html, that uses the existing helpers: take\
+  \ chart_elements from the '<svg id=\"profile-chart\"' slice, pass them to text_boxes(...,\
+  \ CHART_FONT_SIZE, HEADLINE_CHAR_WIDTH), then call assert_no_overlaps_and_inside\
+  \ with the viewBox width and height parsed from map_chart.view_box.\n  2. Charter\
+  \ constraint 'Every visual task checks its pages at 360px and 1280px, in light and\
+  \ dark mode', plus the task's screenshot note: the worker says it shot only 1280\
+  \ light and 360 dark. It did not shoot 360 light, 1280 dark or the English page.\
+  \ This change adds a new grid layout and a new chart, so all four shots are required.\
+  \ I tried to verify them but could not: the guard blocks reading /tmp/shots and\
+  \ site-out is read-only for me. Build both a synthetic-data site and an empty-data\
+  \ site. Copy map.html with the unpkg lines removed into site-out/shots/. Shoot it\
+  \ at 360 and 1280, light and dark, and open every PNG. Check that the curve stacks\
+  \ below the map at 360 and sits beside it at 1280, that axis text is legible and\
+  \ inside the figure, and that the not-enough-data state looks finished. Record the\
+  \ result in the commit body."
+- 'attempt 1 handoff from the worker:
+
+  T-0026 done: server-rendered map page, JS rebuilds selects, CSS grid, tests in test_site_map.py.
+  Run: env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_map.py tests/test_site_charts.py
+  tests/test_site_layout.py'
+created: 2026-10-11T16:26:27+0200
+max_diff_lines: 500
+timeout_min: 90
+max_turns: 70
+status: done
+id: T-0026
+project: berlin-bike-data
+charter_goal: G4
+roadmap_ref: M4
+title: 'Map page without JS: server-rendered station/Ortsteil options and a default-selection
+  weekday curve with G2 axes and its table, beside the map on wide screens'
+why: G4's definition of done says the map page works without JS, with the select and
+  a server-rendered curve or table for a default selection. Today both selects contain
+  only '–' and the curve and table are empty until map.js loads. G4 also asks for
+  the curve to use the same axes as G2, to mark the visitor's hour, and to sit beside
+  the map on wide screens and below it on phones.
+acceptance:
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_map.py tests/test_site_charts.py
+  tests/test_site_layout.py
+- test -z "$(git status --porcelain)"
+allowed_paths:
+- src/berlinbikes/site/charts.py
+- src/berlinbikes/site/builder.py
+- src/berlinbikes/site/profiles.py
+- src/berlinbikes/site/templates/map.html
+- src/berlinbikes/site/templates/_chart.html
+- src/berlinbikes/site/i18n.py
+- src/berlinbikes/site/static/site.css
+- src/berlinbikes/site/static/map.js
+- tests/test_site_map.py
+- tests/test_site_charts.py
+- tests/helpers/svg.py
+protected_paths:
+- src/berlinbikes/analysis/**
+- src/berlinbikes/collector.py
+- src/berlinbikes/gbfs.py
+- src/berlinbikes/weather.py
+- src/berlinbikes/storage.py
+- src/berlinbikes/cells.py
+- src/berlinbikes/site/templates/impressum.html
+- src/berlinbikes/site/templates/datenschutz.html
+- Dockerfile
+- deploy/**
+- tests/__pycache__/**
+- tests/helpers/__pycache__/**
+rank: 4
+prior_blocking:
+- 'tests/test_site_map.py: the new map-page chart adds a headline label ("10 Räder
+  um 8:00" / "10 bikes at 8:00") to an SVG that also has x and y tick labels, but
+  no test checks that these text boxes stay apart. Lesson 10 requires such a test
+  for any chart text that is placed or moved. If a station''s 8:00 value sits near
+  a y tick or the plot top, a regression could put the label on top of a tick and
+  no test would catch it. I checked the synthetic build myself and found no overlap
+  today. Add a test, parametrized over map.html and map.en.html, that uses the existing
+  helpers: take chart_elements from the ''<svg id="profile-chart"'' slice, pass them
+  to text_boxes(..., CHART_FONT_SIZE, HEADLINE_CHAR_WIDTH), then call assert_no_overlaps_and_inside
+  with the viewBox width and height parsed from map_chart.view_box.'
+- 'Charter constraint ''Every visual task checks its pages at 360px and 1280px, in
+  light and dark mode'', plus the task''s screenshot note: the worker says it shot
+  only 1280 light and 360 dark. It did not shoot 360 light, 1280 dark or the English
+  page. This change adds a new grid layout and a new chart, so all four shots are
+  required. I tried to verify them but could not: the guard blocks reading /tmp/shots
+  and site-out is read-only for me. Build both a synthetic-data site and an empty-data
+  site. Copy map.html with the unpkg lines removed into site-out/shots/. Shoot it
+  at 360 and 1280, light and dark, and open every PNG. Check that the curve stacks
+  below the map at 360 and sits beside it at 1280, that axis text is legible and inside
+  the figure, and that the not-enough-data state looks finished. Record the result
+  in the commit body.'
+saved_attempt: 6c08a17
+merged_sha: 2e965dc
+merged_at: 2026-10-11T19:39:16+0200

@@ -1,0 +1,60 @@
+depends_on:
+- T-0128
+- T-0129
+new_tests_required: false
+attempts: 0
+notes:
+- Append rows only, using the existing table format `| source | followup | decision
+  | reason |`. Do not rewrite existing rows.
+- 'T-0124: the query-params worker followup, the reviewer''s G5 note, the chained-conditional
+  note and the unused-commute note are each `done | T-0128`.'
+- 'T-0126: the stop-row exact-match note and the translated-string note are `done
+  | T-0129`. The tag-strip comment note is also `done | T-0129`.'
+- 'T-0079, T-0102, T-0116, T-0119, T-0121 and T-0125 ledger-format nits (one row per
+  followup, Source-kind column, ''scheduled'' vs ''done'', ''here'' wording, near-duplicate
+  and multi-source rows, thin reasons, ''no change'' vocabulary): decline each with
+  a one-line reason. The ledger is append-only, and the done/declined vocabulary is
+  the one the charter''s G5 asks for. Target tasks are marked done only once merged.'
+- 'T-0121 (worker and reviewer): line 90 conflicts with the later done rows for T-0107
+  and T-0045. Append one superseding row saying that the later `done | T-0107` and
+  `done | T-0045` rows replace the line-90 decline for those two T-0111 followups.'
+- 'T-0116 (reviewer) on the T-0103 tighter-HAFAS-check reason: append a row that gives
+  the real reason. T-0109 already asserts the exact commute titles on /today, so a
+  stricter HAFAS call count adds no coverage the feature needs.'
+- No code or test changes.
+created: 2026-11-09T23:44:23+0100
+max_diff_lines: 80
+timeout_min: 20
+max_turns: 30
+status: ready
+id: T-0130
+project: mein-pendel
+charter_goal: G5
+roadmap_ref: M5
+title: Record one-line decisions for the T-0124 and T-0126 followups and the decision-ledger
+  nits from T-0079, T-0102, T-0116, T-0119, T-0121 and T-0125
+why: 'G5: every followup raised in this run needs a done or declined decision. The
+  followups from T-0124 and T-0126, and the ledger-format nits that reviewers left
+  on T-0079, T-0102, T-0116, T-0119, T-0121 and T-0125, have no row in docs/followup-decisions.md
+  yet.'
+acceptance:
+- grep -qE '^\| T-0124 \|' docs/followup-decisions.md
+- grep -qE '^\| T-0126 \|' docs/followup-decisions.md
+- grep -qE '^\| T-0079 \|' docs/followup-decisions.md
+- grep -qE '^\| T-0102 \|' docs/followup-decisions.md
+- grep -qE '^\| T-0116 \|' docs/followup-decisions.md
+- grep -qE '^\| T-0119 \|' docs/followup-decisions.md
+- grep -qE '^\| T-0121 \|' docs/followup-decisions.md
+- grep -qE '^\| T-0125 \|' docs/followup-decisions.md
+- uv run pytest -q
+allowed_paths:
+- docs/followup-decisions.md
+protected_paths:
+- src/**
+- tests/**
+- docs/CHARTER.md
+- Dockerfile
+- deploy/**
+- pyproject.toml
+- uv.lock
+rank: 28

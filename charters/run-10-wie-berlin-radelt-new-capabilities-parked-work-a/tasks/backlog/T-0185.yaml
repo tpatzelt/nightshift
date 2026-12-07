@@ -1,0 +1,44 @@
+depends_on:
+- T-0184
+new_tests_required: true
+attempts: 0
+notes:
+- 'Keep the table as a horizontal scroll region. Only the caption has to stay readable.
+  A candidate fix is to add ''position: sticky; left: 0; max-width: calc(100vw - 2
+  * var(--space-4))'' to the existing ''details > table caption'' rule. Use no px
+  widths outside media queries (test_css_has_no_fixed_px_widths_outside_media_queries).'
+- Add test_caption_stays_in_viewport, which asserts the new declarations on that rule
+  (strip comments first), with a message. Do not loosen test_css_aligns_captions_of_tables_inside_details_to_the_start.
+- Confirm the fix by eye. Take viewport shots of the open net-flow table on index.html
+  and index.en.html at 360, light and dark, d28, with a script copy that opens the
+  details, plus 1280 shots of the same section. Report what you saw. Built copies
+  with scripts are never committed.
+created: 2026-11-11T06:11:38+0100
+max_diff_lines: 60
+timeout_min: 40
+max_turns: 50
+status: ready
+id: T-0185
+project: berlin-bike-data
+charter_goal: G3
+roadmap_ref: M3
+title: 'index.html and index.en.html, 360px, light and dark, with data: the net-flow
+  values table''s caption is cut at the right edge when the details are open; keep
+  it inside the viewport'
+why: 'G3 lists overflow. T-0160''s worker found that the net-flow table is wider than
+  360px, which is intended because it is a scroll region, but its caption is as wide
+  as the table and runs off screen. ''details > table caption { display: block }''
+  makes the caption span the table''s full scroll width.'
+acceptance:
+- PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_layout.py -k "captions_of_tables_inside_details
+  or caption_stays_in_viewport"
+allowed_paths:
+- src/berlinbikes/site/static/site.css
+- tests/test_site_layout.py
+protected_paths:
+- src/berlinbikes/analysis/**
+- src/berlinbikes/site/templates/**
+- deploy/**
+- Dockerfile
+- .github/**
+rank: 5

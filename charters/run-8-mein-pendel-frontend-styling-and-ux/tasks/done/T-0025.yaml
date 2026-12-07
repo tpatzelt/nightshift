@@ -1,0 +1,44 @@
+depends_on: []
+new_tests_required: false
+attempts: 0
+notes:
+- 'tests/test_web_commutes.py: replace sqlite_ids with a module-level @contextlib.contextmanager
+  (import contextlib at the top), or a plain helper that returns the ids. Make _card_slices
+  cut each card at the next card start or at ''</ul>'', not at the first ''</li>''.'
+- 'tests/test_web_notifications.py: split test_test_result_appears_only_in_its_channel_card
+  into a success test and an error test that keep all of the current assertions. Near
+  line 617, assert the <ol> match is not None before calling .group(0). Add a short
+  comment explaining why the Telegram ''<form'' assertion holds, which is that no
+  link URL has been created yet in this fixture.'
+- Every assertion that exists today must remain. Change tests only.
+created: 2026-10-12T17:19:16+0200
+max_diff_lines: 160
+timeout_min: 30
+max_turns: 45
+status: done
+id: T-0025
+project: mein-pendel
+charter_goal: G4
+roadmap_ref: M4
+title: 'Tidy G4 test helpers: module-level commute-id helper, sturdier card slicing,
+  split notification result test, assert regex matches'
+why: 'G4 idle work (tests). Reviewer followups on T-0020, T-0021 and T-0022: sqlite_ids
+  builds a context manager inside a function; _card_slices cuts at the first </li>,
+  which breaks on nested lists; test_test_result_appears_only_in_its_channel_card
+  mixes the success and error paths; and an re.search(...).group(0) in test_web_notifications.py
+  has no None check.'
+acceptance:
+- uv run pytest -q tests/test_web_commutes.py tests/test_web_notifications.py
+- uv run pytest -q
+allowed_paths:
+- tests/test_web_commutes.py
+- tests/test_web_notifications.py
+protected_paths:
+- src/**
+- tests/test_design.py
+- tests/test_web_a11y.py
+- Dockerfile
+- deploy/**
+- docs/CHARTER.md
+merged_sha: f2de9fc
+merged_at: 2026-10-12T17:21:52+0200

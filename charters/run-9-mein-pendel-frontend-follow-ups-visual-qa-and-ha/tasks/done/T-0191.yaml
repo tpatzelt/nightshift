@@ -1,0 +1,52 @@
+depends_on: []
+new_tests_required: true
+attempts: 0
+notes:
+- In tests/test_design.py, add test_muted_text_on_surface_meets_contrast_in_light_and_dark_mode.
+  Reuse _contrast_ratio, _tokens, _root_block and _dark_block, and assert ratio >=
+  4.5 for --color-muted on --color-surface and on --color-bg in each mode, with a
+  message naming the mode and the token pair. This extends the file and weakens nothing.
+- If the test fails on the current tokens, report blocked and give the measured ratio.
+  Do not edit src/ in this task.
+- 'In docs/visual-qa/defects.md, move the ''Alert text is small and mid-grey'' row
+  to a decision: give the measured ratios for both modes, say it passes WCAG AA, and
+  keep the size as is (a design-token choice). Cite the new test.'
+- 'Add a row or decision for the orphan word (''15.'' de, ''platform 15.'' en) at
+  1280 on today-alerts: accepted, because it is natural text wrapping and not a defect.
+  Name T-0180 as its source.'
+- No screenshots are needed. Say so in the report.
+created: 2026-11-10T10:10:43+0100
+max_diff_lines: 120
+timeout_min: 25
+max_turns: 45
+status: done
+id: T-0191
+project: mein-pendel
+charter_goal: G1
+roadmap_ref: M1
+title: 'Decide the T-0180 ''faint alert text'' and ''orphan word at 1280'' defects
+  on today-alerts: pin --color-muted on --color-surface at 4.5:1 or more in light
+  and dark, and record both decisions in defects.md'
+why: 'T-0180 filed the recent-alerts text (--font-size-small, --color-muted, on the
+  --color-surface card) as possibly too faint and asked for the ratio to be measured
+  before anything changes. By the tokens, #555555 on #f2f2f2 and #a8a8a8 on #1e1e1e
+  both look well above AA, but no test pins muted text on the card surface. G1 needs
+  a merged fix or a recorded decision for every defect it finds, including the orphan
+  word ''15.'' / ''platform 15.'' at 1280.'
+acceptance:
+- uv run pytest -q tests/test_design.py -k muted_on_surface
+- grep -q 'T-0191' docs/visual-qa/defects.md
+- uv run pytest -q
+allowed_paths:
+- tests/test_design.py
+- docs/visual-qa/defects.md
+- docs/visual-qa/today.md
+protected_paths:
+- src/**
+- tests/test_web_a11y.py
+- tests/fixtures/**
+- deploy/**
+- Dockerfile
+rank: 2
+merged_sha: 77d8ec0
+merged_at: 2026-11-10T10:17:22+0100

@@ -1,0 +1,39 @@
+depends_on: []
+new_tests_required: false
+attempts: 0
+notes:
+- Tests only, no visual change. No screenshots are needed; say so in the commit body.
+- Confirm that the module-level `from berlinbikes.site.charts import (...)` block
+  already imports both names before you delete line 300. If one is missing, add it
+  to that block instead.
+- Run only tests/test_site_weather.py, then the full suite once (lesson 4).
+created: 2026-10-12T06:44:10+0200
+max_diff_lines: 20
+timeout_min: 60
+max_turns: 30
+status: done
+id: T-0066
+project: berlin-bike-data
+charter_goal: G2
+roadmap_ref: M2
+title: 'Weather chart test: drop the redundant in-function import in test_missing_bucket_marks_only_the_present_one'
+why: 'G2''s weather chart tests pin the axis and label conventions. tests/test_site_weather.py:300
+  imports `_weather_kind_chart` and `build_axes` inside a test, even though the module
+  already imports both at the top (lesson 7: remove imports a test does not need).
+  The T-0061 worker and reviewer both flagged it.'
+acceptance:
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_weather.py
+- test -z "$(git status --porcelain)"
+allowed_paths:
+- tests/test_site_weather.py
+protected_paths:
+- src/**
+- deploy/**
+- Dockerfile
+- pyproject.toml
+- uv.lock
+- '**/__pycache__/**'
+- '**/*.pyc'
+rank: 3
+merged_sha: 808a218
+merged_at: 2026-10-12T06:56:08+0200

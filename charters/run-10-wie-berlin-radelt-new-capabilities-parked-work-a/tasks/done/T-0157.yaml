@@ -1,0 +1,95 @@
+depends_on: []
+new_tests_required: true
+attempts: 1
+notes:
+- Start from T-0151's saved commits. Check what they already do before you add anything.
+- Each <td> in an .open-data-schema table gets role=cell and a data-label taken from
+  t('opendata.col.name'|'opendata.col.type'|'opendata.col.meaning'), the same way
+  the .sources-table cells get theirs. Add no new strings.
+- 'In the existing @media (max-width: 47.99em) block, add the .open-data-schema table
+  selectors to the .sources-table selector list. Share the rules; do not write a near-duplicate
+  block. Outside the media query, leave the 1280px layout alone.'
+- Write a test with html.parser that checks every schema <td> on methodology.html
+  and methodology.en.html (synthetic build) carries the data-label equal to STRINGS[key][lang]
+  for its column. Write a CSS test, using _site_css(empty_site) with comments stripped,
+  that checks the phone media block sets display:block on the schema table cells.
+- 'Screenshots: after the final commit, shoot methodology.html and methodology.en.html
+  with data at 360px and 1280px, light and dark. Use viewport shots (`--height 800`,
+  no --full-page) scrolled to #open-data, or open the page with the hash #open-data-station_reliability,
+  so the text is readable. Open every PNG and list which ones you opened.'
+- "attempt 1: reviewer said revise: The change fits the G3/M3 task. The CSS shares\
+  \ the existing .sources-table phone rules through one selector list, with no near-duplicate\
+  \ block, and the 1280px rules are untouched apart from the shared base selectors.\
+  \ Each schema td gets role=cell and a data-label from the existing opendata.col.*\
+  \ strings, with no new strings. The new html.parser test compares the labels against\
+  \ STRINGS[key][lang] for both pages and would fail if the change were reverted,\
+  \ and so would the CSS test. I could not check the screenshots myself. The guard\
+  \ blocks reading /tmp/shots, and writing to site-out/ under /work would break my\
+  \ read-only role. So I rely on the worker's report that all 8 PNGs were opened,\
+  \ plus my reading of the CSS, which looks right: in the phone block, `details >\
+  \ table.open-data-table` overrides `overflow-x:auto` with `visible`. The one blocking\
+  \ item is a one-line fix: a stray, unused append in the sources-table parser that\
+  \ the worker's summary describes as a role check.\nBlocking, fix all of these:\n\
+  \  1. tests/test_site_methodology.py, `_SourcesTable.handle_starttag` (about line\
+  \ 80): the line added by this diff, `self.roles.append(attrs.get(\"role\"))`, puts\
+  \ a bare string into `self.roles`, which is typed and used as a list of `(tag, role)`\
+  \ tuples. Line 75 already records `(\"td\", role)` for every td. No test reads the\
+  \ new entry. `test_sources_table_has_explicit_aria_table_roles` filters it out by\
+  \ accident, because `\"cell\"[0]` is `\"c\"`, which is not in `expected`. If a sources\
+  \ td ever lost its role, `None[0]` would raise a TypeError before the role assertion's\
+  \ clear message is reached. The worker reports this as 'extended the data-label\
+  \ test to check roles', but it checks nothing, and it is unused code, which breaks\
+  \ lesson 13. Delete that line. The role=cell check on schema cells already lives\
+  \ in `_OpenDataLabels` / `test_every_open_data_td_has_its_column_label`."
+- 'attempt 1 handoff from the worker:
+
+  T-0157 done: shared sources-table/open-data-table phone rules, role=cell, tests.
+  Acceptance passes (121).'
+created: 2026-11-11T01:02:21+0100
+max_diff_lines: 250
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0157
+project: berlin-bike-data
+charter_goal: G3
+roadmap_ref: M3
+title: 'methodology.html and methodology.en.html, 360px, light and dark, with data:
+  stack the open-data schema table cells as labelled lines so the Bedeutung/Meaning
+  column stays on screen (re-issue of T-0151)'
+why: G3 found a defect at 360px, light and dark, with data. The .open-data-schema
+  tables on the methodology page scroll sideways, so the Bedeutung/Meaning column
+  ends up narrow and partly off screen. The .sources-table above them already stacks
+  each row into labelled lines on phones, and the schema tables need the same treatment.
+  T-0151 parked only because the reviewer returned no usable JSON. Its saved commits
+  are the starting point.
+acceptance:
+- uv run pytest -q tests/test_site_layout.py tests/test_site_methodology.py
+allowed_paths:
+- src/berlinbikes/site/static/site.css
+- src/berlinbikes/site/templates/methodology.html
+- tests/test_site_layout.py
+- tests/test_site_methodology.py
+protected_paths:
+- src/berlinbikes/collector.py
+- src/berlinbikes/analysis/**
+- src/berlinbikes/site/i18n.py
+- deploy/**
+- Dockerfile
+- '**/__pycache__/**'
+continue_from: T-0151
+rank: 1
+prior_blocking:
+- 'tests/test_site_methodology.py, `_SourcesTable.handle_starttag` (about line 80):
+  the line added by this diff, `self.roles.append(attrs.get("role"))`, puts a bare
+  string into `self.roles`, which is typed and used as a list of `(tag, role)` tuples.
+  Line 75 already records `("td", role)` for every td. No test reads the new entry.
+  `test_sources_table_has_explicit_aria_table_roles` filters it out by accident, because
+  `"cell"[0]` is `"c"`, which is not in `expected`. If a sources td ever lost its
+  role, `None[0]` would raise a TypeError before the role assertion''s clear message
+  is reached. The worker reports this as ''extended the data-label test to check roles'',
+  but it checks nothing, and it is unused code, which breaks lesson 13. Delete that
+  line. The role=cell check on schema cells already lives in `_OpenDataLabels` / `test_every_open_data_td_has_its_column_label`.'
+saved_attempt: 5f56a77
+merged_sha: e621a86
+merged_at: 2026-11-11T01:20:48+0100

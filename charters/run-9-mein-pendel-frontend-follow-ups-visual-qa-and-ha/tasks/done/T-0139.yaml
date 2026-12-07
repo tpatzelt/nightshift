@@ -1,0 +1,46 @@
+depends_on:
+- T-0138
+new_tests_required: true
+attempts: 0
+notes:
+- In the /today handler, a commute with is_skipped_on(today) and skipped_until > today
+  gets the inactive status item with the text 'Ausgesetzt bis {date}' / 'Skipped until
+  {date}', using _skip_date_text from T-0138 and the i18n keys T-0138 added. A one-day
+  skip keeps t('today_skipped').
+- 'Tests named test_today_skip_until_*, parametrized over de and en, assert for that
+  lang only: the exact text inside the skipped commute''s own card, data-status inactive
+  on that card, and zero HAFAS requests when it is the only commute (reuse the recording
+  client helper in the file).'
+created: 2026-11-10T00:51:46+0100
+max_diff_lines: 200
+timeout_min: 30
+max_turns: 40
+status: done
+id: T-0139
+project: mein-pendel
+charter_goal: G6
+roadmap_ref: M9
+title: /today shows a commute skipped until a later date as 'Ausgesetzt bis …' / 'Skipped
+  until …', de and en
+why: 'M9: on /today a rider should see until when a commute stays silent, not just
+  ''Heute ausgesetzt''.'
+acceptance:
+- uv run pytest -q
+- uv run pytest -q tests/test_web_skip_today.py -k today_skip_until
+allowed_paths:
+- src/pendel/app.py
+- src/pendel/i18n.py
+- src/pendel/templates/today.html
+- tests/test_web_skip_today.py
+protected_paths:
+- docs/CHARTER.md
+- src/pendel/migrations/**
+- tests/test_design.py
+- tests/test_web_a11y.py
+- Dockerfile
+- deploy/**
+- pyproject.toml
+- uv.lock
+rank: 3
+merged_sha: 63f12c6
+merged_at: 2026-11-10T01:06:37+0100

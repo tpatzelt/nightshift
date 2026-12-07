@@ -1,0 +1,97 @@
+depends_on:
+- T-0052
+- T-0053
+- T-0057
+- T-0071
+- T-0076
+new_tests_required: true
+attempts: 1
+notes:
+- Add a shared `status` class next to `status-<name>` on the badges in today.html
+  and commutes.html. Move the shared display, padding and border declarations into
+  `.status`, keep only the colours in each `.status-<name>` rule, and replace `.card
+  [class^="status-"]` with `.card .status`.
+- Update the tests that pin `class="status-..."` (in tests/test_design.py, tests/test_web_today.py
+  and tests/test_web_commutes.py) to the new exact class string. Keep them exact,
+  never looser (lessons 4 and 6).
+- Add tests/test_design.py::test_status_styling_does_not_depend_on_class_order. It
+  asserts that no selector in style.css uses `[class^=` and that every status badge
+  in the rendered templates carries the `status` class.
+- 'Visual check: today-board and commutes at 360/1280 × light/dark, in one language,
+  to confirm the badges look unchanged. Report only the shots you opened.'
+- "attempt 1: reviewer said revise: The code is correct. `.status` (0,1,0) holds the\
+  \ shared display, padding and border, and the per-status rules keep only their colours.\
+  \ `.card .status` (0,2,0) still overrides the padding, as the old attribute selector\
+  \ did. `.commute-card .status-paused` has the same specificity and still comes after\
+  \ it, so the compact paused badge keeps winning. No `[class^=` is left, and no JS\
+  \ or other selector depends on the old class string. The updated template assertions\
+  \ are still exact. The new test would fail with the change reverted, because it\
+  \ checks for `[class^=`, the shared rule, the per-status rules not repeating the\
+  \ shared declarations, and every badge carrying the `status` class. All gates pass.\
+  \ I tried to check the badges by eye myself, but I'm read-only and the guard blocks\
+  \ reading PNGs outside /work, so no shots were confirmed. The only blocker is the\
+  \ missing visual check the task and charter require.\nBlocking, fix all of these:\n\
+  \  1. The visual check the task requires was not done, which breaks the task notes\
+  \ and the charter constraint that every visual task checks its pages at 360px and\
+  \ 1280px in light and dark mode and reports what it saw. The worker reports 0 shots\
+  \ rendered and 0 opened. This diff changes style.css: it moves the badge declarations\
+  \ into `.status` and swaps the `.card [class^=\"status-\"]` selector for `.card\
+  \ .status`, so the claim that badges look unchanged has not been checked by eye.\
+  \ Render with `uv run python tests/visual_pages.py .shots/pages`, then run `ns-screenshot`\
+  \ with explicit `.shots/<name>.png` output paths in the worktree (lessons 1 and\
+  \ 4). Cover today-board and commutes-list at 360 and 1280, light and dark, in one\
+  \ language: 8 shots. Open every one and report one line per shot with a detail specific\
+  \ to that shot, plus the count opened vs rendered (lessons 2 and 3)."
+- 'attempt 1 handoff from the worker:
+
+  T-0078 done; all tests pass; no screenshots taken'
+created: 2026-11-09T13:14:14+0100
+max_diff_lines: 250
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0078
+project: mein-pendel
+charter_goal: G3
+roadmap_ref: M3
+title: Status badge styling no longer depends on `status-` being the first class
+why: 'G3: `.card [class^="status-"]` only matches when `status-` starts the class
+  attribute, so adding a class before it silently drops the badge size and weight.
+  The five `.status-*` rules also repeat the same display, padding and border declarations.'
+acceptance:
+- uv run pytest -q
+- uv run pytest -q tests/test_design.py -k status_styling_does_not_depend_on_class_order
+- test -z "$(grep -n 'class^=' src/pendel/static/css/style.css)"
+allowed_paths:
+- src/pendel/static/css/style.css
+- src/pendel/templates/today.html
+- src/pendel/templates/commutes.html
+- tests/test_design.py
+- tests/test_web_today.py
+- tests/test_web_commutes.py
+protected_paths:
+- src/pendel/**/*.py
+- tests/test_web_a11y.py
+- tests/fixtures/**
+- docs/CHARTER.md
+- deploy/**
+- Dockerfile
+- .github/**
+- pyproject.toml
+- uv.lock
+rank: 26
+prior_blocking:
+- 'The visual check the task requires was not done, which breaks the task notes and
+  the charter constraint that every visual task checks its pages at 360px and 1280px
+  in light and dark mode and reports what it saw. The worker reports 0 shots rendered
+  and 0 opened. This diff changes style.css: it moves the badge declarations into
+  `.status` and swaps the `.card [class^="status-"]` selector for `.card .status`,
+  so the claim that badges look unchanged has not been checked by eye. Render with
+  `uv run python tests/visual_pages.py .shots/pages`, then run `ns-screenshot` with
+  explicit `.shots/<name>.png` output paths in the worktree (lessons 1 and 4). Cover
+  today-board and commutes-list at 360 and 1280, light and dark, in one language:
+  8 shots. Open every one and report one line per shot with a detail specific to that
+  shot, plus the count opened vs rendered (lessons 2 and 3).'
+saved_attempt: 9aa3889
+merged_sha: 1fa83df
+merged_at: 2026-11-09T18:51:58+0100

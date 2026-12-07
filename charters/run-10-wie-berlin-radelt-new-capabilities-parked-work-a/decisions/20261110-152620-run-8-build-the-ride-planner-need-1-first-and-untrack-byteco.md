@@ -1,0 +1,12 @@
+# Run 8: build the ride planner (need 1) first, and untrack bytecode before re-checking run 7's parked work
+
+_Recorded 20261110-152620 by the NIGHTSHIFT planner._
+
+## Context
+The charter ranks researched user needs. Need 1, the most wanted, is to plan a ride: pick a station, weekday and time, and get the likelihood of finding a bike, plus nearby stations that usually still have one. Rider surveys name empty stations as the top complaint. The code already has per-station weekday x hour mean curves in profiles.json, and the map page has station/weekday/hour pickers with a URL hash. It has no likelihood and no alternatives, so a user cannot get this outcome today with any number of clicks. On G2, `git log agent/integration` shows 'Finish T-xxxx' merges for most run 7 parked items: T-0002 by T-0012, T-0017 by T-0025, T-0018 by T-0029, T-0019 and T-0009 by T-0020, T-0022 by T-0031 (skip link, favicon, OG, 1200x630 image, pinned by tests/test_site_meta.py), T-0039 by T-0040, T-0053 by T-0055, T-0057 by T-0064, T-0084 by T-0089, T-0085 by T-0090. T-0032 and T-0051 have no matching UI commit. The refs/nightshift/run-7/attempts/ refs are not present in the mounted repo. tests/__pycache__/*.pyc files are still tracked on agent/integration.
+
+## Decision
+Milestone M7 (G1) builds need 1 end to end in five tasks (T-0102 to T-0106): a station_odds metric on existing station_status data, then odds and nearby stations in profiles.json with a pure plan_ride rule, then a server-rendered DE/EN panel on the map pages, then map.js updates, then methodology. Definitions: chance = share of installed full-day snapshots with at least one bike. 'Usually has a bike' = at least 50 %. Alternatives = up to 3 nearest stations within 1000 m. T-0101 untracks the bytecode first, because the charter names it as a park cause. Assumptions: new task ids start at T-0101 so they never collide with run 7's ids. Because the attempt refs are missing, no task uses continue_from. G2 items already merged under a 'Finish' task count as superseded. T-0032 and T-0051 will be checked against the code in a later batch and re-issued or declined with a reason.
+
+## Consequences
+profiles.json grows by about one 7x24 integer grid and a short neighbour list per station, and stays under the existing 3 MB Berlin-scale test. No new dependency, data source or collector change. Need 2 (short-term outlook) is next once M7's exit criteria are met. The G3 screenshot sweep, G4 label-collision tests and G5 test-precision work follow in priority order after M7.

@@ -1,0 +1,63 @@
+depends_on:
+- T-0168
+- T-0169
+new_tests_required: true
+attempts: 0
+notes:
+- 'Add db.set_skip_range_all(conn, user_id, start, end) -> int next to set_skip_range
+  in src/pendel/db.py. It runs one UPDATE that sets skipped_on=start and skipped_until=end
+  WHERE user_id = ? AND paused = 0, and returns the number of rows changed. It overwrites
+  any existing per-card skip on those rows. That is a recorded planner assumption:
+  the date the rider just picked wins.'
+- Add @app.post('/commutes/skip-all') in src/pendel/app.py. Register it ABOVE @app.post('/commutes/{commute_id}').
+  Otherwise Starlette matches the parametrised route first and the request fails with
+  422. Parse the body the way commute_skip_until does (field 'until', YYYY-MM-DD,
+  today..today+365 in Europe/Berlin via get_now). On success, redirect 303 to /commutes.
+  On any invalid or missing value, redirect 303 to /commutes?skip_all_error=1 and
+  change nothing. Without a uid cookie, or with a uid that does not exist, redirect
+  303 to /commutes and change nothing.
+- Do not touch the template or i18n here. T-0175 adds the form.
+- 'New file tests/test_web_skip_all.py, with tests whose names contain ''skip_all_route''.
+  Cover: a valid date stores (today, until) on every non-paused commute (assert each
+  row exactly); a paused commute keeps skipped_on/skipped_until unchanged; another
+  user''s commute is untouched; parametrised invalid values ('''', ''x'', yesterday,
+  today+366, ''2026-02-30'') change nothing and redirect to exactly ''/commutes?skip_all_error=1'';
+  no cookie changes nothing. Follow the fixture pattern of tests/test_web_skip_today.py
+  (frozen get_now, PENDEL_DATA_DIR tmp_path).'
+- Add test_set_skip_range_all_* in tests/test_db.py for the return count and the paused
+  exclusion. Give every assert a message (lesson 6).
+created: 2026-11-10T06:02:54+0100
+max_diff_lines: 300
+timeout_min: 40
+max_turns: 60
+status: done
+id: T-0174
+project: mein-pendel
+charter_goal: G6
+roadmap_ref: M12
+title: 'Skip-all storage and route: POST /commutes/skip-all sets today..until on every
+  non-paused commute of the rider, and rejects invalid dates without changing anything'
+why: M12 lets a rider going on holiday silence all their commutes in one step. The
+  backend needs one owner-scoped update over all non-paused commutes, plus a route
+  that validates the date like the per-card skip-until does.
+acceptance:
+- uv run pytest -q
+- uv run pytest -q tests/test_web_skip_all.py -k skip_all_route
+- uv run pytest -q tests/test_db.py -k set_skip_range_all
+allowed_paths:
+- src/pendel/db.py
+- src/pendel/app.py
+- tests/test_web_skip_all.py
+- tests/test_db.py
+protected_paths:
+- src/pendel/migrations/**
+- src/pendel/templates/**
+- src/pendel/i18n.py
+- tests/test_web_a11y.py
+- tests/test_design.py
+- tests/test_web_skip_today.py
+- deploy/**
+- Dockerfile
+rank: 2
+merged_sha: c238715
+merged_at: 2026-11-10T06:12:40+0100

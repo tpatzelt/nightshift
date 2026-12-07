@@ -1,0 +1,49 @@
+depends_on:
+- T-0134
+new_tests_required: true
+attempts: 0
+notes:
+- In test_skip_scenarios_show_exactly_one_skipped_marker, first locate the skipped
+  commute's card (the `<li ... data-commute-id=...>` element or the /today card),
+  then assert the marker count inside it. Also assert that no other card contains
+  it. Keep the exact count.
+- In test_commutes_skipped_marker_is_compact_badge, extend the failure message to
+  say that the regex expects `<p class=...><span aria-hidden="true">⏭</span> text</p>`
+  and may need updating if the template markup changed. Do not loosen the regex.
+- In docs/visual-qa/commutes.md, the two 1280 light rows for 'commutes-list (one commute
+  skipped today)' give 'about 140px' / 'about 120px'. Drop those width figures, keep
+  the rest of each row, and change nothing else. You cannot re-measure without opening
+  shots, and lesson 11 asks you not to leave widths unqualified.
+created: 2026-11-10T00:51:46+0100
+max_diff_lines: 150
+timeout_min: 30
+max_turns: 40
+status: ready
+id: T-0142
+project: mein-pendel
+charter_goal: G4
+roadmap_ref: M4
+title: Scope the skipped-marker visual test to the skipped card, hint at template
+  changes in the compact-badge test's failure message, and say which box the T-0132
+  badge widths measure
+why: 'T-0133 and T-0132 reviewer followups: test_skip_scenarios_show_exactly_one_skipped_marker
+  counts the marker across the whole page, so a stray copy could stand in for the
+  visible one. The badge regex fails with a message that does not say a template change
+  may be the cause. The 1280 QA rows give widths without saying content or border
+  box (lesson 11).'
+acceptance:
+- uv run pytest -q
+- uv run pytest -q tests/test_visual_pages.py -k test_skip_scenarios_show_exactly_one_skipped_marker
+- uv run pytest -q tests/test_web_skip_today.py -k test_commutes_skipped_marker_is_compact_badge
+allowed_paths:
+- tests/test_visual_pages.py
+- tests/test_web_skip_today.py
+- docs/visual-qa/commutes.md
+protected_paths:
+- docs/CHARTER.md
+- src/**
+- Dockerfile
+- deploy/**
+- pyproject.toml
+- uv.lock
+rank: 16

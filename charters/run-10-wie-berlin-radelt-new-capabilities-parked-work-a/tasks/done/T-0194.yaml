@@ -1,0 +1,39 @@
+depends_on: []
+new_tests_required: false
+attempts: 0
+notes:
+- Add `got {p.by_article!r}` / `{c.titles!r}`-style values to the snippet tests' messages.
+  Change no assertion logic.
+- Move the _Progress class above the snippet tests, next to the other HTMLParser subclasses.
+  Make no other restructuring.
+created: 2026-11-11T08:05:40+0100
+max_diff_lines: 80
+timeout_min: 30
+max_turns: 40
+status: done
+id: T-0194
+project: berlin-bike-data
+charter_goal: G5
+roadmap_ref: M5
+title: 'tests/test_site_i18n.py: snippet-test failure messages show the parsed value,
+  and _Progress moves next to the other parser classes'
+why: 'T-0178 reviewer: the _ColumnHeaders and _NotEnoughData snippet tests fail without
+  showing what was parsed (G5: missing failure messages), and _Progress is defined
+  between the tests instead of with the parsers.'
+acceptance:
+- uv run pytest -q tests/test_site_i18n.py
+allowed_paths:
+- tests/test_site_i18n.py
+protected_paths:
+- tests/__pycache__/**
+- tests/helpers/__pycache__/**
+- deploy/**
+- Dockerfile
+- .github/**
+- pyproject.toml
+- uv.lock
+- docs/CHARTER.md
+- src/**
+rank: 13
+merged_sha: bdfb09a
+merged_at: 2026-11-11T08:47:08+0100

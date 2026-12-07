@@ -1,0 +1,92 @@
+depends_on:
+- T-0180
+new_tests_required: true
+attempts: 1
+notes:
+- 'Extend the existing ''.map-controls select, .map-controls input'' rule in site.css
+  with background: var(--bg); color: var(--fg); border: 1px solid var(--border). Add
+  no colour literal outside :root (test_no_color_literal_outside_root_blocks), and
+  add no new token.'
+- Add test_map_controls_use_theme_tokens to tests/test_site_map.py. It must strip
+  CSS comments, find that rule by its selector list, and assert each of the three
+  declarations, with a message.
+- Take ns-screenshot shots of map.html and map.en.html at 360 and 1280 in dark mode
+  with d28, plus one light shot each to confirm nothing regressed. Report what you
+  saw.
+- "attempt 1: reviewer said revise: The CSS change is correct and minimal. It uses\
+  \ the existing --bg, --fg and --border tokens, which the prefers-color-scheme: dark\
+  \ block redefines, and it adds no colour literal and no new token. The new test\
+  \ finds the rule by its selector list after stripping comments, checks all three\
+  \ declarations with failure messages, and would fail if the change were reverted.\
+  \ Both acceptance commands pass. The verdict is revise only because the required\
+  \ screenshot check was skipped, and the worker's reason for skipping does not hold:\
+  \ a site builds from the synthetic dataset in seconds and ns-screenshot works on\
+  \ it. I could not open my own PNGs either, because the sandbox guard blocks reads\
+  \ outside /work and as a read-only reviewer I did not copy them into the repo. So\
+  \ nothing has visually confirmed the change yet, and the worker must take and report\
+  \ these shots. I deleted my temporary build and shots, and the working tree is unchanged.\n\
+  Blocking, fix all of these:\n  1. The visual check that the task notes and the charter\
+  \ require is missing. The notes ask for ns-screenshot shots of map.html and map.en.html\
+  \ at 360px and 1280px in dark mode with d28, plus one light shot of each. The charter\
+  \ says 'Every visual task checks its pages at 360px and 1280px, in light and dark\
+  \ mode, and says in its report what it saw.' The worker skipped all of them because\
+  \ 'no built site exists in this checkout', but a site can be built. I built one\
+  \ in about 3 seconds with `PYTHONDONTWRITEBYTECODE=1 uv run python -c \"from datetime\
+  \ import date; from tests.synthetic import build_dataset; from berlinbikes.site\
+  \ import build_site; build_dataset('<tmp>/data', start_date=date(2026,10,12), days=28);\
+  \ build_site('<tmp>/data', '<tmp>/site', {'name':'X','address':'Y','email':'e@example.com'})\"\
+  `, and ns-screenshot then rendered `<tmp>/site/map.html` and `map.en.html` without\
+  \ error. Build the site to a path outside the repo, or to site-out/, which is not\
+  \ committed. Shoot map.html and map.en.html at 360 and 1280 with --dark, and once\
+  \ each in light. Open every PNG and say in the report what the search input and\
+  \ the selects look like in each shot: background, text and border colour. Lesson\
+  \ 8 applies. Do not commit the screenshots."
+created: 2026-11-11T06:11:38+0100
+max_diff_lines: 60
+timeout_min: 30
+max_turns: 40
+status: done
+id: T-0181
+project: berlin-bike-data
+charter_goal: G3
+roadmap_ref: M3
+title: 'map.html and map.en.html, 360px and 1280px, dark, both data states: the search
+  input and the selects stay white boxes; give them theme-token colours'
+why: G3 lists contrast and token use. T-0162 found that the form controls on the map
+  page keep the browser's light styling in dark mode. site.css styles .map-controls
+  select/input with font only, so they ignore --bg, --fg and --border.
+acceptance:
+- PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_map.py -k map_controls_use_theme_tokens
+- PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_layout.py -k "color_literal
+  or dark_block or theme_tokens"
+allowed_paths:
+- src/berlinbikes/site/static/site.css
+- tests/test_site_map.py
+protected_paths:
+- src/berlinbikes/analysis/**
+- src/berlinbikes/site/templates/**
+- tests/test_site_layout.py
+- tests/test_site_contrast.py
+- deploy/**
+- Dockerfile
+- .github/**
+rank: 2
+prior_blocking:
+- 'The visual check that the task notes and the charter require is missing. The notes
+  ask for ns-screenshot shots of map.html and map.en.html at 360px and 1280px in dark
+  mode with d28, plus one light shot of each. The charter says ''Every visual task
+  checks its pages at 360px and 1280px, in light and dark mode, and says in its report
+  what it saw.'' The worker skipped all of them because ''no built site exists in
+  this checkout'', but a site can be built. I built one in about 3 seconds with `PYTHONDONTWRITEBYTECODE=1
+  uv run python -c "from datetime import date; from tests.synthetic import build_dataset;
+  from berlinbikes.site import build_site; build_dataset(''<tmp>/data'', start_date=date(2026,10,12),
+  days=28); build_site(''<tmp>/data'', ''<tmp>/site'', {''name'':''X'',''address'':''Y'',''email'':''e@example.com''})"`,
+  and ns-screenshot then rendered `<tmp>/site/map.html` and `map.en.html` without
+  error. Build the site to a path outside the repo, or to site-out/, which is not
+  committed. Shoot map.html and map.en.html at 360 and 1280 with --dark, and once
+  each in light. Open every PNG and say in the report what the search input and the
+  selects look like in each shot: background, text and border colour. Lesson 8 applies.
+  Do not commit the screenshots.'
+saved_attempt: ae547dd
+merged_sha: 825dc3c
+merged_at: 2026-11-11T06:47:40+0100

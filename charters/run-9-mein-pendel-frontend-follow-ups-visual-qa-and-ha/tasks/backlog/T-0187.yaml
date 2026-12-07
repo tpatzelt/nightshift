@@ -1,0 +1,40 @@
+depends_on: []
+new_tests_required: false
+attempts: 0
+notes:
+- Assert that the bottom part equals 'calc(var(--space-3) - var(--space-1))' after
+  collapsing whitespace, and give the assert a message naming the selector and the
+  16px intent.
+- Only append the test name to the T-0181 row's evidence column in defects.md. Change
+  nothing else there.
+created: 2026-11-10T10:07:12+0100
+max_diff_lines: 80
+timeout_min: 30
+max_turns: 40
+status: ready
+id: T-0187
+project: mein-pendel
+charter_goal: G4
+roadmap_ref: M4
+title: Pin the skip-form error bottom margin to exactly calc(var(--space-3) - var(--space-1))
+  and cite the test in the T-0181 defects row
+why: The T-0181 reviewer found that test_skip_form_error_has_token_bottom_margin_before_button
+  accepts any --space token, so var(--space-1) (8px total) would pass even though
+  the intent is 16px. The T-0181 defects.md row also omits the test name that the
+  other fixed rows cite.
+acceptance:
+- uv run pytest -q tests/test_design.py -k test_skip_form_error_has_token_bottom_margin_before_button
+- uv run pytest -q
+- grep -q 'test_skip_form_error_has_token_bottom_margin_before_button' docs/visual-qa/defects.md
+allowed_paths:
+- tests/test_design.py
+- docs/visual-qa/defects.md
+protected_paths:
+- src/**
+- deploy/**
+- Dockerfile
+- docs/CHARTER.md
+- pyproject.toml
+- uv.lock
+- tests/test_web_a11y.py
+rank: 22

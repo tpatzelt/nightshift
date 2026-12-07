@@ -1,0 +1,40 @@
+depends_on:
+- T-0157
+new_tests_required: true
+attempts: 0
+notes:
+- 'In tracker.process, select label too: commute_name = label if label else the existing
+  ''origin → destination'' or ''''.'
+- 'Tests with faked channels only (never contact Telegram or ntfy): a named commute''s
+  disruption message and resolved message both contain the name and do not contain
+  the route; an unnamed commute''s messages are unchanged. Assert exact substrings
+  with failure messages.'
+created: 2026-11-10T04:47:50+0100
+max_diff_lines: 150
+timeout_min: 30
+max_turns: 40
+status: done
+id: T-0160
+project: mein-pendel
+charter_goal: G6
+roadmap_ref: M11
+title: Disruption and resolved messages for a named commute use the name in place
+  of 'origin → destination'
+why: 'M11: lock-screen alerts with two long Berlin stop names are hard to read. A
+  rider who named the commute ''Arbeit'' should see ''Arbeit'' in the Telegram or
+  ntfy message.'
+acceptance:
+- uv run pytest -q
+- uv run pytest -q tests/test_tracker.py
+allowed_paths:
+- src/pendel/tracker.py
+- tests/test_tracker.py
+protected_paths:
+- src/pendel/migrations/**
+- src/pendel/notify/**
+- tests/test_design.py
+- tests/test_web_a11y.py
+- docs/CHARTER.md
+rank: 3
+merged_sha: 47cb4b3
+merged_at: 2026-11-10T05:14:28+0100

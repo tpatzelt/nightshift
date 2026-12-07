@@ -1,0 +1,55 @@
+depends_on:
+- T-0112
+new_tests_required: true
+attempts: 0
+notes:
+- 'Add ''wait'' and ''wait_none'' to the existing nested ''plan'' object in #map-i18n
+  (map.html). Do not add a top-level key, so the key set pinned in test_site_map.py
+  stays the same.'
+- 'In map.js renderPlan, look up the station''s refill entry for the selected weekday
+  and hour, and fill #plan-wait from it. Use the precomputed integers and never Math.round.
+  Fall back to wait_none when there is no entry. #plan is already hidden for an Ortsteil
+  and absent below the guard; keep it that way.'
+- 'map.js fill(): replace a missing placeholder with the original ''{key}'' text instead
+  of ''undefined'' (T-0108 reviewer follow-up).'
+- 'Tests: the plan.wait and plan.wait_none strings in #map-i18n equal STRINGS[key][lang]
+  for each page''s language (html.parser + json.loads). Extend test_map_js_updates_plan_from_precomputed_values
+  so it also requires that map.js reads ''refill'' and contains no Math.round.'
+- 'Visual: run ns-screenshot on map.html and map.en.html at 360px and 1280px, light
+  and dark, saving the PNGs to site-out/shots/, and report what you saw.'
+created: 2026-11-10T16:28:29+0100
+max_diff_lines: 300
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0113
+project: berlin-bike-data
+charter_goal: G1
+roadmap_ref: M8
+title: 'Waiting outlook part 4: map.js updates #plan-wait on station, weekday, hour
+  and hash changes'
+why: M8's exit criteria require the outlook to follow the selection. Without this,
+  the server-rendered sentence stays fixed to the default station, Monday and MAP_DEFAULT_HOUR
+  while the rest of the panel changes.
+acceptance:
+- PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_plan.py tests/test_site_map.py
+- PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_i18n.py
+allowed_paths:
+- src/berlinbikes/site/static/map.js
+- src/berlinbikes/site/templates/map.html
+- tests/test_site_plan.py
+- tests/test_site_map.py
+protected_paths:
+- src/berlinbikes/analysis/**
+- src/berlinbikes/site/plan.py
+- src/berlinbikes/site/profiles.py
+- src/berlinbikes/collector.py
+- tests/synthetic.py
+- tests/conftest.py
+- deploy/**
+- Dockerfile
+- '**/__pycache__/**'
+- '**/*.pyc'
+rank: 3
+merged_sha: e2115cb
+merged_at: 2026-11-10T17:04:56+0100

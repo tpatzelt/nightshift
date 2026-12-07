@@ -1,0 +1,41 @@
+depends_on:
+- T-0069
+new_tests_required: true
+attempts: 0
+notes:
+- Assert `response.status_code == 200` for the new and edit cases, with a message
+  naming the path and language.
+- Add a 'create-error' case (invalid POST /commutes, status 400) and a 'delete-confirm'
+  case (GET /commutes/<id>/delete, status 200). Each must have exactly one aria-current="page",
+  on the /commutes link.
+- Move `from pendel.commute import Commute` so the pendel imports are in alphabetical
+  order.
+- Change no templates or routes. GET /commutes/<id> stays a 405 (no new features).
+created: 2026-11-09T14:11:25+0100
+max_diff_lines: 120
+timeout_min: 30
+max_turns: 50
+status: done
+id: T-0087
+project: mein-pendel
+charter_goal: G2
+roadmap_ref: M2
+title: 'Extend test_subpage_marks_section_nav_item: 200 checks, the POST /commutes
+  error re-render, and the delete-confirm page'
+why: G2's definition of done needs a test that each sub-page marks exactly one nav
+  item. The T-0055 reviewer found that the new and edit cases never check status 200,
+  that the POST /commutes error re-render and GET /commutes/<id>/delete have no cases,
+  and that an import is out of order.
+acceptance:
+- uv run pytest -q
+- uv run pytest -q tests/test_web_shell.py -k subpage_marks_section_nav_item
+allowed_paths:
+- tests/test_web_shell.py
+protected_paths:
+- src/**
+- docs/CHARTER.md
+- tests/fixtures/**
+- tests/test_design.py
+- tests/test_web_a11y.py
+merged_sha: 59d14a5
+merged_at: 2026-11-09T14:42:05+0100

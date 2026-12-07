@@ -1,0 +1,56 @@
+depends_on: []
+new_tests_required: true
+attempts: 0
+notes:
+- 'The earlier attempts failed at a separate `test -f .shots/pages/commute-edit-holidays.*.html`
+  command. .shots/ is gitignored and was not kept between gate commands. The acceptance
+  now renders and checks in one command. The scenario must still be committed in tests/visual_pages.py:
+  _Scenario("commute-edit-holidays", <uid>, f"/commutes/{id}/edit"), seeded with a
+  commute that has skip_holidays=True. First check whether the saved T-0163 commits
+  already contain it.'
+- 'Add a scoped test in tests/test_visual_pages.py: for each language, the commute-edit-holidays
+  page''s skip_holidays checkbox has the attribute `checked`, with a failure message
+  naming the language.'
+- Then open commute-edit-holidays at 360 and 1280, light and dark, de and en (8 shots),
+  and commutes-holidays with --full-page at 360px, light and dark, de and en (4 shots).
+  Report one line per shot you opened.
+- Do not fix the 4px offset (T-0164) or the border contrast (T-0165). Cite them. This
+  is an audit task (lesson 8).
+created: 2026-11-10T05:40:25+0100
+max_diff_lines: 250
+timeout_min: 50
+max_turns: 90
+status: done
+id: T-0170
+project: mein-pendel
+charter_goal: G1
+roadmap_ref: M10
+title: 'Finish T-0163: commit the commute-edit-holidays scenario in tests/visual_pages.py,
+  then complete the M10 visual check (edit page with the holiday box checked, full-page
+  commutes-holidays at 360px, dark checkbox contrast) in all eight combinations'
+why: M10's exit criteria need the commute form, with the holiday box checked on edit,
+  screenshotted in all eight combinations. T-0155 and T-0163 both parked because .shots/pages/commute-edit-holidays.*.html
+  did not exist when the gate ran.
+continue_from: T-0163
+acceptance:
+- uv run pytest -q
+- grep -q '"commute-edit-holidays"' tests/visual_pages.py
+- uv run python tests/visual_pages.py .shots/pages && test -f .shots/pages/commute-edit-holidays.de.html
+  && test -f .shots/pages/commute-edit-holidays.en.html
+- grep -q 'commute-edit-holidays' docs/visual-qa/commutes.md
+- test -z "$(git ls-files | grep -E '\.png$' | grep -v '^src/pendel/static/icons/')"
+- test -z "$(git ls-files .shots)"
+allowed_paths:
+- tests/visual_pages.py
+- tests/test_visual_pages.py
+- docs/visual-qa/commutes.md
+- docs/visual-qa/defects.md
+protected_paths:
+- src/**
+- tests/test_web_a11y.py
+- tests/test_design.py
+- deploy/**
+- Dockerfile
+rank: 6
+merged_sha: 5d3fb4b
+merged_at: 2026-11-10T06:39:45+0100

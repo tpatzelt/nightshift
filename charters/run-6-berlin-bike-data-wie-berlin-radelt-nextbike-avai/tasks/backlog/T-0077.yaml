@@ -1,0 +1,63 @@
+depends_on:
+- T-0076
+new_tests_required: true
+attempts: 0
+notes:
+- 'Add pyyaml to the dev dependency group only (uv add --dev pyyaml) and justify it
+  in the commit message body: offline validation of compose.yaml and the CI workflow
+  YAML for G5. Do not add runtime dependencies.'
+- 'compose.yaml: one service ''bikes'' with image ghcr.io/tpatzelt/berlin-bike-data:latest
+  and a comment saying to pin sha-<short> for rollbacks; restart: unless-stopped;
+  env_file: [.bikes.env]; environment BIKES_DATA_DIR=/data/parquet and BIKES_SITE_DIR=/data/site;
+  volumes [''/opt/dockerdata/bikes:/data'']; networks [caddy_network], with top-level
+  networks.caddy_network.external: true; NO ''ports'' key anywhere. No real domains,
+  LAN IPs or secrets.'
+- deploy/.bikes.env.example may only gain comments explaining that, inside the container,
+  compose overrides BIKES_DATA_DIR/BIKES_SITE_DIR. Do not remove or rename any existing
+  variable.
+- tests/test_compose.py loads compose.yaml with yaml.safe_load and asserts every point
+  above, including that no service has 'ports'. It also asserts that each env_file
+  entry exists when resolved against a tmp copy of deploy/ in which .bikes.env is
+  a copy of .bikes.env.example, and that every KEY in the example parses as KEY=VALUE
+  and includes BIKES_USER_AGENT and BIKES_DATA_DIR. Fully offline. No docker calls.
+created: 2026-10-03T19:16:44+0200
+max_diff_lines: 250
+timeout_min: 30
+max_turns: 40
+status: ready
+id: T-0077
+project: berlin-bike-data
+charter_goal: G5
+roadmap_ref: M5
+title: deploy/compose.yaml following the homelab conventions, validated offline with
+  a pyyaml dev-only dependency
+why: G5 requires deploy/compose.yaml with an external caddy_network, data at /opt/dockerdata/bikes,
+  env_file secrets and no host ports, validated against the example env. docker compose
+  cannot run in the sandbox, so an offline YAML structure test stands in for it.
+acceptance:
+- test -f deploy/compose.yaml
+- uv run pytest -q tests/test_compose.py
+- uv run pytest -q
+allowed_paths:
+- deploy/compose.yaml
+- deploy/.bikes.env.example
+- pyproject.toml
+- uv.lock
+- tests/test_compose.py
+protected_paths:
+- docs/CHARTER.md
+- LICENSE
+- README.md
+- tests/fixtures/**
+- tests/synthetic.py
+- tests/conftest.py
+- '*.sql'
+- '*.sh'
+- '*.rb'
+- analysis/**
+- nyct2010_15b/**
+- taxi_zones/**
+- data/**
+- src/**
+- Dockerfile
+rank: 10

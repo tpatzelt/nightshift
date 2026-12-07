@@ -1,0 +1,98 @@
+depends_on:
+- T-0164
+new_tests_required: true
+attempts: 1
+notes:
+- 'Root cause: the base rule `select, input[type="text"], … input[type="number"]`
+  sets `border: 1px solid var(--color-border)`. Add a token `--color-control-border`
+  to the :root and dark blocks, and use it only in that rule. Leave --color-border
+  as it is for cards and dividers. The input[aria-invalid="true"] rule must still
+  come later and win.'
+- Pick values with at least 3:1 against --color-bg in each mode, and stay readable
+  next to --color-surface. Add a test whose name contains `control_border`, using
+  the existing _tokens/_contrast_ratio helpers, that asserts >= 3.0 for both modes
+  with a message naming the mode. Also assert that the base input rule uses the token.
+- The native checkbox's own border is drawn by Chromium and is out of scope. Say so
+  in the report.
+- Before and after, open commute-new, commute-edit-errors and notifications-unlinked
+  at 360 and 1280, light and dark, de and en. Move the defects.md Open row(s) about
+  input-border contrast to the fixed table, citing T-0165.
+- "attempt 1: reviewer said revise: The CSS fix is correct and narrow. The new --color-control-border\
+  \ token is #8a8a8a light (3.45:1) and #757575 dark (4.07:1). It is used only in\
+  \ the base select/input rule, --color-border is untouched, and input[aria-invalid]\
+  \ still comes later and wins. Both tests would fail with the change reverted: the\
+  \ token assertion and the var(--color-control-border) assertion. No Open defects\
+  \ row existed, so adding a Fixed row citing T-0165 is reasonable. The worker correctly\
+  \ said the native checkbox is out of scope. The only blocker is the visual QA the\
+  \ task and lessons require: no before shots, and 3 of 24 after shots. The worker\
+  \ stated this openly rather than hiding it.\nBlocking, fix all of these:\n  1. Visual\
+  \ verification is incomplete: the worker took no 'before' screenshots and opened\
+  \ only 3 of the 24 'after' combinations. The task notes require both before and\
+  \ after shots of commute-new, commute-edit-errors and notifications-unlinked at\
+  \ 360 and 1280, light and dark, de and en. Lesson 10 also requires confirming the\
+  \ defect by eye before and after the fix. As things stand, nobody has looked at\
+  \ the pages in English at 360px, at 1280px in light mode, or at notifications-unlinked\
+  \ at 1280px. To fix: render with `uv run python tests/visual_pages.py .shots/pages`\
+  \ (lesson 4), using explicit `.shots/<name>.png` output paths (lesson 1). Get the\
+  \ 'before' shots by temporarily reverting the token change or from the parent commit,\
+  \ then restore the fix. Open all 24 before and 24 after shots, or at minimum every\
+  \ page × viewport × mode × language for the after state with representative before\
+  \ shots. Add one row per opened shot to commutes.md, and put the notifications-unlinked\
+  \ rows in notifications.md. Each row must name only strings in that row's language\
+  \ and one detail specific to that shot (lesson 3). Report the count opened vs rendered."
+created: 2026-11-10T04:58:20+0100
+max_diff_lines: 250
+timeout_min: 45
+max_turns: 90
+status: done
+id: T-0165
+project: mein-pendel
+charter_goal: G1
+roadmap_ref: M1
+title: 'Fix: text, date, time, number and select borders fall below 3:1 non-text contrast
+  (light #ccc on #fff 1.61:1, dark #444 on #121212 1.92:1) on every form page, 360px
+  and 1280px, light and dark, de and en'
+why: G1 lists contrast, and the charter requires WCAG AA in both modes. WCAG 1.4.11
+  asks for 3:1 for the boundaries of UI components. T-0155 measured the input borders
+  at 1.61:1 in light mode and 1.92:1 in dark mode. --color-border also draws decorative
+  card and divider borders, so a dedicated control token is the narrowest fix.
+acceptance:
+- uv run pytest -q
+- uv run pytest -q tests/test_design.py -k control_border
+- uv run python tests/visual_pages.py .shots/pages
+- test -z "$(git ls-files | grep -E '\.png$' | grep -v '^src/pendel/static/icons/')"
+- test -z "$(git ls-files .shots)"
+allowed_paths:
+- src/pendel/static/css/style.css
+- tests/test_design.py
+- docs/visual-qa/commutes.md
+- docs/visual-qa/setup-flow.md
+- docs/visual-qa/notifications.md
+- docs/visual-qa/defects.md
+protected_paths:
+- src/pendel/templates/**
+- src/pendel/*.py
+- tests/test_web_a11y.py
+- Dockerfile
+- deploy/**
+- pyproject.toml
+- uv.lock
+rank: 3
+prior_blocking:
+- 'Visual verification is incomplete: the worker took no ''before'' screenshots and
+  opened only 3 of the 24 ''after'' combinations. The task notes require both before
+  and after shots of commute-new, commute-edit-errors and notifications-unlinked at
+  360 and 1280, light and dark, de and en. Lesson 10 also requires confirming the
+  defect by eye before and after the fix. As things stand, nobody has looked at the
+  pages in English at 360px, at 1280px in light mode, or at notifications-unlinked
+  at 1280px. To fix: render with `uv run python tests/visual_pages.py .shots/pages`
+  (lesson 4), using explicit `.shots/<name>.png` output paths (lesson 1). Get the
+  ''before'' shots by temporarily reverting the token change or from the parent commit,
+  then restore the fix. Open all 24 before and 24 after shots, or at minimum every
+  page × viewport × mode × language for the after state with representative before
+  shots. Add one row per opened shot to commutes.md, and put the notifications-unlinked
+  rows in notifications.md. Each row must name only strings in that row''s language
+  and one detail specific to that shot (lesson 3). Report the count opened vs rendered.'
+saved_attempt: 0289e0b
+merged_sha: 69e187a
+merged_at: 2026-11-10T09:38:37+0100

@@ -1,0 +1,65 @@
+depends_on: []
+new_tests_required: true
+attempts: 1
+notes:
+- 'Root cause: `label.chip { border: 1px solid var(--color-border); }`. Change only
+  that colour to var(--color-control-border). Keep the 1px width so that the checked
+  and unchecked border width stays constant (G3), and leave the checked `:has()` accent
+  rule as it is.'
+- Add test_chip_border_uses_control_border_token. Locate the `label.chip` rule by
+  its exact selector (not a compound one), and assert a 1px solid var(--color-control-border)
+  border with a failure message. The existing chip border-width tests must keep passing.
+- Before the fix, open commute-new at 360 light de to confirm the faint border. After
+  the fix, open commute-new and commute-edit in all eight combinations (16 shots)
+  and record one line each in docs/visual-qa/setup-flow.md under 'Re-check (T-0188)'
+  (lessons 1-3 and 10). Add a fixed row to defects.md.
+- "attempt 1: gate failures:\n  - acceptance command failed (1): test -f .shots/pages/commute-new.de.html\n\
+  \  - acceptance command failed (1): test -f .shots/pages/commute-edit.en.html"
+- 'attempt 1 gate output:
+
+  $ test -f .shots/pages/commute-new.de.html   (exit 1)
+
+  (no output)
+
+
+  $ test -f .shots/pages/commute-edit.en.html   (exit 1)
+
+  (no output)'
+created: 2026-11-10T10:07:12+0100
+max_diff_lines: 250
+timeout_min: 45
+max_turns: 90
+status: done
+id: T-0188
+project: mein-pendel
+charter_goal: G1
+roadmap_ref: M1
+title: 'Fix: unchecked line and weekday chip borders fall below 3:1 non-text contrast
+  (light #ccc next to #fff, dark #444 next to #121212) on commute-new and commute-edit,
+  360px and 1280px, light and dark, de and en'
+why: Chips are form controls (checkbox labels). T-0165 moved input borders to --color-control-border
+  for WCAG AA non-text contrast but left `label.chip` on --color-border, which T-0165's
+  worker filed as a likely gap. The charter requires AA contrast in both modes.
+acceptance:
+- uv run pytest -q tests/test_design.py -k test_chip_border_uses_control_border_token
+- uv run pytest -q tests/test_design.py
+- uv run pytest -q
+- uv run python tests/visual_pages.py .shots/pages && test -f .shots/pages/commute-new.de.html
+  && test -f .shots/pages/commute-edit.en.html
+allowed_paths:
+- src/pendel/static/css/style.css
+- tests/test_design.py
+- docs/visual-qa/setup-flow.md
+- docs/visual-qa/defects.md
+protected_paths:
+- deploy/**
+- Dockerfile
+- docs/CHARTER.md
+- pyproject.toml
+- uv.lock
+- src/pendel/templates/**
+- tests/test_web_a11y.py
+rank: 6
+saved_attempt: 588af6d
+merged_sha: 91fd419
+merged_at: 2026-11-10T11:10:41+0100

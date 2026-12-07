@@ -1,0 +1,48 @@
+depends_on: []
+new_tests_required: true
+attempts: 0
+notes:
+- Keep one 'Mein Pendel' key per language (e.g. app_title) and use it for the <title>,
+  the header site name, the footer text and the index h1. Rendered text must not change.
+- The unused-key test scans src/pendel/**/*.py and src/pendel/templates/*.html for
+  each key. Some keys may be built dynamically (e.g. f-strings with a status suffix).
+  Handle those with an explicit, commented allowlist of prefixes rather than deleting
+  the keys.
+- Remove a key only if it is truly unused, in both languages.
+created: 2026-11-09T10:28:36+0100
+max_diff_lines: 200
+timeout_min: 40
+max_turns: 50
+status: done
+id: T-0061
+project: mein-pendel
+charter_goal: G2
+roadmap_ref: M2
+title: Rename footer_language_switch to header_language_switch, collapse duplicate
+  'Mein Pendel' keys, and test that no i18n key is unused
+why: 'G2: the language switch now lives in the header but its key is still footer_language_switch.
+  app_title, home_heading, footer_text and header_app_name all hold ''Mein Pendel''
+  in both languages. The definition of done requires that no i18n key is unused.'
+acceptance:
+- uv run pytest -q tests/test_web_language.py
+- uv run pytest -q
+- '! grep -rn ''footer_language_switch'' src tests'
+- 'test "$(grep -c ''": "Mein Pendel",'' src/pendel/i18n.py)" -eq 2'
+allowed_paths:
+- src/pendel/i18n.py
+- src/pendel/templates/base.html
+- src/pendel/templates/index.html
+- tests/test_web_language.py
+- tests/test_web_shell.py
+protected_paths:
+- docs/CHARTER.md
+- tests/fixtures/**
+- tests/test_design.py
+- tests/test_web_a11y.py
+- src/pendel/templates/impressum.html
+- src/pendel/templates/datenschutz.html
+- pyproject.toml
+- uv.lock
+rank: 17
+merged_sha: 0a3dc2e
+merged_at: 2026-11-09T13:42:59+0100

@@ -1,0 +1,57 @@
+depends_on: []
+new_tests_required: true
+attempts: 0
+notes:
+- Tests only. No template, i18n or CSS change and no visual change, so no screenshots
+  are needed. Say so in the commit body.
+- In test_map_weekday_options_follow_page_language (parametrized over map.html/de
+  and map.en.html/en), or in a new test parametrized the same way, assert controls.labels['pick-station'].strip()
+  == STRINGS['map.label.station'][lang] and controls.labels['pick-ortsteil'].strip()
+  == STRINGS['map.label.ortsteil'][lang]. First assert that each key is present in
+  controls.labels (lesson 13).
+- In _Controls.handle_starttag, add a select's id to self.selects only when the id
+  is present. Keep self._select = a.get('id') as it is.
+- Update the _Controls docstring so it mentions the select ids and the pick-weekday
+  options. Keep it under 100 characters per line.
+- Reuse the module-scoped map_site fixture and do not rebuild the site (lesson 11).
+  Do not reflow or reformat other lines.
+- Break the new assertion once locally, for example by comparing against the other
+  language, confirm that it fails, revert, and say so in the commit body (lesson 13).
+- 'Commit body: ''Full suite skipped: exceeds the 10-minute tool limit; gate runs
+  it'' (lesson 4).'
+created: 2026-10-12T11:35:06+0200
+max_diff_lines: 60
+timeout_min: 60
+max_turns: 40
+status: done
+id: T-0080
+project: berlin-bike-data
+charter_goal: G4
+roadmap_ref: M4
+title: 'Map label test: compare the pick-station and pick-ortsteil label texts to
+  i18n.STRINGS on both map pages, and record only present select ids in _Controls'
+why: G4 says keyboard users can do everything without the map, so the no-JS select
+  labels have to be right in each language. G1 says no string falls back to the other
+  language. The station and Ortsteil select labels are the only map control labels
+  whose text no test checks against the catalog (T-0079 worker and reviewer followups).
+  _Controls also adds None to `selects` when a <select> has no id, and its docstring
+  leaves out the select ids and weekday options it now collects.
+acceptance:
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_map.py
+- git diff --quiet HEAD -- src
+allowed_paths:
+- tests/test_site_map.py
+protected_paths:
+- src/**
+- tests/helpers/**
+- tests/conftest.py
+- tests/synthetic.py
+- tests/fixtures/**
+- tests/**/__pycache__/**
+- '**/*.pyc'
+- pyproject.toml
+- uv.lock
+- deploy/**
+- Dockerfile
+merged_sha: 4d609ab
+merged_at: 2026-10-12T11:48:42+0200

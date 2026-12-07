@@ -1,0 +1,43 @@
+depends_on: []
+new_tests_required: true
+attempts: 0
+notes:
+- 'Find the tests by name, not line number: test_header_has_name_nav_and_language_switch,
+  test_skip_link_is_first_link_and_targets_main, and the `_before` helper.'
+- Assert the footer nav label for the rendered `lang` only, via translate(lang, 'footer_nav_label')
+  or a literal chosen by lang.
+- Rename `_before` to `_focusables_before_skip_link` and make a missing skip link
+  fail with a message. Update the parser tests that use it.
+- Every assert in the header test names path and lang. Tests only get stricter.
+created: 2026-11-09T10:28:36+0100
+max_diff_lines: 200
+timeout_min: 30
+max_turns: 40
+status: done
+id: T-0069
+project: mein-pendel
+charter_goal: G4
+roadmap_ref: M4
+title: 'Tighten tests/test_web_shell.py: per-language footer label, messages, and
+  an explicit failure for a missing skip link'
+why: 'G4: test_header_has_name_nav_and_language_switch accepts either language''s
+  footer label even though `lang` is parametrized, and its asserts carry no path/lang
+  message. The `_before` helper hides a missing skip link behind a sentinel list.
+  docs/test-precision.md lists all three.'
+acceptance:
+- uv run pytest -q tests/test_web_shell.py
+- uv run pytest -q
+- '! grep -n ''"<no skip link>"'' tests/test_web_shell.py'
+allowed_paths:
+- tests/test_web_shell.py
+protected_paths:
+- docs/CHARTER.md
+- src/**
+- tests/fixtures/**
+- tests/test_design.py
+- tests/test_web_a11y.py
+- pyproject.toml
+- uv.lock
+rank: 10
+merged_sha: 393d602
+merged_at: 2026-11-09T14:38:09+0100

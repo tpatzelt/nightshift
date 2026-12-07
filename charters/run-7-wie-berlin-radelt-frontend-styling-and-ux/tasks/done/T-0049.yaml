@@ -1,0 +1,63 @@
+depends_on: []
+new_tests_required: true
+attempts: 0
+notes:
+- Replace DataSource.license with license_de/license_en and url_note with url_note_de/url_note_en,
+  following the existing used_for_de/used_for_en pattern. In methodology.html, pick
+  each one by `lang` the way the used_for cell already does.
+- 'Proper license identifiers (CC0-1.0, MIT, the dl-de/zero-2-0 name) stay the same
+  in both languages. Translate only the prose: ''see operator terms'' -> ''siehe Nutzungsbedingungen
+  des Betreibers'', ''Deutscher Wetterdienst open data'' -> ''Open Data des Deutschen
+  Wetterdienstes'', and the url_note -> ''Geoportal Berlin, ALKIS Bezirke und Ortsteile''.'
+- Keep the comment on the Dott license assumption.
+- Update test_every_data_source_name_and_license_is_named to use per-language fields.
+  Extend test_used_for_column_is_in_the_page_language, or add a sibling test, to assert
+  that license_* and a non-empty url_note_* appear in their own page and, where the
+  de and en values differ, not in the other page.
+- 'Assumption: these strings are data-source metadata, so they stay in sources.py
+  next to used_for_de/en rather than moving to i18n.STRINGS. That matches the existing
+  pattern, and lesson 8''s ''both de and en'' requirement is still met.'
+- 'Visual check: the change is text only, but per lesson 5, build an empty-data site
+  into site-out/, run ns-screenshot on methodology.html and methodology.en.html at
+  360px light and 1280px dark into site-out/shots/, open each PNG, and list them in
+  the commit body.'
+created: 2026-10-12T04:30:23+0200
+max_diff_lines: 150
+timeout_min: 60
+max_turns: 40
+status: done
+id: T-0049
+project: berlin-bike-data
+charter_goal: G1
+roadmap_ref: M1
+title: 'Methodology sources table: German and English variants for the license text
+  and url_note, so the German page carries no English copy'
+why: 'G1 says each page renders in one language and no translation goes missing. sources.py
+  gives DataSource a single-language `license` and `url_note`. So methodology.html
+  (German) prints English body copy: ''see operator terms'' (Dott), ''Deutscher Wetterdienst
+  open data'' (Bright Sky) and the url_note ''Geoportal Berlin, ALKIS Bezirke and
+  Ortsteile''. Reviewers of T-0045 flagged the url_note, and the G1 sweep test does
+  not catch any of the three.'
+acceptance:
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_methodology.py
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_i18n.py
+- test -z "$(git status --porcelain)"
+allowed_paths:
+- src/berlinbikes/site/sources.py
+- src/berlinbikes/site/templates/methodology.html
+- tests/test_site_methodology.py
+protected_paths:
+- src/berlinbikes/analysis/**
+- src/berlinbikes/collector.py
+- src/berlinbikes/gbfs.py
+- src/berlinbikes/weather.py
+- src/berlinbikes/storage.py
+- src/berlinbikes/cells.py
+- deploy/**
+- Dockerfile
+- src/berlinbikes/site/templates/impressum.html
+- src/berlinbikes/site/templates/datenschutz.html
+- '**/__pycache__/**'
+- '**/*.pyc'
+merged_sha: 42ba3a0
+merged_at: 2026-10-12T04:33:19+0200

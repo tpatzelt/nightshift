@@ -1,0 +1,85 @@
+depends_on: []
+new_tests_required: true
+attempts: 1
+notes:
+- Add a POST scenario named commute-new-errors-checked. Post new_params plus one valid
+  line and at least one weekday, with an invalid window, so the 400 re-render shows
+  checked chips. Read src/pendel/app.py commutes_create to get the exact form field
+  names.
+- Extend test_setup_flow_scenarios_show_their_state (or add a test) to assert the
+  new scenario renders at least one checked line checkbox and one checked weekday
+  checkbox in both languages. Use an exact marker and a message.
+- 'Shots: commute-new-errors-checked and commute-edit at 360 and 1280, light and dark,
+  de and en (16 shots). Open every one and give one line per shot with a detail specific
+  to that shot (lessons 2 and 3). Judge weight from the CSS (lesson 11).'
+- Do not fix CSS here. Record each defect you find, including whether unchecked chips
+  look off-centre, as a followup naming page, viewport, mode, language and defect
+  (lesson 8). Never commit screenshots.
+- "attempt 1: reviewer said revise: First review. The scenario is correct: I regenerated\
+  \ the pages, and commute-new-errors-checked renders S3 and weekdays 0-4 checked,\
+  \ 18 line inputs, the two window field errors and one aria-current step. commute-edit\
+  \ also renders S3 and Mon-Fri checked, which matches the QA rows. The test is meaningful:\
+  \ it would fail with the change reverted, because the scenario key would be missing\
+  \ and the counts would be wrong. No CSS or src changes, all edits stay inside allowed_paths,\
+  \ and no screenshots were committed. The defects found were filed as followups,\
+  \ which follows lesson 8. I could not open screenshots myself: the guard blocks\
+  \ Read outside /work, and I am read-only inside /work. So I checked the QA rows\
+  \ against the rendered HTML, not against images. The only blocker is the missing\
+  \ assert messages, which the task explicitly asked for.\nBlocking, fix all of these:\n\
+  \  1. tests/test_visual_pages.py, test_setup_flow_scenarios_show_their_state: three\
+  \ of the new asserts have no failure message, which breaks lesson 6 and the task\
+  \ note \"Use an exact marker and a message\". They are `assert checked.count('name=\"\
+  lines\"') == 18 and checked.count('name=\"lines\" value=\"S3\" checked') == 1`,\
+  \ `assert checked.count('name=\"weekdays\"') == 7` and `assert checked.count('name=\"\
+  weekdays\" value=\"4\" checked') == 1`. If the fake origin stops offering one line,\
+  \ pytest prints only a bare `assert 17 == 18`, with no scenario or language. The\
+  \ first of the three also uses `and` to combine two checks, and its second half\
+  \ repeats the S3 assert just above it. Change: split the compound assert into a\
+  \ single `count('name=\"lines\"') == 18` check, drop the duplicate S3 check, and\
+  \ give each remaining assert a message of the form `f\"commute-new-errors-checked\
+  \ {lang}: ...\"` that names the field (lines total, weekdays total, Friday checked)."
+created: 2026-11-09T15:03:44+0100
+max_diff_lines: 250
+timeout_min: 45
+max_turns: 70
+status: done
+id: T-0100
+project: mein-pendel
+charter_goal: G1
+roadmap_ref: M1
+title: Add a commute-new scenario with checked line and weekday chips to tests/visual_pages.py,
+  then visually check checked chips on commute-new and commute-edit in all eight combinations
+why: G1 needs every page checked by eye with realistic content. The T-0091 worker
+  took none of the 16 shots of the checked-chip fix. No visual scenario shows commute-new
+  with checked chips, so the checked state on that page has never been seen.
+acceptance:
+- uv run pytest -q
+- uv run pytest -q tests/test_visual_pages.py
+- uv run python tests/visual_pages.py .shots/pages
+allowed_paths:
+- tests/visual_pages.py
+- tests/test_visual_pages.py
+- docs/visual-qa/setup-flow.md
+- docs/visual-qa/commutes.md
+protected_paths:
+- src/**
+- tests/fixtures/**
+- tests/test_design.py
+- tests/test_web_a11y.py
+- docs/CHARTER.md
+rank: 4
+prior_blocking:
+- 'tests/test_visual_pages.py, test_setup_flow_scenarios_show_their_state: three of
+  the new asserts have no failure message, which breaks lesson 6 and the task note
+  "Use an exact marker and a message". They are `assert checked.count(''name="lines"'')
+  == 18 and checked.count(''name="lines" value="S3" checked'') == 1`, `assert checked.count(''name="weekdays"'')
+  == 7` and `assert checked.count(''name="weekdays" value="4" checked'') == 1`. If
+  the fake origin stops offering one line, pytest prints only a bare `assert 17 ==
+  18`, with no scenario or language. The first of the three also uses `and` to combine
+  two checks, and its second half repeats the S3 assert just above it. Change: split
+  the compound assert into a single `count(''name="lines"'') == 18` check, drop the
+  duplicate S3 check, and give each remaining assert a message of the form `f"commute-new-errors-checked
+  {lang}: ..."` that names the field (lines total, weekdays total, Friday checked).'
+saved_attempt: b01d28a
+merged_sha: 847b74c
+merged_at: 2026-11-09T15:19:06+0100

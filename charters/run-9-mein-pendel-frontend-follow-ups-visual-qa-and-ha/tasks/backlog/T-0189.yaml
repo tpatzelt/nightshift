@@ -1,0 +1,44 @@
+depends_on: []
+new_tests_required: true
+attempts: 0
+notes:
+- Replace the bare re.search(...).group(1) with a helper that returns both the raw
+  and the unescaped href, with an `is not None` guard and a message (lesson 6). _switch_href
+  is the existing helper.
+- Add a lang-parametrized test that posts _BAD_FORM with origin_stop_id and origin_name
+  only. commute_new.html builds stop_params only when all four are set, so assert
+  that the switch href is exactly '/commutes/new?lang=<other>'.
+- Add a lang-parametrized test that posts _BAD_FORM plus all four _STOPS without return_trip,
+  and assert the exact href with no 'return_trip' in it.
+- If the app behaves differently from these expectations, report blocked with what
+  you observed. Do not change src.
+created: 2026-11-10T10:07:12+0100
+max_diff_lines: 150
+timeout_min: 30
+max_turns: 50
+status: ready
+id: T-0189
+project: mein-pendel
+charter_goal: G4
+roadmap_ref: M4
+title: 'Tighten the create-error language-switch tests: guard the raw-href search,
+  and cover a partly filled stop set and a missing return_trip'
+why: The T-0128 reviewer found an unguarded `.group(1)` in test_language_switch_on_create_error_page_keeps_stops.
+  The reviewer also found no test for a create error page where only some stop fields
+  are set (commute_new.html then keeps no stop params) and none for a POST without
+  return_trip.
+acceptance:
+- uv run pytest -q tests/test_web_shell.py -k language_switch
+- uv run pytest -q
+allowed_paths:
+- tests/test_web_shell.py
+protected_paths:
+- src/**
+- deploy/**
+- Dockerfile
+- docs/CHARTER.md
+- pyproject.toml
+- uv.lock
+- tests/test_design.py
+- tests/test_web_a11y.py
+rank: 23

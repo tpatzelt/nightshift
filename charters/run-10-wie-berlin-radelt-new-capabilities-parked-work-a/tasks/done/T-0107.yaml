@@ -1,0 +1,68 @@
+depends_on: []
+new_tests_required: true
+attempts: 0
+notes:
+- You start from T-0102's saved commits. odds.py and tests/test_metric_odds.py should
+  already exist. Check that they meet the notes below, fix any gaps, and commit. Do
+  not rewrite working code.
+- T-0102 parked only because the gate has no 'agent/integration' ref. Do not add git
+  ref checks. protected_paths enforce the unchanged files.
+- station_odds(con) returns rows (station_id, weekday, local_hour, p_bike, n_snapshots).
+  p_bike = the share of snapshots with is_installed true in which num_bikes_available
+  >= 1, in [0, 1]. weekday 0 = Monday. Use full days and Europe/Berlin local time
+  like analysis/profiles.py, wrapped in analysis.guard (fewer than 14 full days returns
+  insufficient_data). Document this in the module docstring.
+- 'Known answers from synthetic_data_dir, S-EMPTY-0800 on Monday: p_bike is exactly
+  0.75 at hour 7, 0.5 at hour 8 and 1.0 at hour 9. Assert exact values, each with
+  a failure message.'
+- Test the guard with build_dataset(..., days=5) in tmp_path, and test that a non-installed
+  snapshot is excluded.
+- Grouping by (source, station_id) while emitting station_id only matches the existing
+  profiles payload convention. Keep it.
+- Never select, write or join on bike ids. Set PYTHONDONTWRITEBYTECODE=1 and never
+  stage __pycache__.
+created: 2026-11-10T15:32:47+0100
+max_diff_lines: 300
+timeout_min: 30
+max_turns: 40
+status: done
+id: T-0107
+project: berlin-bike-data
+charter_goal: G1
+roadmap_ref: M7
+title: 'Ride planner part 1 (re-issue of T-0102): finish the station_odds metric from
+  the saved attempt, with acceptance that does not name a branch ref'
+why: 'Need 1 (plan a ride) asks how likely it is to find a bike at a station on a
+  given weekday and hour. profiles only gives the mean bike count, and a mean of 2.5
+  can hide a station that is empty half the time. T-0102 built analysis/odds.py and
+  its tests, and both workers reported that all tests passed. It parked only because
+  the gate''s checkout has no ''agent/integration'' ref (fatal: bad revision). protected_paths
+  already keep profiles.py, empty.py and collector.py unchanged, so that check is
+  dropped.'
+acceptance:
+- uv run pytest -q tests/test_metric_odds.py
+- uv run pytest -q tests/test_metric_profiles.py tests/test_metric_empty.py
+allowed_paths:
+- src/berlinbikes/analysis/odds.py
+- tests/test_metric_odds.py
+protected_paths:
+- src/berlinbikes/analysis/profiles.py
+- src/berlinbikes/analysis/empty.py
+- src/berlinbikes/analysis/__init__.py
+- src/berlinbikes/collector.py
+- src/berlinbikes/gbfs.py
+- src/berlinbikes/sources.py
+- src/berlinbikes/schemas.py
+- tests/synthetic.py
+- tests/conftest.py
+- pyproject.toml
+- uv.lock
+- Dockerfile
+- deploy/**
+- .github/**
+- docs/CHARTER.md
+- upstream-nyc/**
+continue_from: T-0102
+rank: 1
+merged_sha: '5502354'
+merged_at: 2026-11-10T15:35:17+0100

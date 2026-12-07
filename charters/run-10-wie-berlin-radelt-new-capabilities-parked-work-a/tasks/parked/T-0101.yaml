@@ -1,0 +1,107 @@
+depends_on: []
+new_tests_required: false
+attempts: 2
+notes:
+- Use `git rm -r --cached tests/__pycache__ tests/helpers/__pycache__`. Only deletions,
+  no other file changes.
+- .gitignore already ignores __pycache__/ and *.pyc, so do not edit it.
+- Do not run the full suite. The acceptance commands are the check. Set PYTHONDONTWRITEBYTECODE=1
+  if you run anything.
+- 'Do not use ''agent/integration'' in any check: the gate''s checkout does not have
+  that ref. protected_paths keep src/ and .gitignore unchanged.'
+- "attempt 1: gate failures:\n  - test file tests/__pycache__/__init__.cpython-314.pyc\
+  \ was deleted\n  - test file tests/__pycache__/conftest.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/synthetic.cpython-314.pyc was deleted\n\
+  \  - test file tests/__pycache__/test_analysis_guard.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_areas.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_areas_berlin.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_backoff.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_cells.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_collector_gaps.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_collector_loop.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_collector_poll.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_config.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_deploy_files.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_dott_source.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_fixtures_gbfs.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_gbfs_client.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_gbfs_schedule.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_main_build_site.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_main_sources.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_main_weather.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_metric_availability.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_metric_empty.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_metric_empty_morning.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_metric_flow.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_metric_footprint.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_metric_morning_share.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_metric_profiles.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_metric_weather.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_network_guard.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_restart.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_restart_gaps.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_serve.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_site_article.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_site_bezirk.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_site_flow.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_site_footprint.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_site_layout.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_site_map.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_site_methodology.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_site_shortage.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_site_weather.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_storage.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_storage_budget.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_synthetic.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_synthetic_known_answers.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_weather_client.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_weather_join.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/__pycache__/test_weather_parse.cpython-314-pytest-9.1.1.pyc\
+  \ was deleted\n  - test file tests/helpers/__pycache__/__init__.cpython-314.pyc\
+  \ was deleted"
+- 'attempt 1 handoff from the worker:
+
+  T-0101: git rm --cached done and committed; acceptance passes.'
+- "attempt 2: gate failures:\n  - worker reported status='blocked', not 'done'"
+- 'attempt 2 handoff from the worker:
+
+  T-0101: commit untracks 49 pyc files; acceptance passes. Gate flags them as deleted
+  test files; needs gate exemption for __pycache__.'
+created: 2026-11-10T15:26:20+0100
+max_diff_lines: 200
+timeout_min: 20
+max_turns: 20
+status: parked
+id: T-0101
+project: berlin-bike-data
+charter_goal: G2
+roadmap_ref: M2
+title: Stop tracking the committed tests/__pycache__ bytecode files that made run
+  7 tasks park
+why: The charter says several run 7 tasks parked because of committed __pycache__
+  files, and that these were removed upstream. On agent/integration, tests/__pycache__/*.pyc
+  and tests/helpers/__pycache__/*.pyc are still tracked even though .gitignore already
+  lists __pycache__/ and *.pyc. So every pytest run dirties the tree, and each re-issued
+  G2 task and every later task risks the same park.
+acceptance:
+- test -z "$(git ls-files '*.pyc' '*__pycache__*')"
+- git check-ignore -q tests/__pycache__/conftest.cpython-314-pytest-9.1.1.pyc
+allowed_paths:
+- tests/__pycache__/**
+- tests/helpers/__pycache__/**
+protected_paths:
+- src/**
+- tests/*.py
+- tests/helpers/*.py
+- tests/fixtures/**
+- .gitignore
+- pyproject.toml
+- uv.lock
+- Dockerfile
+- deploy/**
+- .github/**
+- docs/CHARTER.md
+- upstream-nyc/**
+rank: 0
+saved_attempt: 8f3f41c
+park_reason: "gate failures:\n  - worker reported status='blocked', not 'done'"

@@ -1,0 +1,81 @@
+depends_on:
+- T-0001
+new_tests_required: true
+attempts: 0
+notes:
+- 'Assumption: commutes have no separate name field, and schema changes are not allowed.
+  The card heading is therefore the existing _commute_title (''origin → destination'',
+  or the generic label) in an <h2>.'
+- Keep each card as <li data-commute-id=.. data-status=..>, or as another element
+  that keeps those attributes. Keep the badge as <p class="status-{status}"> with
+  the aria-hidden icon plus the visible label, because _STATUS_LABEL_RE in test_design.py
+  pins that exact form.
+- Put the message and the alternative together in one element, such as <div class="callout">,
+  and only on disrupted and failed cards.
+- Add a 'platform_changed' boolean to _departure_item. It is true only when both platforms
+  are known and differ. In the template, give the departure row the class 'dep-cancelled'
+  or 'dep-platform-changed', and keep the existing text ('fällt aus', 'Gleis 3 statt
+  1') visible. Keep <ul class="departures"> so existing tests still find it, or update
+  those tests in the same diff.
+- Write test_today_g2_definition_of_done. Copy the setup of test_today_g3_definition_of_done
+  and render an OK, a disrupted, a paused and a failed commute in DE and EN. Assert
+  that disrupted sorts first, that each card heading contains both stop names, that
+  each badge has text, that a last-checked time is shown, and that the refresh is
+  a plain link. Also assert that cancelled and platform-changed rows carry both the
+  class and the text. Use a recorded fixture under tests/fixtures/hafas that already
+  contains a cancellation or a platform change.
+- This task adds no CSS; T-0003 does the styling.
+- Every new user-visible string goes into src/pendel/i18n.py in both 'de' and 'en'.
+- tests/test_design.py and tests/test_web_a11y.py may be extended but never weakened.
+  Keep the markup hooks other tests rely on (data-commute-id, data-status, data-stop-id,
+  data-channel-kind, class="departures", <p class="status-...">), unless this task
+  explicitly updates the tests that pin them.
+- Check every page you change with ns-screenshot at --width 360 and --width 1280,
+  with and without --dark, against a local `uv run uvicorn pendel.app:app` server.
+  Never commit screenshots and never add Playwright to the project.
+created: 2026-10-12T14:16:41+0200
+max_diff_lines: 500
+timeout_min: 60
+max_turns: 80
+status: done
+id: T-0002
+project: mein-pendel
+charter_goal: G2
+roadmap_ref: M2
+title: 'Today: card markup with stop-name heading, status badge, disruption callout
+  and flagged departures'
+why: G2 wants each commute shown as a card titled 'origin → destination', with a status
+  badge that carries text and the reason and alternative in a separate callout. Platform-change
+  and cancelled departures must carry a distinguishing class and text. today.html
+  currently renders bare <p>s, and _departure_item has no platform-changed flag.
+acceptance:
+- uv run pytest -q tests/test_web_today.py -k g2_definition_of_done
+- uv run pytest -q tests/test_design.py tests/test_web_a11y.py
+- uv run pytest -q
+allowed_paths:
+- src/pendel/app.py
+- src/pendel/i18n.py
+- src/pendel/templates/today.html
+- tests/test_web_today.py
+- tests/test_design.py
+protected_paths:
+- src/pendel/engine.py
+- src/pendel/scheduler.py
+- src/pendel/runner.py
+- src/pendel/tracker.py
+- src/pendel/alternatives.py
+- src/pendel/db.py
+- src/pendel/commute.py
+- src/pendel/hafas/**
+- src/pendel/notify/**
+- src/pendel/telegram_link.py
+- src/pendel/telegram_poll.py
+- src/pendel/migrations/**
+- tests/fixtures/**
+- Dockerfile
+- deploy/**
+- docs/**
+- pyproject.toml
+- uv.lock
+merged_sha: 90ee270
+merged_at: 2026-10-12T14:27:31+0200

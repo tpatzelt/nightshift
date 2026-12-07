@@ -1,0 +1,84 @@
+depends_on:
+- T-0033
+new_tests_required: false
+attempts: 1
+notes:
+- Use the source_name fixture from tests/conftest.py and make_source and StubSource
+  from tests/helpers (all added by T-0033). Do not redefine them. Delete the local
+  StubSource class, _settings and _make_collector in favour of the tests/helpers versions
+  where that shrinks the diff.
+- Delete SOURCE_NAME. Turn the module-level BASE_LAST_UPDATED into a value computed
+  from load_fixture(source_name, 'station_status'). Pass source_name into _envelope,
+  _advancing_response, _part_files and _malformed_station_status_response. Replace
+  every literal name='nextbike_bn' with name=source_name.
+- test_run_polls_2_minute_feeds_every_120_s_and_daily_feeds_once should use make_source(source_name,
+  settings) so that the real DottSource is exercised.
+- Keep every existing test name and assertion, including the exact sleep and request-count
+  checks.
+- While iterating, run only this test file. Run the full suite once at the end.
+- If a dott_berlin case exposes a real collector bug, do not edit src/. Mark only
+  that case xfail(strict=True) with the reason and report a followup.
+- 'attempt 1: reviewer said revise: The refactor is sound. It uses the shared source_name
+  fixture and the make_source, make_settings, make_collector and StubSource helpers
+  from tests/helpers. SOURCE_NAME and the local duplicates are gone, every helper
+  is parametrized, test (a) uses the real DottSource, and every test name and assertion
+  is kept. The problem is the xfail(strict=True) on test_run_never_exceeds_retry_floor_for_a_feed_that_has_never_succeeded[dott_berlin].
+  The task allows xfail only when a dott_berlin case exposes a real collector bug,
+  and the worker says this is not one. I checked and agree it is not a bug. In dott_berlin/free_bike_status.json,
+  last_updated is 1790955379 and ttl is 300. NOW is anchored to station_status, whose
+  last_updated is 1790955388. So the client''s next_due for free_bike_status is NOW+291s,
+  which is ttl-driven and correct. That splits the 120s gaps between vehicle_types
+  retries into sleeps of 51s and 69s. The collector is respecting the feed''s ttl
+  as it should. What breaks is the test''s setup assumption that only interval-driven
+  wakeups occur. So this xfail is a fixture artifact: the Dott case of a G1 definition-of-done
+  test, the outage backoff floor, is not actually proven. That falls short of ''The
+  Dott source passes the same tests''. Fix: in this test, give the healthy 2-minute
+  feeds advancing responses for both sources, the same way test (a) does. Add overrides
+  {"station_status": _advancing_response(source_name, "station_status"), "free_bike_status":
+  _advancing_response(source_name, "free_bike_status")} next to the vehicle_types
+  _always_503 override. Their ttl then drops to 60 and their last_updated is aligned
+  to NOW, so only interval and retry wakeups happen. Then remove the xfail and the
+  unused `request` parameter. Keep the existing assertions unchanged (all sleeps >=
+  120, request-time gaps >= 120, no vehicle_types part files), and confirm the case
+  passes for both sources. Changing the setup like this is allowed: the task freezes
+  test names and assertions, not overrides. Do not edit src/ or fixtures. Assumption:
+  I''m treating the task note''s xfail clause as limited to genuine collector defects,
+  as written.'
+created: 2026-10-02T22:57:00+0200
+max_diff_lines: 250
+timeout_min: 40
+max_turns: 60
+status: done
+id: T-0035
+project: berlin-bike-data
+charter_goal: G1
+roadmap_ref: M1
+title: 'Dott source part 2c (rework of parked T-0030): run test_collector_loop.py
+  for both sources via the shared source_name fixture'
+why: G1 requires the Dott source to pass the same ttl, schedule and backoff-floor
+  loop tests behind the interface. test_collector_loop.py is hard-wired to nextbike_bn.
+acceptance:
+- uv run pytest -q tests/test_collector_loop.py
+- uv run pytest -q tests/test_collector_loop.py -k dott_berlin
+- uv run pytest -q tests/test_collector_loop.py -k nextbike_bn
+- uv run pytest -q
+allowed_paths:
+- tests/test_collector_loop.py
+- tests/helpers/__init__.py
+protected_paths:
+- docs/CHARTER.md
+- LICENSE
+- README.md
+- tests/fixtures/**
+- tests/conftest.py
+- src/**
+- '*.sql'
+- '*.sh'
+- '*.rb'
+- analysis/**
+- nyct2010_15b/**
+- taxi_zones/**
+- data/**
+rank: 3
+merged_sha: b5e13b4
+merged_at: 2026-10-02T23:42:42+0200

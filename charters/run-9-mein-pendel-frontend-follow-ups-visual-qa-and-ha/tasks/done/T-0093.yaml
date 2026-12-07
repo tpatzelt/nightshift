@@ -1,0 +1,92 @@
+depends_on:
+- T-0085
+new_tests_required: false
+attempts: 1
+notes:
+- Find the tests by name (lesson 12).
+- 'test_today_g2_definition_of_done: build the last-checked label and any other copy
+  in its helpers from `translate(lang, <key>)`. Make every message name the element
+  as well as the language, for example ''lang=de: last-checked <time> not pinned to
+  07:00 Berlin''.'
+- 'test_today_g3_definition_of_done: build the duplicated-summary string per language
+  from the template''s i18n keys, so the negative check means something for en too.
+  Give the assert a message such as ''lang=en: disruption summary duplicated or unsimplified''.'
+- 'test_today_last_checked_and_refresh_hidden_on_empty_state: assert that the refresh
+  link''s href and class marker and the last-checked `<time>` element are absent,
+  instead of checking word substrings.'
+- 'Leave the OK label check as it is: today_status_ok is ''OK'' in both languages.
+  Make the tests stricter, never looser.'
+- "attempt 1: reviewer said revise: This is a first review. The g2 changes are good:\
+  \ the status labels, last-checked string and unavailable text now come from translate(),\
+  \ the ternary is gone, and every assert names its element and language. The empty-state\
+  \ test now checks markup markers: the exact refresh anchor, the <time> element and\
+  \ class=\"last-checked\", all of which match today.html. The g3 change only half\
+  \ meets the task note. I checked engine.py lines 311-322 and the departures_warning.json\
+  \ fixture: the generic summary 'Störung.' is German data in both languages, so the\
+  \ new English duplicate string 'Disruption on RB32: Disruption.' could never appear,\
+  \ and the negative check still catches nothing for en. All gates pass: 791 tests\
+  \ green and the grep check passes. The diff touches only the allowed file.\nBlocking,\
+  \ fix all of these:\n  1. tests/test_web_today.py, test_today_g3_definition_of_done:\
+  \ the English negative check still passes trivially, which is the exact defect this\
+  \ task was meant to fix. The duplicated text comes from the HAFAS remark summary,\
+  \ and that summary is German in both languages: departures_warning.json has \"summary\"\
+  : \"Störung.\", and engine.py builds `detail` from it no matter the language, only\
+  \ replacing it with the remark text when `_is_generic_summary(detail)` is true.\
+  \ If that simplification were reverted, the en card would read 'Disruption on RB32:\
+  \ Störung.' and not 'Disruption on RB32: Disruption.', so `duplicated not in disrupted_card`\
+  \ would still pass for en. Build the duplicated string from the unsimplified detail\
+  \ as the engine produces it: f\"{prefix} RB32: Störung.\" in both languages, with\
+  \ the language only changing the prefix. Keep the existing message, 'lang=en: disruption\
+  \ summary duplicated or unsimplified (...)'. If you want, also assert that the remark\
+  \ text ('Reparatur an der Strecke' or a part of it) appears in the card for both\
+  \ languages."
+created: 2026-11-09T14:44:23+0100
+max_diff_lines: 180
+timeout_min: 30
+max_turns: 50
+status: done
+id: T-0093
+project: mein-pendel
+charter_goal: G4
+roadmap_ref: M4
+title: 'Tighten tests/test_web_today.py: per-lang labels from i18n, element-naming
+  messages, a meaningful duplicate-summary check, and refresh checked by href'
+why: 'G4: test_today_g2_definition_of_done builds the last-checked label from a hard-coded
+  ternary and keeps German-only helper literals. In test_today_g3_definition_of_done,
+  the negative check `"Störung auf RB32: Störung." not in disrupted_card` passes trivially
+  for en, and its message does not say what it guards against. test_today_last_checked_and_refresh_hidden_on_empty_state
+  checks broad substrings that could collide with other copy.'
+acceptance:
+- uv run pytest -q
+- uv run pytest -q tests/test_web_today.py
+- '! grep -q ''"Stand" if lang == "de" else "As of"'' tests/test_web_today.py'
+allowed_paths:
+- tests/test_web_today.py
+protected_paths:
+- docs/CHARTER.md
+- src/**
+- tests/test_design.py
+- tests/test_web_a11y.py
+- deploy/**
+- Dockerfile
+- .github/**
+- pyproject.toml
+- uv.lock
+rank: 15
+prior_blocking:
+- 'tests/test_web_today.py, test_today_g3_definition_of_done: the English negative
+  check still passes trivially, which is the exact defect this task was meant to fix.
+  The duplicated text comes from the HAFAS remark summary, and that summary is German
+  in both languages: departures_warning.json has "summary": "Störung.", and engine.py
+  builds `detail` from it no matter the language, only replacing it with the remark
+  text when `_is_generic_summary(detail)` is true. If that simplification were reverted,
+  the en card would read ''Disruption on RB32: Störung.'' and not ''Disruption on
+  RB32: Disruption.'', so `duplicated not in disrupted_card` would still pass for
+  en. Build the duplicated string from the unsimplified detail as the engine produces
+  it: f"{prefix} RB32: Störung." in both languages, with the language only changing
+  the prefix. Keep the existing message, ''lang=en: disruption summary duplicated
+  or unsimplified (...)''. If you want, also assert that the remark text (''Reparatur
+  an der Strecke'' or a part of it) appears in the card for both languages.'
+saved_attempt: '2996956'
+merged_sha: e179864
+merged_at: 2026-11-09T19:34:57+0100

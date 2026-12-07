@@ -1,0 +1,93 @@
+depends_on:
+- T-0061
+new_tests_required: true
+attempts: 1
+notes:
+- Three <li> items with short step labels in de and en (new strings in both languages).
+  Exactly one item carries aria-current="step" (step 1, step 2 with origin, step 3
+  on commute-new). Give the <ol> an accessible name.
+- 'Tests: one <ol> with exactly one aria-current="step" for each step and language,
+  and no step <ol> on /commutes/<id>/edit or its error re-render.'
+- Check stops-step1, stops-step2-results and commute-new with ns-screenshot at 360
+  and 1280, light and dark, de and en, before and after. Watch the long German labels
+  at 360px. Report each shot you opened.
+- "attempt 1: reviewer said revise: The markup, i18n and tests are correct and within\
+  \ scope. Each step and language has exactly one aria-current=\"step\", the <ol>\
+  \ has an accessible name, the step list is absent on the edit page and its 400 re-render,\
+  \ the old setup_step key is removed, and the full suite passes (717). The one thing\
+  \ blocking is the screenshot check that the charter and task require: a large part\
+  \ of the 3 pages × 8 combinations was never looked at, including the 360px German\
+  \ step 2 the task specifically flags. My own attempt to view screenshots was refused\
+  \ by the guard for paths outside /work. As a read-only reviewer I did not write\
+  \ to the worktree, so I judged layout from the CSS only. Assumption recorded: I\
+  \ treat this as a visual task because it changes .steps layout CSS and the task\
+  \ notes explicitly require the screenshot matrix.\nBlocking, fix all of these:\n\
+  \  1. Visual check incomplete (charter constraint: 'Every visual task checks its\
+  \ pages at 360px and 1280px, in light and dark mode, and says in its report what\
+  \ it saw'; task notes: 'Check stops-step1, stops-step2-results and commute-new ...\
+  \ before and after ... Report each shot you opened'). This diff restyles `.steps`\
+  \ in src/pendel/static/css/style.css as a wrapping flex list, and the worker's own\
+  \ followups say several shots were never taken. Missing: stops step 1 at 1280 in\
+  \ every mode and language; stops step 2 at 360 in every combination, which is where\
+  \ the task asks you to watch the long German labels ('Pendel speichern', 'Einrichtung\
+  \ in 3 Schritten'); commute-new at 1280 in every combination; commute-new at 360\
+  \ light. The report also has no line per opened shot saying what it showed, and\
+  \ no opened-vs-rendered count (lessons 2 and 3). Render and open stops step 1, stops\
+  \ step 2 with results, and commute-new at 360 and 1280, light and dark, de and en.\
+  \ Use explicit `.shots/<name>.png` paths in the worktree (lesson 1) and do not commit\
+  \ them. Report one line per opened file with what you saw: wrapping, alignment with\
+  \ the h1, and how visible the current step is in dark mode. If commute-new can only\
+  \ render its lines-unavailable state, say so for each shot."
+created: 2026-11-09T10:28:36+0100
+max_diff_lines: 300
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0063
+project: mein-pendel
+charter_goal: G3
+roadmap_ref: M3
+title: Setup step indicator becomes an <ol> with exactly one aria-current="step" on
+  stops and commute-new, absent on edit
+why: 'G3: stops.html and commute_new.html render the step indicator as `<p class="steps">Schritt
+  n von 3</p>`. The charter requires an `<ol>` with `aria-current="step"`, absent
+  on the edit page, and tests that assert all of it.'
+acceptance:
+- uv run pytest -q tests/test_web_setup_flow.py tests/test_web_a11y.py tests/test_design.py
+- uv run pytest -q
+allowed_paths:
+- src/pendel/templates/stops.html
+- src/pendel/templates/commute_new.html
+- src/pendel/i18n.py
+- src/pendel/static/css/style.css
+- tests/test_web_setup_flow.py
+- tests/test_web_a11y.py
+protected_paths:
+- docs/CHARTER.md
+- tests/fixtures/**
+- tests/test_design.py
+- src/pendel/templates/impressum.html
+- src/pendel/templates/datenschutz.html
+- pyproject.toml
+- uv.lock
+rank: 19
+prior_blocking:
+- 'Visual check incomplete (charter constraint: ''Every visual task checks its pages
+  at 360px and 1280px, in light and dark mode, and says in its report what it saw'';
+  task notes: ''Check stops-step1, stops-step2-results and commute-new ... before
+  and after ... Report each shot you opened''). This diff restyles `.steps` in src/pendel/static/css/style.css
+  as a wrapping flex list, and the worker''s own followups say several shots were
+  never taken. Missing: stops step 1 at 1280 in every mode and language; stops step
+  2 at 360 in every combination, which is where the task asks you to watch the long
+  German labels (''Pendel speichern'', ''Einrichtung in 3 Schritten''); commute-new
+  at 1280 in every combination; commute-new at 360 light. The report also has no line
+  per opened shot saying what it showed, and no opened-vs-rendered count (lessons
+  2 and 3). Render and open stops step 1, stops step 2 with results, and commute-new
+  at 360 and 1280, light and dark, de and en. Use explicit `.shots/<name>.png` paths
+  in the worktree (lesson 1) and do not commit them. Report one line per opened file
+  with what you saw: wrapping, alignment with the h1, and how visible the current
+  step is in dark mode. If commute-new can only render its lines-unavailable state,
+  say so for each shot.'
+saved_attempt: d24452a
+merged_sha: 9a42181
+merged_at: 2026-11-09T13:50:57+0100

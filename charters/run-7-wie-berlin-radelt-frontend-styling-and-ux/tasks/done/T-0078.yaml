@@ -1,0 +1,53 @@
+depends_on: []
+new_tests_required: true
+attempts: 0
+notes:
+- Tests only, no rendered change, so no screenshots are needed. Say so in the commit
+  body.
+- Parametrize over berlinbikes.site.PAGES x ('de', 'en'). The German file is the page
+  name, and the English file is _en(page), already defined in this file. The expected
+  title is STRINGS[f'title.{page.removesuffix(".html")}'][lang]. Every page template
+  overrides the title block with that key (base.html, index/map/methodology/impressum/datenschutz.html
+  line 2).
+- Collect the <title> text with a small HTMLParser (or extend _Parser in this file)
+  that tracks being inside <title>. Assert the title was found before comparing (lesson
+  13), and compare the stripped text exactly to the catalog value.
+- Reuse the existing `site` fixture. Do not add a new build.
+- Break it once locally (for example, compare against the other language) to confirm
+  the test fails, and say so in the commit body (lesson 13).
+- 'Follow lessons 1-4: PYTHONDONTWRITEBYTECODE=1, no __pycache__ changes, a clean
+  `git status --porcelain`, and the full-suite-skipped sentence in the commit body.'
+created: 2026-10-12T11:03:43+0200
+max_diff_lines: 120
+timeout_min: 45
+max_turns: 40
+status: done
+id: T-0078
+project: berlin-bike-data
+charter_goal: G1
+roadmap_ref: M1
+title: 'i18n title test: parse <title> on every page in both languages and compare
+  to STRINGS[''title.<page>''][lang] instead of two hard-coded substrings'
+why: G1 says every string keeps both translations and nothing falls back silently
+  to the other language. test_titles_come_from_catalog (tests/test_site_i18n.py:84)
+  checks only two pages and matches hard-coded copy ('<title>How Berlin Rides</title>',
+  '<title>Methodik</title>') by substring. A missing or wrong-language title on map,
+  impressum or datenschutz would pass unnoticed.
+acceptance:
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_i18n.py
+allowed_paths:
+- tests/test_site_i18n.py
+protected_paths:
+- src/**
+- tests/__pycache__/**
+- tests/helpers/**
+- tests/conftest.py
+- tests/synthetic.py
+- tests/fixtures/**
+- pyproject.toml
+- uv.lock
+- deploy/**
+- Dockerfile
+- .github/**
+merged_sha: 4b64971
+merged_at: 2026-10-12T11:17:20+0200

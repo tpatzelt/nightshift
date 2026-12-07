@@ -1,0 +1,49 @@
+depends_on:
+- T-0089
+new_tests_required: true
+attempts: 0
+notes:
+- This continues from T-0085's saved commit 835b52e. Its work was already reported
+  done. Check it, rerun the acceptance command, and change nothing else unless the
+  test fails.
+- 'The base branch is agent/integration, not main. Check `git diff --stat agent/integration...HEAD`:
+  it must list only tests/test_site_i18n.py, with at most 80 lines.'
+- Confirm that the test asserts at least one header on each map page before the loop
+  (lesson 13). Confirm that it compares only against STRINGS[...][lang] for the page's
+  own language.
+- 'If a map header turns out to be hard-coded copy, report blocked: src/ is outside
+  allowed_paths.'
+created: 2026-10-12T13:33:02+0200
+max_diff_lines: 80
+timeout_min: 30
+max_turns: 40
+status: done
+id: T-0090
+project: berlin-bike-data
+charter_goal: G1
+roadmap_ref: M1
+title: 'Finish T-0085: the column-header catalog test also covers map.html and map.en.html,
+  so the map profile table headers must come from i18n.STRINGS'
+why: 'G1: no string may fall back silently to the other language. test_index_column_headers_come_from_catalog
+  covers only the index pages. The map page''s no-JS profile table has <th scope=col>
+  headers (map.table.hour, map.table.bikes) that no test pins to the catalog. T-0085''s
+  worker finished this, and its tests passed. The gate rejected it only because the
+  acceptance command named a `main` branch, which does not exist in this repo.'
+acceptance:
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_i18n.py -k column_headers
+allowed_paths:
+- tests/test_site_i18n.py
+protected_paths:
+- src/**
+- tests/conftest.py
+- tests/helpers/**
+- '**/__pycache__/**'
+- '**/*.pyc'
+- pyproject.toml
+- uv.lock
+- Dockerfile
+- deploy/**
+continue_from: T-0085
+rank: 0
+merged_sha: bb32cce
+merged_at: 2026-10-12T13:34:46+0200

@@ -1,0 +1,58 @@
+depends_on: []
+new_tests_required: true
+attempts: 0
+notes:
+- Change it in _recent_alert_items in src/pendel/app.py. If the reason in the page
+  language starts with alert.line followed by a space, set 'reason' to the rest of
+  the string. Otherwise leave the reason unchanged. Never strip a line name that is
+  only a prefix of a longer word (for example line 'S3' with reason 'S30 ...').
+- Add test_reason_starting_with_line_is_not_repeated to tests/test_web_recent_alerts.py,
+  parametrized over lang. Within the alert row, assert the line span appears once,
+  the remainder ('fällt aus.' / 'is cancelled.' or similar) sits in the alert-reason
+  span, and 'S3 S3' does not appear. Add a second case where the line is only a prefix
+  of a longer word, and assert that reason is kept whole.
+- In tests/test_visual_pages.py test_today_alerts_lists_are_scoped_to_the_cards_with_alerts,
+  change the `short` assertion to the remainder ('fällt aus.' / 'is cancelled.'),
+  scoped to that card's alert-reason span, and also assert the line span 'S3' is in
+  that card. tests/visual_pages.py needs no change.
+- In docs/visual-qa/defects.md, mark the 'line name appears twice' row in Open (T-0180)
+  as fixed by T-0190 and name the new test.
+- Lessons 5, 6 and 7 apply. Give every assert a message naming the lang.
+created: 2026-11-10T10:10:43+0100
+max_diff_lines: 200
+timeout_min: 30
+max_turns: 60
+status: done
+id: T-0190
+project: mein-pendel
+charter_goal: G6
+roadmap_ref: M13
+title: 'Recent alerts: stop showing the line name twice when the reason already starts
+  with it (''S3 S3 hat 12 Minuten Verspätung.''), de and en (re-issue of T-0183 with
+  tests/test_visual_pages.py allowed)'
+why: M13's alert rows show the line in its own span, and the stored engine reason
+  often starts with the same line name. Riders then read 'S3 S3 hat 12 Minuten Verspätung.'
+  on /today. T-0183 found the fix but was blocked because tests/test_visual_pages.py
+  was not in its allowed_paths. The M13 feature is not finished until every row reads
+  cleanly in both languages.
+acceptance:
+- uv run pytest -q tests/test_web_recent_alerts.py
+- uv run pytest -q tests/test_web_recent_alerts.py -k reason_starting_with_line
+- uv run pytest -q tests/test_visual_pages.py -k today_alerts
+- uv run pytest -q
+allowed_paths:
+- src/pendel/app.py
+- tests/test_web_recent_alerts.py
+- tests/test_visual_pages.py
+- docs/visual-qa/defects.md
+protected_paths:
+- tests/test_design.py
+- tests/test_web_a11y.py
+- tests/fixtures/**
+- deploy/**
+- Dockerfile
+- src/pendel/templates/impressum.html
+- src/pendel/templates/datenschutz.html
+rank: 0
+merged_sha: f617f76
+merged_at: 2026-11-10T10:14:18+0100

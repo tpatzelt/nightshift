@@ -1,0 +1,75 @@
+depends_on:
+- T-0199
+- T-0200
+new_tests_required: true
+attempts: 0
+notes:
+- In Scheduler.tick, after the due-commute loop and before the lookahead, run a briefing
+  pass over _all_commute_rows() (this already excludes paused commutes). It covers
+  rows with briefing_lead_min > 0, for candidate days today and tomorrow (Berlin).
+  A day is due when commute.is_active_on(day) is true, commute.is_off_on(day) is false,
+  start - lead <= now < start (compare in UTC, with start from window_bounds(day)),
+  and no briefings row exists for (commute_id, day.isoformat()).
+- 'Group due briefings by (origin stop, day) and make one departures call per group:
+  `when` = the earliest start, duration = the minutes up to the latest end. For each
+  member, call evaluate(commute, departures, start, delay_threshold_min=commute.delay_threshold_min).
+  If the commute is affected, call journeys(origin, destination, start) and alternatives.suggest_alternative.
+  If journeys raises HafasError, send without an alternative.'
+- Send briefing.format_briefing_message(tracker.commute_name_from_row(row), ...) to
+  every linked channel (tracker._recipients / _send_to_all; the SELECT needs user_id,
+  origin_name, destination_name and label), then INSERT the briefings row and commit,
+  once per commute. A HafasError on departures leaves no row, so a later tick before
+  the start retries. Never write to the notifications table here.
+- Hand-write fixtures under tests/fixtures/hafas/briefing/ in the client's existing
+  request and response shape (copy and adapt tests/fixtures/hafas/scheduler/synthetic_undisturbed.json,
+  synthetic_ersatzverkehr.json and tests/fixtures/hafas/alternatives/synthetic_alternative_found.json
+  so that the times fit a 07:30–08:00 window on Tue 2026-11-10). No live calls. Use
+  a recording httpx.MockTransport like tests/test_scheduler_planned.py, and tell /departures
+  and /journeys apart by path. Construct the Scheduler with planned_lookahead=False.
+- 'Tests, each with exact counts and messages: (a) lead 60 at 06:29 makes no call;
+  at 06:30 it makes one departures call and sends one message per linked channel,
+  and the text contains ''Alles in Ordnung auf S3.'' and ''All clear on S3.''; (b)
+  a second tick at 06:31 makes no call and sends nothing; (c) a disrupted fixture
+  sends ''Gestört.'' and ''Stattdessen:'' text, and afterwards the notifications table
+  is still empty; (d) lead 0, paused, skipped today, a skipped holiday and an inactive
+  weekday each produce no call and no message; (e) a HafasError at 06:30 stores no
+  row, and the 06:31 tick sends; (f) a first tick at 07:30 sends nothing; (g) a 00:15
+  window with lead 45 is briefed at 23:30 on the previous Berlin evening, with day
+  = the next date; (h) two commutes from one stop on the same day share one call.'
+- Keep new lines within the file's existing width.
+created: 2026-11-10T11:17:46+0100
+max_diff_lines: 500
+timeout_min: 60
+max_turns: 90
+status: done
+id: T-0201
+project: mein-pendel
+charter_goal: G6
+roadmap_ref: M15
+title: 'Scheduler briefing pass: send one briefing per opted-in window between window
+  start minus the lead and window start, with an alternative when disrupted'
+why: M15's core behaviour is acting at a new moment. Before the usual check, the scheduler
+  tells an opted-in rider whether the trip is fine or disrupted and what to take instead,
+  exactly once per window.
+acceptance:
+- uv run pytest -q tests/test_scheduler_briefing.py
+- uv run pytest -q tests/test_scheduler.py tests/test_scheduler_planned.py
+- uv run pytest -q
+allowed_paths:
+- src/pendel/scheduler.py
+- tests/test_scheduler_briefing.py
+- tests/fixtures/hafas/briefing/*.json
+protected_paths:
+- src/pendel/migrations/**
+- tests/test_scheduler.py
+- tests/test_scheduler_planned.py
+- tests/test_design.py
+- tests/test_web_a11y.py
+- docs/CHARTER.md
+- Dockerfile
+- deploy/**
+- pyproject.toml
+- uv.lock
+rank: 2
+merged_sha: ea902cf
+merged_at: 2026-11-10T11:27:46+0100

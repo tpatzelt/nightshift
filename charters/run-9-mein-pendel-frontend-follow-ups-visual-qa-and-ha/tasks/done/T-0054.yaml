@@ -1,0 +1,103 @@
+depends_on: []
+new_tests_required: true
+attempts: 1
+notes:
+- Start from T-0044's saved commits. Check that they fix the root cause in the shared
+  CSS and do not patch page by page.
+- Add a test named test_header_main_footer_same_max_width to tests/test_design.py.
+  It parses style.css and asserts that .site-header, main and footer resolve to the
+  same max-width at every media query.
+- 'ns-screenshot takes an explicit output path as its second argument: `ns-screenshot
+  --width 1280 [--dark] <target> .shots/<name>.png`. Never rely on the /tmp/shots
+  default.'
+- Screenshot today-board, commute-new, notifications-linked and index at 360px and
+  1280px, light and dark, de and en, before and after the fix. Report the left x of
+  the header, main and footer content boxes.
+- If the guard refuses to Read a PNG in .shots/, report blocked. Do not try another
+  path.
+- "attempt 1: reviewer said revise: The code fix is correct and goes at the root cause\
+  \ in the shared CSS: removing the `@media (min-width: 640px)` block that gave `.site-header`\
+  \ a max-width of 960px. With box-sizing: border-box, .site-header, main and footer\
+  \ are all 480px border boxes with auto margins and 16px (--space-3) inline padding,\
+  \ so all three content boxes start at x=416 at 1280px and x=16 at 360px. The flex\
+  \ and order overrides in the removed block only applied to the wide header, so the\
+  \ base rules (brand and lang-switch on one row, nav flex-basis 100%) now hold everywhere.\
+  \ I checked that the new test is meaningful: against style.css at 976fdc4 the collector\
+  \ finds .site-header ['480px', '960px'], so the test fails, and it passes now. Gates\
+  \ are green (700 tests). The diff stays within allowed_paths and adds no dependency\
+  \ or risk. The only blocker is the missing visual verification required by the charter\
+  \ and the task. The worker reported the gap honestly, but the reason is wrong: the\
+  \ offline harness can render the database-backed pages. As a read-only reviewer\
+  \ I wrote my own screenshots only to /tmp, and the guard refused to Read them, so\
+  \ I could not confirm the pages by eye. My geometry is derived from the CSS.\nBlocking,\
+  \ fix all of these:\n  1. Visual check incomplete (charter G1 and the Constraints\
+  \ rule that every visual task checks its pages at 360px and 1280px in light and\
+  \ dark and reports what it saw; lessons 2 and 7; the task's notes). The task asked\
+  \ for today-board, commute-new, notifications-linked and index at 360px and 1280px,\
+  \ light and dark, de and en, before and after the fix, with the left x of the header,\
+  \ main and footer content boxes. The worker looked at three screenshots: index de\
+  \ light at 360 and 1280, and commute-new en dark at 1280. There is no dark screenshot\
+  \ at 360, no today-board, no notifications-linked, no de/en pair per page, and no\
+  \ 'before' screenshots. The reason given is wrong: these pages do not need database\
+  \ state. The offline harness tests/visual_pages.py (`visual_pages.render_all(out_dir)`)\
+  \ already renders today-board.{de,en}.html and notifications-linked.{de,en}.html,\
+  \ styled via a file:// stylesheet. I rendered them with it without trouble. To fix:\
+  \ render with that harness, run `ns-screenshot --width {360,1280} [--dark] <file>\
+  \ .shots/<name>.png` for the 4 pages × 8 combinations, before the fix (CSS at 976fdc4)\
+  \ and after it, look at each one, and report the left x of the header, main and\
+  \ footer content boxes for each. The code change does not need to be touched."
+created: 2026-11-09T09:50:16+0100
+max_diff_lines: 250
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0054
+project: mein-pendel
+charter_goal: G1
+roadmap_ref: M1
+title: 'Fix (retry of T-0044): header is 960px wide but main/footer are 480px at 1280px
+  on every page, light and dark, de and en'
+why: 'G1 found a defect on every page: at >=640px `.site-header` gets `max-width:
+  960px` (style.css, @media (min-width: 640px)), while `main` and `footer` keep `max-width:
+  480px`. So the brand, nav and language switch start at x=176 and main/footer start
+  at x=416 at 1280px. G2 also requires the header, main and footer to line up at every
+  width. T-0044 made usable commits (ca54ccf) but was parked only because the reviewer
+  returned no usable JSON.'
+acceptance:
+- uv run pytest -q tests/test_design.py -k header_main_footer_same_max_width
+- uv run pytest -q
+allowed_paths:
+- src/pendel/static/css/style.css
+- src/pendel/templates/base.html
+- tests/test_design.py
+- docs/visual-qa/*.md
+protected_paths:
+- tests/test_web_a11y.py
+- docs/CHARTER.md
+- Dockerfile
+- deploy/**
+- pyproject.toml
+- uv.lock
+- .github/**
+continue_from: T-0044
+rank: 0
+prior_blocking:
+- 'Visual check incomplete (charter G1 and the Constraints rule that every visual
+  task checks its pages at 360px and 1280px in light and dark and reports what it
+  saw; lessons 2 and 7; the task''s notes). The task asked for today-board, commute-new,
+  notifications-linked and index at 360px and 1280px, light and dark, de and en, before
+  and after the fix, with the left x of the header, main and footer content boxes.
+  The worker looked at three screenshots: index de light at 360 and 1280, and commute-new
+  en dark at 1280. There is no dark screenshot at 360, no today-board, no notifications-linked,
+  no de/en pair per page, and no ''before'' screenshots. The reason given is wrong:
+  these pages do not need database state. The offline harness tests/visual_pages.py
+  (`visual_pages.render_all(out_dir)`) already renders today-board.{de,en}.html and
+  notifications-linked.{de,en}.html, styled via a file:// stylesheet. I rendered them
+  with it without trouble. To fix: render with that harness, run `ns-screenshot --width
+  {360,1280} [--dark] <file> .shots/<name>.png` for the 4 pages × 8 combinations,
+  before the fix (CSS at 976fdc4) and after it, look at each one, and report the left
+  x of the header, main and footer content boxes for each. The code change does not
+  need to be touched.'
+saved_attempt: e696917
+merged_sha: 2d0b17f
+merged_at: 2026-11-09T10:02:30+0100

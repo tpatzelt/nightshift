@@ -1,0 +1,45 @@
+depends_on:
+- T-0057
+new_tests_required: true
+attempts: 0
+notes:
+- 'Find tests by name: test_pause_then_resume_flips_paused_flag_and_page_label, test_commutes_page_with_user_but_no_commutes_shows_empty_state,
+  test_commutes_page_shows_generic_label_for_empty_names_never_a_stop_id, test_full_list_edit_pause_resume_delete_flow_leaves_the_other_commute_untouched,
+  test_setup_flow_walks_search_origin_search_destination_pick_lines_and_save, test_commutes_new_form_defaults_to_mon_fri_and_5_minute_delay,
+  test_commutes_new_weekdays_are_a_row_of_toggles.'
+- Assert the exact defaults (delay_threshold_min == '5', and the HH:MM window values
+  the app renders) before resubmitting.
+- Messages name the day number and lang. Add messages to the bare `assert match is
+  not None` CSS-rule guards in this file, naming the selector.
+- Do not redo what T-0057 already changed.
+created: 2026-11-09T10:28:36+0100
+max_diff_lines: 300
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0071
+project: mein-pendel
+charter_goal: G4
+roadmap_ref: M4
+title: Parametrize the German-only commutes tests over lang and assert the form defaults
+  in the setup-flow walk
+why: 'G4: the pause/resume, empty-state, generic-label and full list-edit-pause-delete
+  tests in tests/test_web_commutes.py assert German copy only. The setup-flow walk
+  captures window_start, window_end and delay_threshold_min with `[^"]+` and resubmits
+  them without ever asserting the defaults. The weekday loops have no per-day message.'
+acceptance:
+- uv run pytest -q tests/test_web_commutes.py
+- uv run pytest -q
+allowed_paths:
+- tests/test_web_commutes.py
+protected_paths:
+- docs/CHARTER.md
+- src/**
+- tests/fixtures/**
+- tests/test_design.py
+- tests/test_web_a11y.py
+- pyproject.toml
+- uv.lock
+rank: 9
+merged_sha: 41bb992
+merged_at: 2026-11-09T18:45:16+0100

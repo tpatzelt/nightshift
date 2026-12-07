@@ -1,0 +1,52 @@
+depends_on: []
+new_tests_required: false
+attempts: 0
+notes:
+- Replace the substring count in test_sources_table_carries_the_class with a parser
+  that counts <table> elements whose class list contains 'sources-table'. Assert the
+  count is exactly 1, and assert that that table has role="table".
+- Merge _SourcesTableText, _CellParser and _RoleParser into one collector in this
+  file. It should track nesting depth so that a nested </table> does not end collection
+  early, and record cell texts, data-label attributes and roles. Point every existing
+  test at it. Do not drop or loosen any assertion.
+- Tests only, with no visual change. Say 'no screenshots needed' in the commit body.
+- Run the targeted file first, then the full suite once, as lesson 4 says. If you
+  skip the full suite, say so in the commit body.
+created: 2026-10-12T07:45:43+0200
+max_diff_lines: 200
+timeout_min: 30
+max_turns: 40
+status: done
+id: T-0067
+project: berlin-bike-data
+charter_goal: G5
+roadmap_ref: M5
+title: 'Methodology tests: count .sources-table tables with an HTMLParser instead
+  of the exact ''<table class="sources-table" role="table">'' string, and share one
+  sources-table collector'
+why: G5 asks that the methodology page get the same typographic care as the article,
+  and its sources-table tests pin that care. test_sources_table_carries_the_class
+  matches an exact attribute string, so reordering the attributes would break it even
+  though the page would not change. The file also has three HTMLParser classes (_SourcesTableText,
+  _CellParser, _RoleParser) that each track whether the parser is inside .sources-table.
+  Lesson 15 prefers one parser-based collector. Behaviour stays the same and nothing
+  is weakened.
+acceptance:
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_methodology.py
+- '! grep -nF ''<table class="sources-table"'' tests/test_site_methodology.py'
+- test -z "$(git status --porcelain)"
+allowed_paths:
+- tests/test_site_methodology.py
+protected_paths:
+- src/**
+- tests/helpers/**
+- tests/conftest.py
+- tests/__pycache__/**
+- '**/__pycache__/**'
+- docs/**
+- deploy/**
+- Dockerfile
+- pyproject.toml
+- uv.lock
+merged_sha: 97600a8
+merged_at: 2026-10-12T08:26:36+0200

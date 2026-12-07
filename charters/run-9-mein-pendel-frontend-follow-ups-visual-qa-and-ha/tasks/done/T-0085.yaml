@@ -1,0 +1,43 @@
+depends_on:
+- T-0052
+- T-0053
+new_tests_required: false
+attempts: 0
+notes:
+- 'Rename _sort_client to _install_sort_hafas. Docstring: a None payload means HTTP
+  500, which HafasClient raises as HafasError, giving status failed.'
+- In test_today_sort_keeps_db_order_within_a_status, read data-commute-id and data-status
+  from each card element separately, so attribute order does not matter. Give the
+  first assert a message such as 'two disrupted then two paused commutes, seeded interleaved'.
+- Do not loosen any assertion. The five-status order test already pins every adjacent
+  pair, so add no pairwise parametrization.
+created: 2026-11-09T14:11:25+0100
+max_diff_lines: 120
+timeout_min: 30
+max_turns: 50
+status: done
+id: T-0085
+project: mein-pendel
+charter_goal: G4
+roadmap_ref: M4
+title: 'Tighten the /today sort-order tests: rename _sort_client, fix its docstring,
+  parse card attributes separately, add the missing message'
+why: G4 test precision, from the T-0040 reviewer. `_sort_client` returns None but
+  reads like it returns a client. Its docstring says a None payload means 'error'
+  without saying it becomes an HTTP 500. The within-rank test's first assert has no
+  message, and its regex depends on attribute order in today.html.
+acceptance:
+- uv run pytest -q
+- uv run pytest -q tests/test_web_today.py -k sort
+- '! grep -q ''_sort_client'' tests/test_web_today.py'
+allowed_paths:
+- tests/test_web_today.py
+protected_paths:
+- src/**
+- docs/CHARTER.md
+- tests/fixtures/**
+- tests/test_design.py
+- tests/test_web_a11y.py
+rank: 12
+merged_sha: 7262ab3
+merged_at: 2026-11-09T19:27:40+0100

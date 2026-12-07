@@ -1,0 +1,50 @@
+depends_on:
+- T-0096
+new_tests_required: true
+attempts: 0
+notes:
+- 'Add these kinds: ''new-ready'' (GET /commutes/new with origin_stop_id, origin_name,
+  destination_stop_id and destination_name, using the _hafas_with_line override, expect
+  200 and the line chips), ''create-error-full'' (POST /commutes with all four stop
+  fields and a bad window, using _hafas_with_line, expect 400 and a field error),
+  and ''edit-no-lines'' (GET edit with the default no-lines _hafas, expect 503). Each
+  kind asserts exactly one aria-current="page", on the commutes nav item, for de and
+  en.'
+- Pull the bad form data that create-error and update-error share into one module
+  constant.
+- If a state does not render the header, report it as a followup. src/ is outside
+  allowed_paths.
+created: 2026-11-09T14:44:23+0100
+max_diff_lines: 150
+timeout_min: 30
+max_turns: 50
+status: done
+id: T-0097
+project: mein-pendel
+charter_goal: G2
+roadmap_ref: M2
+title: Extend test_subpage_marks_section_nav_item to the full-form create error, the
+  ready step of /commutes/new, and the edit page's 503 no-lines state
+why: 'G2: every sub-page state must mark exactly one nav item. The ''create-error''
+  case posts no stops, so it only re-renders the stop-picking step. The ''new'' case
+  passes `origin`/`destination`, but the handler reads origin_stop_id, origin_name,
+  destination_stop_id and destination_name, so only step 1 is covered. The edit page''s
+  503 no-lines render is not covered at all.'
+acceptance:
+- uv run pytest -q
+- uv run pytest -q tests/test_web_shell.py -k test_subpage_marks_section_nav_item
+allowed_paths:
+- tests/test_web_shell.py
+protected_paths:
+- docs/CHARTER.md
+- src/**
+- tests/test_design.py
+- tests/test_web_a11y.py
+- deploy/**
+- Dockerfile
+- .github/**
+- pyproject.toml
+- uv.lock
+rank: 24
+merged_sha: 1c0631e
+merged_at: 2026-11-09T19:49:55+0100

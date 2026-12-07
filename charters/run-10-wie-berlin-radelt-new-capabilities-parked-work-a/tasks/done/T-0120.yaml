@@ -1,0 +1,45 @@
+depends_on:
+- T-0116
+new_tests_required: true
+attempts: 0
+notes:
+- Change wait_outlook to look up the station with next(..., None) and raise KeyError(station_id)
+  when it is missing. Add a pytest.raises(KeyError) test.
+- In profiles.py, move the berlinbikes.analysis.refill import after berlinbikes.analysis.profiles
+  (keep the ebike_odds import from T-0116 in order too). Make no other changes.
+created: 2026-11-10T17:13:21+0100
+max_diff_lines: 60
+timeout_min: 20
+max_turns: 30
+status: done
+id: T-0120
+project: berlin-bike-data
+charter_goal: G6
+roadmap_ref: M6
+title: wait_outlook raises KeyError for an unknown station, and profiles.py imports
+  are back in alphabetical order
+why: 'A T-0111 reviewer follow-up: wait_outlook''s bare next() raises StopIteration
+  for an unknown station_id. That error is unclear and can be swallowed inside generators,
+  and plan_ride raises KeyError in the same case. The same review flagged that the
+  refill import breaks the alphabetical order of the import block.'
+acceptance:
+- PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_plan.py tests/test_site_map.py
+allowed_paths:
+- src/berlinbikes/site/plan.py
+- src/berlinbikes/site/profiles.py
+- tests/test_site_plan.py
+protected_paths:
+- src/berlinbikes/analysis/**
+- src/berlinbikes/site/static/**
+- src/berlinbikes/site/templates/**
+- tests/synthetic.py
+- tests/__pycache__/**
+- tests/helpers/__pycache__/**
+- pyproject.toml
+- uv.lock
+- Dockerfile
+- deploy/**
+- .github/**
+rank: 3
+merged_sha: 9545aee
+merged_at: 2026-11-11T01:42:26+0100

@@ -1,0 +1,134 @@
+depends_on:
+- T-0147
+- T-0148
+new_tests_required: true
+attempts: 2
+notes:
+- 'Context available: open_tables (the OPEN_TABLES registry, each entry with .name
+  and .columns as (column, type) pairs), open_data (a list of written CSV names, or
+  None below the guard), map_payload.full_days and min_full_days.'
+- Render one <section id="open-data"> with an h2 from STRINGS. Above the guard, for
+  each table, render a link to data/<name>.csv and a table with Spalte/Typ/Bedeutung
+  (Column/Type/Meaning) headers, one row per registry column. Below the guard, render
+  chart.not_enough_data(map_payload.full_days, min_full_days) in place of the links
+  and tables. Check the macro's import in methodology.html.
+- Put every table description, column meaning and type label in i18n.STRINGS with
+  de and en (lesson 4). Add a test that every (table, column) in OPEN_TABLES has a
+  meaning key, so the template and the registry cannot drift apart. Note in the schema
+  text that station ids are per feed (no source column), as the T-0139 and T-0140
+  reviewers asked.
+- test_page_outline_is_h1_then_one_sources_h2_before_the_table pins the outline as
+  exactly ['h1', 'h2']. Extend it to expect the sources h2 followed by the open-data
+  h2 with its exact STRINGS text, in that order. Never loosen it.
+- Tests use html.parser (lesson 5), compare against STRINGS[key][lang] for the page's
+  own language (lesson 6), and cover both built_synthetic_site (links resolve to existing
+  files under the site dir, one per OPEN_TABLES entry) and built_empty_site (no data/
+  links, not-enough-data card present).
+- Make sure the new tables are scroll regions like the other tables (tabindex=0, role=table)
+  so the existing layout and methodology table tests keep passing. Run ns-screenshot
+  on methodology.html and methodology.en.html at 360px and 1280px, light and dark,
+  both data states, under site-out/shots/, and report which PNGs you opened (lesson
+  8).
+- "attempt 1: gate failures:\n  - src/berlinbikes/site/static/site.css is outside\
+  \ allowed_paths"
+- 'attempt 1 handoff from the worker:
+
+  T-0149 done: open-data section in methodology.html, strings, css, tests committed.
+  Acceptance passes (360 tests).'
+- "attempt 2: reviewer said revise: The template, the guard branch, the macro import,\
+  \ the scroll-region attributes and the tests match the task notes. The tests use\
+  \ html.parser, compare against STRINGS for the page's own language, check that links\
+  \ resolve to written files, and would fail if the change were reverted. The outline\
+  \ test is extended to h1, h2, h2 with the exact text, not loosened. I re-ran test_site_layout.py\
+  \ and test_main_build_site.py: 67 passed. I built both data states and ran ns-screenshot,\
+  \ but I could not open the PNGs: the guard blocks reads outside /work, and /work\
+  \ is read-only. So I judged the layout from the CSS only. The one blocking item\
+  \ is a wrong documented meaning in the published schema, which defeats the 'documented\
+  \ schema' intent of M11. After a string fix it should be ready to merge.\nBlocking,\
+  \ fix all of these:\n  1. src/berlinbikes/site/i18n.py: the schema text for `opendata.availability_city.mean_bikes_available`\
+  \ and `opendata.availability_bezirk.mean_bikes_available` describes the wrong quantity.\
+  \ It says 'Mittlere Zahl verfügbarer Räder je Station in dieser Stunde' / 'Mean\
+  \ number of bikes available per station in this hour'. But `_CITY_SQL` and `_BEZIRK_SQL`\
+  \ in analysis/availability.py first SUM `num_bikes_available` over all stations\
+  \ in each snapshot, citywide or per Bezirk, and then take the AVG of those totals.\
+  \ Scenario: a journalist downloads availability_city.csv, sees a value of about\
+  \ 2000 and reads it as 2000 bikes per station, a factor of about the station count.\
+  \ Change both strings in DE and EN to say this is the mean total of bikes available\
+  \ across all stations in the city (or in the Bezirk) per snapshot in that weekday\
+  \ and hour, as in the availability chart. While there, fix `opendata.morning_shortage_ortsteile.empty_minutes_total`\
+  \ and `.empty_minutes_per_day`: they say 'the station empty', but `empty_minutes_by_ortsteil`\
+  \ sums the empty minutes over all stations in the Ortsteil."
+- 'attempt 2 handoff from the worker:
+
+  T-0149: template, strings, tests committed; acceptance passes. CSS (site.css) not
+  allowed, so schema tables use generic details>table styling.'
+created: 2026-11-10T23:38:41+0100
+max_diff_lines: 700
+timeout_min: 50
+max_turns: 60
+status: parked
+id: T-0149
+project: berlin-bike-data
+charter_goal: G1
+roadmap_ref: M11
+title: 'Open data part 4 (re-issue of T-0142): methodology page lists every CSV with
+  a download link and a column/type/meaning table in DE and EN, or the not-enough-data
+  state below the guard'
+why: M11's exit criteria require the methodology page, in DE and EN, to list every
+  open data file with a download link and a column / type / meaning table, and to
+  show the not-enough-data state instead of the links below the guard. T-0142 parked
+  because builder.py was closed and an unrelated i18n test was failing. T-0147 and
+  T-0148 remove both blockers, so only the template section, its strings and its tests
+  remain.
+acceptance:
+- PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_methodology.py tests/test_site_i18n.py
+allowed_paths:
+- src/berlinbikes/site/templates/methodology.html
+- src/berlinbikes/site/i18n.py
+- src/berlinbikes/site/static/style.css
+- tests/test_site_methodology.py
+protected_paths:
+- src/berlinbikes/analysis/**
+- src/berlinbikes/collector.py
+- src/berlinbikes/site/opendata.py
+- src/berlinbikes/site/builder.py
+- tests/conftest.py
+- tests/synthetic.py
+- deploy/**
+- Dockerfile
+- .github/**
+continue_from: T-0142
+rank: 2
+saved_attempt: 7cce9ff
+prior_blocking:
+- 'src/berlinbikes/site/i18n.py: the schema text for `opendata.availability_city.mean_bikes_available`
+  and `opendata.availability_bezirk.mean_bikes_available` describes the wrong quantity.
+  It says ''Mittlere Zahl verfügbarer Räder je Station in dieser Stunde'' / ''Mean
+  number of bikes available per station in this hour''. But `_CITY_SQL` and `_BEZIRK_SQL`
+  in analysis/availability.py first SUM `num_bikes_available` over all stations in
+  each snapshot, citywide or per Bezirk, and then take the AVG of those totals. Scenario:
+  a journalist downloads availability_city.csv, sees a value of about 2000 and reads
+  it as 2000 bikes per station, a factor of about the station count. Change both strings
+  in DE and EN to say this is the mean total of bikes available across all stations
+  in the city (or in the Bezirk) per snapshot in that weekday and hour, as in the
+  availability chart. While there, fix `opendata.morning_shortage_ortsteile.empty_minutes_total`
+  and `.empty_minutes_per_day`: they say ''the station empty'', but `empty_minutes_by_ortsteil`
+  sums the empty minutes over all stations in the Ortsteil.'
+park_reason: "reviewer said revise: The template, the guard branch, the macro import,\
+  \ the scroll-region attributes and the tests match the task notes. The tests use\
+  \ html.parser, compare against STRINGS for the page's own language, check that links\
+  \ resolve to written files, and would fail if the change were reverted. The outline\
+  \ test is extended to h1, h2, h2 with the exact text, not loosened. I re-ran test_site_layout.py\
+  \ and test_main_build_site.py: 67 passed. I built both data states and ran ns-screenshot,\
+  \ but I could not open the PNGs: the guard blocks reads outside /work, and /work\
+  \ is read-only. So I jud\n  […clipped…]\nrfügbarer Räder je Station in dieser Stunde'\
+  \ / 'Mean number of bikes available per station in this hour'. But `_CITY_SQL` and\
+  \ `_BEZIRK_SQL` in analysis/availability.py first SUM `num_bikes_available` over\
+  \ all stations in each snapshot, citywide or per Bezirk, and then take the AVG of\
+  \ those totals. Scenario: a journalist downloads availability_city.csv, sees a value\
+  \ of about 2000 and reads it as 2000 bikes per station, a factor of about the station\
+  \ count. Change both strings in DE and EN to say this is the mean total of bikes\
+  \ available across all stations in the city (or in the Bezirk) per snapshot in that\
+  \ weekday and hour, as in the availability chart. While there, fix `opendata.morning_shortage_ortsteile.empty_minutes_total`\
+  \ and `.empty_minutes_per_day`: they say 'the station empty', but `empty_minutes_by_ortsteil`\
+  \ sums the empty minutes over all stations in the Ortsteil."

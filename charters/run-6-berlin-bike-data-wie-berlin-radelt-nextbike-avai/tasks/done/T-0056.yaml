@@ -1,0 +1,62 @@
+depends_on:
+- T-0053
+new_tests_required: true
+attempts: 0
+notes:
+- 'In src/berlinbikes/site/, add a small chart helper that renders a line chart as
+  inline plain SVG, with a viewBox and no fixed px width: one line per weekday, x
+  = local hour 0-23, y = mean bikes available. Wrap it in <figure> with a <figcaption>
+  (DE/EN), role=''img'' and an aria-label on the svg. Directly after it, put a <table>
+  fallback holding the same numbers (for example inside <details>).'
+- In index.html, build_site calls availability_by_hour(connect(data_dir)). If the
+  status is insufficient_data, render the NOT_ENOUGH_DATA_MESSAGE together with the
+  full_days count instead of the chart. Always show the 'based on N full days' count.
+- 'Theme colours come from the CSS custom properties defined in T-0053 (stroke: var(--...)),
+  so the chart works in both themes. No JS and no CDN are needed for this chart.'
+- 'tests/test_site_article.py: build from synthetic_data_dir into tmp_path, then parse
+  with html.parser. Assert that every <svg> in index.html is inside a <figure> that
+  has a figcaption and is followed by a <table>, that the table has 7x24 data cells,
+  and that one cell value matches the metric''s row for a chosen (weekday, hour).
+  Also build from an empty data dir and assert the not-enough-data message is shown
+  and there is no svg.'
+created: 2026-10-03T15:18:12+0200
+max_diff_lines: 400
+timeout_min: 60
+max_turns: 70
+status: done
+id: T-0056
+project: berlin-bike-data
+charter_goal: G4
+roadmap_ref: M4
+title: 'Article page: first chart (citywide bikes available by local hour and weekday)
+  as plain SVG with a table fallback and an accessibility test'
+why: G4 requires a long-form DE/EN article with charts whose numbers update automatically
+  from G3, and every chart needs a text or table fallback that an accessibility test
+  checks. availability_by_hour is done, so it can be the first real chart. It also
+  sets the chart and fallback pattern that later charts reuse.
+acceptance:
+- uv run pytest -q tests/test_site_article.py
+- uv run pytest -q
+allowed_paths:
+- src/berlinbikes/site/**
+- tests/test_site_article.py
+protected_paths:
+- docs/CHARTER.md
+- LICENSE
+- README.md
+- tests/fixtures/**
+- tests/synthetic.py
+- tests/conftest.py
+- src/berlinbikes/analysis/**
+- pyproject.toml
+- uv.lock
+- '*.sql'
+- '*.sh'
+- '*.rb'
+- analysis/**
+- nyct2010_15b/**
+- taxi_zones/**
+- data/**
+rank: 3
+merged_sha: eaa3183
+merged_at: 2026-10-03T16:41:17+0200

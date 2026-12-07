@@ -1,0 +1,76 @@
+depends_on: []
+new_tests_required: true
+attempts: 0
+notes:
+- 'New module src/berlinbikes/serve.py, stdlib only, no new dependencies. Pieces:
+  (a) next_rebuild_at(now_utc, clock_time=time(3,30), tz=''Europe/Berlin'') -> the
+  next UTC datetime when local time is 03:30, correct across both DST days. (b) A
+  static handler built on http.server.SimpleHTTPRequestHandler with directory=site_dir.
+  GET /healthz returns 200 with body ''ok'' when a health callable returns True, and
+  503 otherwise. Everything else is served from site_dir. (c) serve(settings, clock,
+  port=8080, stop=...): starts the collector threads using run_sources/build_collectors
+  from __main__ (or move the shared helpers so there is no import cycle), runs run_build_site
+  once at startup, then run_nightly at each next_rebuild_at, and runs a ThreadingHTTPServer
+  on 0.0.0.0:port until stop is set. Health is True while every collector thread is
+  alive.'
+- '__main__.py: add a ''serve'' subparser with --port (default 8080) that calls serve
+  with Settings.from_env() and SystemClock(), and handles SIGTERM/SIGINT like run_collect.'
+- 'Tests must be fully offline. The autouse conftest guard blocks every socket connect,
+  including 127.0.0.1, so do NOT start a real server and connect to it. Instead, test
+  the handler by constructing it with a fake request: an object whose makefile() returns
+  BytesIO for ''GET /healthz HTTP/1.1\r\n\r\n'', or call a small pure function such
+  as route(path, healthy, site_dir) -> (status, content_type, body) that the handler
+  uses. Cover: /healthz 200 when healthy and 503 when not; /index.html returns the
+  file written into a tmp site_dir; next_rebuild_at on an ordinary day, on 2026-03-29
+  (23-hour day) and on 2026-10-25 (25-hour day), with literal expected UTC datetimes.
+  Also cover the scheduling decision with an injected clock and stubbed rebuild/collector
+  callables, so no real collector or network is used.'
+- Port 8080 and the 03:30 Europe/Berlin rebuild time are planner choices (ADR). Do
+  not add environment variables in this task.
+created: 2026-10-03T19:16:44+0200
+max_diff_lines: 400
+timeout_min: 45
+max_turns: 70
+status: ready
+id: T-0075
+project: berlin-bike-data
+charter_goal: G5
+roadmap_ref: M5
+title: '`python -m berlinbikes serve`: collector threads, nightly rebuild at 03:30
+  Europe/Berlin and a stdlib static file server with /healthz'
+why: G5's container must run the collector, the nightly rebuild and a static file
+  server, and answer a healthcheck. Today __main__ only has the separate collect,
+  weather, build-site and nightly subcommands, so nothing runs them together or serves
+  BIKES_SITE_DIR.
+acceptance:
+- uv run pytest -q tests/test_serve.py
+- uv run python -m berlinbikes serve --help
+- uv run pytest -q
+allowed_paths:
+- src/berlinbikes/serve.py
+- src/berlinbikes/__main__.py
+- tests/test_serve.py
+protected_paths:
+- docs/CHARTER.md
+- LICENSE
+- README.md
+- tests/fixtures/**
+- tests/synthetic.py
+- tests/conftest.py
+- pyproject.toml
+- uv.lock
+- '*.sql'
+- '*.sh'
+- '*.rb'
+- analysis/**
+- nyct2010_15b/**
+- taxi_zones/**
+- data/**
+- src/berlinbikes/analysis/**
+- src/berlinbikes/site/**
+- src/berlinbikes/collector.py
+- src/berlinbikes/storage.py
+- src/berlinbikes/schemas.py
+- src/berlinbikes/config.py
+- deploy/**
+rank: 8

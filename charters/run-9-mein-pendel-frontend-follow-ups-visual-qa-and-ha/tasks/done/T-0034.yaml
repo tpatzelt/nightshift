@@ -1,0 +1,73 @@
+depends_on:
+- T-0041
+new_tests_required: false
+attempts: 0
+notes:
+- Render the pages with `uv run python tests/visual_pages.py /tmp/pages`. Rendered
+  HTML stays in /tmp.
+- 'Write the screenshots inside the worktree, which is gitignored by T-0041: `mkdir
+  -p .shots && ns-screenshot --full-page --width 360 /tmp/pages/<file> .shots/<name>.png`.
+  Repeat with `--width 1280` and with and without `--dark`. The language is the `.de`/`.en`
+  in the file name. Batch all calls in one shell loop.'
+- Read every PNG under .shots/. If the guard refuses to Read them, stop and report
+  blocked with the exact error. Do not try another path, and never write an audit
+  row for a screenshot you did not see.
+- Check for overflow or horizontal scroll, overprinting, header/main/footer misalignment,
+  broken wrapping of long German words (e.g. 'Benachrichtigungen'), contrast, status
+  shown by color alone, and spacing that does not follow the --space-* tokens.
+- 'Record one table row per scenario and combination, in exactly this format: `| <scenario>
+  | <360|1280> | <light|dark> | <de|en> | ok |` or `| ... | defect: <one line> |`.'
+- Do NOT fix defects here. Report each one as a followup that names the page, viewport,
+  mode, language and defect.
+- Never commit screenshots. `git status` must not show .shots/.
+- 'Scenarios to cover: commutes-list, commute-edit, commute-delete.'
+created: 2026-11-09T08:43:01+0100
+max_diff_lines: 200
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0034
+project: mein-pendel
+charter_goal: G1
+roadmap_ref: M1
+title: 'Visual QA: screenshot the commutes pages in all eight combinations and record
+  defects'
+why: 'G1''s definition of done needs every page screenshotted at 360 and 1280px, light
+  and dark, de and en, with each defect recorded so it gets its own fix task. Scenarios:
+  commutes-list, commute-edit, commute-delete.'
+acceptance:
+- test -f docs/visual-qa/commutes.md
+- sh -c 'for w in 360 1280; do for m in light dark; do for l in de en; do grep -q
+  "| $w | $m | $l |" docs/visual-qa/commutes.md || exit 1; done; done; done'
+- grep -q "| commutes-list |" docs/visual-qa/commutes.md
+- grep -q "| commute-edit |" docs/visual-qa/commutes.md
+- grep -q "| commute-delete |" docs/visual-qa/commutes.md
+- uv run pytest -q
+allowed_paths:
+- docs/visual-qa/commutes.md
+protected_paths:
+- src/pendel/db.py
+- src/pendel/migrations/**
+- src/pendel/engine.py
+- src/pendel/scheduler.py
+- src/pendel/runner.py
+- src/pendel/tracker.py
+- src/pendel/alternatives.py
+- src/pendel/commute.py
+- src/pendel/ratelimit.py
+- src/pendel/telegram_link.py
+- src/pendel/telegram_poll.py
+- src/pendel/hafas/**
+- src/pendel/notify/**
+- src/pendel/templates/impressum.html
+- src/pendel/templates/datenschutz.html
+- tests/fixtures/**
+- Dockerfile
+- deploy/**
+- .github/**
+- docs/CHARTER.md
+- pyproject.toml
+- uv.lock
+rank: 2
+merged_sha: 3bb7bee
+merged_at: 2026-11-09T09:08:26+0100

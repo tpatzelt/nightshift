@@ -1,0 +1,53 @@
+depends_on:
+- T-0002
+new_tests_required: true
+attempts: 0
+notes:
+- 'Live calls are allowed only to gbfs.api.ridedott.com: gbfs.json once, then each
+  feed it lists once. Do not loop.'
+- Dott may not publish station_information/station_status, or may use different feed
+  names or versions. Record whatever gbfs.json lists, and note the differences in
+  a short tests/fixtures/gbfs/dott_berlin/README.md.
+- 'Pseudonymise bike_id exactly as for nextbike (reuse the script). Dott may include
+  a rental_uris or vehicle id field: drop or pseudonymise it too. If its free_bike_status
+  is very large, keep the first 600 vehicles and note the trimming in that README.'
+- Extend tests/test_fixtures_gbfs.py to parametrize over both sources.
+- If the host is unreachable or refuses, stop and report blocked.
+created: 2026-10-01T21:22:57+0200
+max_diff_lines: 600
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0008
+project: berlin-bike-data
+charter_goal: G1
+roadmap_ref: M1
+title: Record Dott Berlin GBFS fixtures (pseudonymised bike ids)
+why: The G1 definition of done requires the Dott source to pass the same tests behind
+  the interface. That needs recorded Dott Berlin feed fixtures that can be replayed
+  offline.
+acceptance:
+- test -s tests/fixtures/gbfs/dott_berlin/gbfs.json
+- test -s tests/fixtures/gbfs/dott_berlin/free_bike_status.json
+- uv run pytest -q tests/test_fixtures_gbfs.py
+- uv run pytest -q
+allowed_paths:
+- tests/fixtures/gbfs/dott_berlin/**
+- tests/test_fixtures_gbfs.py
+- scripts/record_gbfs_fixtures.py
+protected_paths:
+- docs/CHARTER.md
+- LICENSE
+- README.md
+- src/**
+- tests/fixtures/gbfs/nextbike_bn/**
+- '*.sql'
+- '*.sh'
+- '*.rb'
+- analysis/**
+- nyct2010_15b/**
+- taxi_zones/**
+- data/**
+rank: 2
+merged_sha: 1824c70
+merged_at: 2026-10-02T17:39:33+0200

@@ -1,0 +1,50 @@
+depends_on: []
+new_tests_required: true
+attempts: 0
+notes:
+- 'Match JavaScript''s String(number) for the values the profile curve holds: an integral
+  float prints without ''.0'' (''10''), and a fractional value prints as Python repr
+  does (''2.5''). Do this in one Python helper in builder.py used by both the headline
+  and the table (map.html lines 109 and 163), not with separate format strings.'
+- Do not change map.js or the values stored in profiles.json.
+- Extend test_headline_matches_table_value or add a test asserting that, for the synthetic
+  default page, no hourly table cell matches r'\.0$' and the headline value equals
+  the cell. Assert also that the hand-built 2.5 curve still prints '2.5'. Give each
+  assertion a failure message naming the page.
+- test_site_map.py is slow (about 6 minutes). Run only the acceptance -k selection,
+  in the background (lesson 2).
+created: 2026-11-11T08:05:40+0100
+max_diff_lines: 200
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0196
+project: berlin-bike-data
+charter_goal: G4
+roadmap_ref: M4
+title: 'map.html and map.en.html: the server prints whole-number profile values as
+  ''10.0'' while map.js prints ''10''; make the server-rendered headline and hourly
+  table print the same number as map.js'
+why: 'G4 chart follow-up (T-0188 worker and reviewer): the headline and the hourly
+  table both change from ''10.0'' to ''10'' when map.js loads. Lesson 11 asks that
+  the server and map.js print the same number.'
+acceptance:
+- uv run pytest -q tests/test_site_map.py -k "headline or table or without_js"
+allowed_paths:
+- src/berlinbikes/site/builder.py
+- src/berlinbikes/site/templates/map.html
+- tests/test_site_map.py
+protected_paths:
+- tests/__pycache__/**
+- tests/helpers/__pycache__/**
+- deploy/**
+- Dockerfile
+- .github/**
+- pyproject.toml
+- uv.lock
+- docs/CHARTER.md
+- src/berlinbikes/collector.py
+- src/berlinbikes/site/static/map.js
+rank: 7
+merged_sha: ee20b55
+merged_at: 2026-11-11T08:36:10+0100

@@ -1,0 +1,104 @@
+depends_on:
+- T-0079
+- T-0102
+new_tests_required: false
+attempts: 1
+notes:
+- 'Append one line per followup: source task, a short paraphrase, and the decision,
+  either ''done in T-xxxx'' or ''declined: <reason>''.'
+- 'Adopted: T-0103 `bodies` rename and the one-empty-name case -> T-0109. T-0104 set
+  check, parametrize columns and a de case -> T-0110. T-0105 return-form hint -> T-0110.
+  T-0105 seed delay 10, checked-input regex, return-link selection and full-page commutes-list
+  -> T-0111. T-0105 en step-indicator wrap -> T-0107. T-0105 and T-0098 en footer
+  gap -> T-0045. T-0098 Search-button wrap -> T-0047. T-0098 1280 header width ->
+  T-0044 (parked, continue_from pending).'
+- 'Declined unless already covered elsewhere: the German ''Löschen'' wrap and the
+  uneven 360 .actions rows (the content wraps intact, as accepted for the step list).
+  Mixed-language line-group headings: the line products come from HAFAS data, so they
+  are a recorded decision, not a fix. 12-hour time inputs: headless browser locale,
+  not the app. Off-centre chips: accepted in T-0101. The T-0105 page_html rename note:
+  the commit is already merged. Visual coverage gaps of T-0078: the CSS change was
+  neutral and T-0075 rechecked today-board. Test-wording nits from T-0071, T-0072
+  and T-0078 (messages, docstring, lang in parametrize, class-token match): mark them
+  ''done in T-xxxx'' only if an existing G4 task (T-0093 to T-0099, T-0108) covers
+  them; otherwise decline them as low value with the reason.'
+- "attempt 1: reviewer said revise: This is a re-review-free first pass. The diff\
+  \ appends 17 rows to the G5 decision ledger, stays inside allowed_paths, and all\
+  \ gates pass (pytest gives 804 passed). Two problems block it. First, four rows\
+  \ give T-0098 as the source when /plan/followups.jsonl shows T-0105 raised them,\
+  \ so the record is wrong. Second, three in-scope followups from T-0103 and T-0078\
+  \ have no decision, which leaves the G5 purpose of the task incomplete. Assumption:\
+  \ I treated the file's existing practice of marking 'done' for tasks that adopted\
+  \ a followup but are not merged yet as the accepted convention.\nBlocking, fix all\
+  \ of these:\n  1. docs/followup-decisions.md: four of the new rows give the wrong\
+  \ source task. They name T-0098, but in /plan/followups.jsonl all four followups\
+  \ were raised by T-0105 (worker). The rows are \"German 'Löschen' wrap; uneven 360\
+  \ `.actions` rows\", \"Mixed-language line-group headings\", \"12-hour time inputs\
+  \ in screenshots\" and \"Off-centre chips\". T-0098 raised none of them; its only\
+  \ chip followup is the `.chip` :hover item, which already has its own row. As written,\
+  \ anyone who looks up T-0105's decisions will miss these four, and the ledger credits\
+  \ T-0098 with followups it never raised. Change the Source column of those four\
+  \ rows to T-0105.\n  2. docs/followup-decisions.md: some in-scope followups still\
+  \ have no decision. (1) T-0103 reviewer: in test_return_href_opens_line_picking_at_former_destination,\
+  \ parse the departures request JSON and assert the station id, and assert that `_ORIGIN[0]`\
+  \ is not the station queried. The task notes do not adopt this, T-0109's notes do\
+  \ not cover it (they cover only the `bodies` rename and the one-empty-name case),\
+  \ and no row was added. (2) T-0103 worker: T-0105 should screenshot the new button\
+  \ on /commutes at both widths and in both modes and languages. T-0105 did this,\
+  \ so mark it 'done | T-0105'. (3) T-0078 worker: the diff self-review was not run.\
+  \ This is informational, so decline it with a reason. The task exists so that every\
+  \ followup from these source tasks has a recorded decision (G5), and the acceptance\
+  \ greps cannot catch a missing row. Add one row for each."
+created: 2026-11-09T19:04:07+0100
+max_diff_lines: 150
+timeout_min: 30
+max_turns: 40
+status: done
+id: T-0116
+project: mein-pendel
+charter_goal: G5
+roadmap_ref: M5
+title: Record one-line decisions for the T-0071, T-0072, T-0078 and T-0103 to T-0105
+  followups not adopted by other tasks
+why: G5 requires a done or declined decision for every followup raised this run. T-0079
+  and T-0102 cover the followups up to T-0101. The followups from T-0071, T-0072,
+  T-0078 and T-0103 to T-0105 still have no recorded decision.
+acceptance:
+- test -f docs/followup-decisions.md
+- grep -q 'T-0105' docs/followup-decisions.md
+- grep -q 'T-0078' docs/followup-decisions.md
+- grep -q 'T-0072' docs/followup-decisions.md
+- grep -q 'T-0071' docs/followup-decisions.md
+- uv run pytest -q
+allowed_paths:
+- docs/followup-decisions.md
+protected_paths:
+- src/**
+- tests/**
+- Dockerfile
+- deploy/**
+- docs/CHARTER.md
+rank: 22
+prior_blocking:
+- 'docs/followup-decisions.md: four of the new rows give the wrong source task. They
+  name T-0098, but in /plan/followups.jsonl all four followups were raised by T-0105
+  (worker). The rows are "German ''Löschen'' wrap; uneven 360 `.actions` rows", "Mixed-language
+  line-group headings", "12-hour time inputs in screenshots" and "Off-centre chips".
+  T-0098 raised none of them; its only chip followup is the `.chip` :hover item, which
+  already has its own row. As written, anyone who looks up T-0105''s decisions will
+  miss these four, and the ledger credits T-0098 with followups it never raised. Change
+  the Source column of those four rows to T-0105.'
+- 'docs/followup-decisions.md: some in-scope followups still have no decision. (1)
+  T-0103 reviewer: in test_return_href_opens_line_picking_at_former_destination, parse
+  the departures request JSON and assert the station id, and assert that `_ORIGIN[0]`
+  is not the station queried. The task notes do not adopt this, T-0109''s notes do
+  not cover it (they cover only the `bodies` rename and the one-empty-name case),
+  and no row was added. (2) T-0103 worker: T-0105 should screenshot the new button
+  on /commutes at both widths and in both modes and languages. T-0105 did this, so
+  mark it ''done | T-0105''. (3) T-0078 worker: the diff self-review was not run.
+  This is informational, so decline it with a reason. The task exists so that every
+  followup from these source tasks has a recorded decision (G5), and the acceptance
+  greps cannot catch a missing row. Add one row for each.'
+saved_attempt: 5b229e9
+merged_sha: 51387cd
+merged_at: 2026-11-09T23:29:29+0100

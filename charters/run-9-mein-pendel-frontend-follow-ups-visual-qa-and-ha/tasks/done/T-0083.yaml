@@ -1,0 +1,45 @@
+depends_on:
+- T-0047
+new_tests_required: false
+attempts: 0
+notes:
+- Shoot stops-step1 and stops-step2-results at 360/1280 × light/dark × de/en (16 shots)
+  from `uv run python tests/visual_pages.py .shots/pages`. Open every one and write
+  one row per shot under a 'Re-check after T-0047 (T-0083)' heading.
+- Per row, check that exactly one step is emphasized (bold, underline and text colour
+  per the CSS; judge weight from the CSS, lesson 10), that the search label, input
+  and button stay on one row, and that there is no overflow.
+- At 360 en the step labels may wrap to a second line. Record whether the wrap is
+  clean, with no overprinting and no mid-word break. Wrapping is acceptable; file
+  a followup only if it overprints or breaks mid-word.
+- Audit only. Do not fix anything (lesson 7).
+created: 2026-11-09T14:11:25+0100
+max_diff_lines: 120
+timeout_min: 40
+max_turns: 70
+status: done
+id: T-0083
+project: mein-pendel
+charter_goal: G1
+roadmap_ref: M1
+title: Visual check of the <ol> step indicator on stops step 1 and stops step 2 results,
+  360px and 1280px, light and dark, de and en
+why: 'T-0063 turned the step indicator into an <ol> but left most combinations unscreenshotted:
+  stops step 1 at 1280, and stops step 2 at 360 in every mode and language. G1 requires
+  every page in all eight combinations after its last visual change. Run it after
+  the T-0047 search-row fix so the shots show the final stops page.'
+acceptance:
+- uv run pytest -q
+- grep -q 'T-0083' docs/visual-qa/setup-flow.md
+allowed_paths:
+- docs/visual-qa/setup-flow.md
+protected_paths:
+- docs/CHARTER.md
+- src/**
+- tests/**
+- Dockerfile
+- deploy/**
+- .github/**
+rank: 9
+merged_sha: b4b15c4
+merged_at: 2026-11-10T00:45:01+0100

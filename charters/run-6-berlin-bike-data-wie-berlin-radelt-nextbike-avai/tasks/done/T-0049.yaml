@@ -1,0 +1,67 @@
+depends_on:
+- T-0012
+- T-0042
+- T-0045
+new_tests_required: true
+attempts: 0
+notes:
+- Use create_snapshot_weather_view (src/berlinbikes/analysis/weather_join.py) and
+  the guard pattern from availability.py.
+- 'Buckets (module constants, documented in the docstring): rainy when precipitation_mm
+  >= RAIN_MM_THRESHOLD = 0.1, otherwise dry. cold when temperature_c < COLD_C_THRESHOLD
+  = 10.0, otherwise warm. Snapshots with weather_missing, or a NULL value for the
+  bucketed variable, are excluded and counted separately in the result.'
+- weather_effect(con, kind) where kind is 'rain' or 'temperature'. Reject other values
+  with ValueError. Rows are (bucket, local_hour, mean_bikes_available, empty_station_share,
+  n_snapshots, n_hours). mean_bikes_available is the per-snapshot citywide sum averaged
+  within the cell. empty_station_share is the mean over snapshots of empty installed
+  stations / installed stations. n_hours is the distinct UTC weather hours. Grouping
+  by local hour controls for the daily rhythm.
+- 'Tests: build a 14-day build_dataset(n_stations=6, snapshots_per_day=96, gap=False)
+  into tmp_path. Write WEATHER_SCHEMA Parquet in-test at {data_dir}/weather/date=YYYY-MM-DD/weather.parquet
+  (see the _write_weather_day helper in tests/test_weather_join.py), and script rain
+  in the UTC hours that contain weekday local 07:00-08:59. Known answers: rainy, local_hour
+  8 has empty_station_share = (minutes S-EMPTY-0800 is empty in hour 8, from EMPTY_WINDOW_LOCAL)
+  / 60 / 6 stations. Dry, local_hour 8 has share 0. Each bucket''s n_hours matches
+  the scripted hour count. Run the same check for temperature with the cold hours
+  scripted the same way. Add one test where a weather day is missing and its snapshots
+  are counted as excluded, and one 13-day insufficient_data test.'
+- Do not edit tests/synthetic.py or tests/conftest.py. If a known answer there is
+  wrong, stop and leave a followup.
+created: 2026-10-03T09:02:55+0200
+max_diff_lines: 400
+timeout_min: 60
+max_turns: 80
+status: done
+id: T-0049
+project: berlin-bike-data
+charter_goal: G3
+roadmap_ref: M3
+title: 'Metric: availability on rainy vs dry and cold vs warm hours, via the snapshot_weather
+  join'
+why: G3 requires availability on rainy versus dry hours and on cold versus warm hours.
+  ADR-0003 and ADR-0015 deferred this until the weather table existed. T-0045 now
+  provides the snapshot_weather UTC-hour join.
+acceptance:
+- uv run pytest -q tests/test_metric_weather.py
+- uv run pytest -q
+allowed_paths:
+- src/berlinbikes/analysis/weather_effect.py
+- tests/test_metric_weather.py
+protected_paths:
+- docs/CHARTER.md
+- LICENSE
+- README.md
+- tests/fixtures/**
+- tests/synthetic.py
+- tests/conftest.py
+- '*.sql'
+- '*.sh'
+- '*.rb'
+- analysis/**
+- nyct2010_15b/**
+- taxi_zones/**
+- data/**
+rank: 0
+merged_sha: bc53724
+merged_at: 2026-10-03T13:59:53+0200

@@ -1,0 +1,54 @@
+depends_on: []
+new_tests_required: true
+attempts: 0
+notes:
+- 'Add `format_briefing_message(commute_name: str, commute: Commute, day: datetime.date,
+  verdict: engine.Verdict, alternative: alternatives.Alternative | None, today_url:
+  str) -> str`. It returns ''<de block>\n<en block>\n<today_url>''.'
+- An empty commute_name falls back to 'Deine Verbindung' / 'Your commute', like tracker.format_disruption_message.
+  Reuse tracker._GENERIC_NAME_DE/_EN, as planned_works.py does. Take the window as
+  HH:MM–HH:MM from commute.window_bounds(day) in Europe/Berlin. Lines are sorted and
+  joined with ', '.
+- 'Unaffected: de ''Briefing {name}, {start}–{end} Uhr: Alles in Ordnung auf {lines}.''
+  and en ''Briefing {name}, {start}–{end}: All clear on {lines}.'''
+- 'Affected: de ''Briefing {name}, {start}–{end} Uhr: Gestört. {verdict.reason_de}''
+  and en ''Briefing {name}, {start}–{end}: Disrupted. {verdict.reason_en}''. When
+  alternative is not None, append '' Stattdessen: {alternative.summary_de}.'' / ''
+  Instead: {alternative.summary_en}.'''
+- 'Tests: assert the whole exact message for the all-clear, disrupted-without-alternative,
+  disrupted-with-alternative and unnamed-commute cases, plus a multi-line commute
+  where the line order is sorted. Build Verdict and Alternative directly; no HAFAS
+  fixture is needed. Give each assert a message naming the case (lesson 6).'
+created: 2026-11-10T11:17:46+0100
+max_diff_lines: 300
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0200
+project: mein-pendel
+charter_goal: G6
+roadmap_ref: M15
+title: 'Briefing message: a pure function that formats the all-clear or disrupted
+  briefing, with the alternative, in de and en'
+why: M15's briefing is a new kind of message. Unlike the existing alerts, it also
+  reports 'all clear' and names what to take instead. Keeping the formatting pure
+  makes it testable before the scheduler wiring.
+acceptance:
+- test -f src/pendel/briefing.py
+- uv run pytest -q tests/test_briefing.py
+- uv run pytest -q
+allowed_paths:
+- src/pendel/briefing.py
+- tests/test_briefing.py
+protected_paths:
+- src/pendel/migrations/**
+- tests/test_design.py
+- tests/test_web_a11y.py
+- docs/CHARTER.md
+- Dockerfile
+- deploy/**
+- pyproject.toml
+- uv.lock
+rank: 1
+merged_sha: 798acd1
+merged_at: 2026-11-10T11:23:54+0100

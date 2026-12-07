@@ -1,0 +1,62 @@
+depends_on:
+- T-0025
+new_tests_required: false
+attempts: 0
+notes:
+- 'Add two session fixtures to conftest.py: `built_empty_site` (build_site on an empty
+  data dir) and `built_synthetic_site` (build_site on synthetic_data_dir, no operator).
+  Both return the site dir, and tests treat it as read-only.'
+- Switch only the fixtures that build with default arguments and only read the output
+  (for example empty_site, synthetic_site, layout_site, methodology site_dir, i18n
+  site/synthetic_site_dir) to the shared ones. Keep separate builds for tests that
+  monkeypatch, pass an operator, write files, or inspect build_site's return value
+  or the tmp_path layout (for example test_build_site_never_writes_outside_site_dir).
+- 'Do not delete, skip or loosen any test or assertion. The number of collected tests
+  must stay the same: compare `pytest --collect-only -q | tail -1` before and after,
+  and put both numbers in the commit body.'
+- Report the full-suite wall time before and after in the commit body. Run each full
+  suite with `timeout 1800 env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q`.
+created: 2026-10-11T16:26:27+0200
+max_diff_lines: 350
+timeout_min: 90
+max_turns: 60
+status: done
+id: T-0024
+project: berlin-bike-data
+charter_goal: G3
+roadmap_ref: M3
+title: Build the empty-data and synthetic sites once per test session in conftest.py
+  and reuse them in the read-only site tests
+why: The constraints require every page to be rendered and tested in both data states.
+  The site tests take about 16 of the suite's 20 minutes because test_site_layout,
+  test_site_methodology and test_site_i18n rebuild the site in function-scoped fixtures.
+  T-0017 timed out twice on this cost. Two session-scoped fixtures keep the remaining
+  G3/G5/G4 checks within worker budgets. No assertion is weakened.
+acceptance:
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_layout.py tests/test_site_methodology.py
+  tests/test_site_i18n.py tests/test_site_map.py tests/test_site_charts.py
+- grep -q 'scope="session"' tests/conftest.py
+- test -z "$(git status --porcelain)"
+allowed_paths:
+- tests/conftest.py
+- tests/test_site_layout.py
+- tests/test_site_methodology.py
+- tests/test_site_i18n.py
+- tests/test_site_charts.py
+- tests/test_site_map.py
+- tests/test_site_article.py
+- tests/test_site_bezirk.py
+- tests/test_site_flow.py
+- tests/test_site_shortage.py
+- tests/test_site_footprint.py
+- tests/test_site_weather.py
+protected_paths:
+- src/**
+- tests/__pycache__/**
+- tests/helpers/__pycache__/**
+- tests/synthetic.py
+- Dockerfile
+- deploy/**
+rank: 1
+merged_sha: 823c091
+merged_at: 2026-10-11T17:48:32+0200

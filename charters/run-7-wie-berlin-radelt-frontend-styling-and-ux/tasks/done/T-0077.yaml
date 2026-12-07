@@ -1,0 +1,53 @@
+depends_on: []
+new_tests_required: false
+attempts: 0
+notes:
+- Only this test function (around line 323) and a collector it needs change. Leave
+  test_map_page_structure and every other test alone.
+- 'Use an HTMLParser collector that records: the text of each <label> keyed by its
+  for= attribute; the id, list and type attributes of each <input>; whether <datalist
+  id=''station-names''> exists; and the option values of <select id=''pick-hour''>,
+  plus which of them carry `selected`.'
+- 'Assert: a label exists for pick-hour and pick-search; label[''pick-search''] equals
+  i18n.t(''map.label.search'', lang) as plain text (see map.html line 40); pick-hour
+  has at least 24 options and exactly one selected option, whose value is str(MAP_DEFAULT_HOUR);
+  input pick-search has list=''station-names''; the datalist exists.'
+- Compare the ortsteil_button JSON value with STRINGS['map.ortsteil_button'][lang]
+  instead of the literal strings. Import STRINGS or t from berlinbikes.site.i18n.
+- Assert that each element exists before checking its contents (lesson 13). Break
+  one assertion locally to confirm it fails, and say so in the commit body.
+- Keep new lines under 100 characters, and do not reflow the existing long lines (lesson
+  15). Remove `re` only if nothing else in the file uses it.
+- Tests only, no visual change, so no screenshots are needed. Say so in the commit
+  body, along with the lesson-4 full-suite sentence.
+created: 2026-10-12T10:32:34+0200
+max_diff_lines: 150
+timeout_min: 60
+max_turns: 40
+status: done
+id: T-0077
+project: berlin-bike-data
+charter_goal: G4
+roadmap_ref: M4
+title: 'Map control test: check the hour picker, search field and datalist with an
+  HTMLParser, and compare labels to i18n.STRINGS instead of hard-coded copy'
+why: G4 requires a keyboard-usable, searchable select and an hour marker. tests/test_site_map.py::test_map_page_has_hour_picker_search_and_ortsteil_button
+  matches tags by exact substring ('<select id="pick-hour">', '<option value="8" selected>')
+  and hard-codes German and English copy ('Station suchen', 'Ganzen Ortsteil zeigen').
+  Lesson 15 forbids both.
+acceptance:
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_map.py
+- git diff --quiet -- src
+allowed_paths:
+- tests/test_site_map.py
+protected_paths:
+- src/**
+- tests/__pycache__/**
+- tests/helpers/**
+- tests/conftest.py
+- docs/**
+- deploy/**
+- Dockerfile
+rank: 2
+merged_sha: 7a0347e
+merged_at: 2026-10-12T10:38:48+0200

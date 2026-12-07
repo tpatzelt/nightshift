@@ -1,0 +1,50 @@
+depends_on: []
+new_tests_required: false
+attempts: 0
+notes:
+- 'Add a sort-order test where the dict order and the sorted order differ: copy the
+  fixture with pw-bau before pw-ev, or ride S3 and S5. Assert the exact key order.'
+- 'Add an open-ended Ersatzverkehr test: drop validUntil from a copy of pw-ev and
+  assert both reason_de and reason_en exactly.'
+- 'test_line_match_ignores_case_and_spaces: assert the exact key list. test_generic_summary_falls_back_to_shortened_text:
+  also assert reason_en. Add messages to the work.kind, work.line and valid_until
+  asserts and to the `== []` asserts, and make the `in keys` check in test_afternoon_work_kept_when_window_covers_it
+  an exact list.'
+- 'test_notify_new_is_per_commute: add a message to the first `== 1` and assert that
+  the fake channel received exactly two sends.'
+- 'test_db.py test_migration_0009_keeps_existing_commutes_and_notifications: assert
+  the full commute id list with a message in place of fetchall()[0], and add a message
+  to the planned_works count assert.'
+- Make tests stricter only, never looser.
+created: 2026-11-10T11:17:46+0100
+max_diff_lines: 300
+timeout_min: 45
+max_turns: 60
+status: ready
+id: T-0206
+project: mein-pendel
+charter_goal: G4
+roadmap_ref: M4
+title: 'Tighten the planned-works finder and storage tests: sort order, open-ended
+  Ersatzverkehr, exact key lists, reason_en fallback and failure messages in test_planned_works.py
+  and test_db.py'
+why: 'The T-0192 and T-0193 reviewers found planned-works tests that check less than
+  they claim: a sort that a test would not notice if removed, an untested ''ab'' wording,
+  `len()==2` in place of exact keys, missing messages and an IndexError-prone `fetchall()[0]`.'
+acceptance:
+- uv run pytest -q tests/test_planned_works.py tests/test_db.py
+- uv run pytest -q
+allowed_paths:
+- tests/test_planned_works.py
+- tests/test_db.py
+- tests/fixtures/hafas/planned/*.json
+protected_paths:
+- src/**
+- tests/test_design.py
+- tests/test_web_a11y.py
+- docs/CHARTER.md
+- Dockerfile
+- deploy/**
+- pyproject.toml
+- uv.lock
+rank: 8

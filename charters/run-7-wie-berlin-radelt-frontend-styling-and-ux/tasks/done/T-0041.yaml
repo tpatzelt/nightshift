@@ -1,0 +1,48 @@
+depends_on: []
+new_tests_required: true
+attempts: 0
+notes:
+- Add a site.css rule that sets the Leaflet zoom control links (.leaflet-bar a / .leaflet-control-zoom
+  a) to at least 2.75rem wide and tall, with a matching line-height. The rule's selector
+  must be more specific than Leaflet 1.9.4's .leaflet-touch .leaflet-bar a, for example
+  by scoping it under .map. Use only tokens and no color literals (test_no_color_literal_outside_root_blocks).
+- Extend test_touch_targets_44px, or add a test next to it, that finds this rule and
+  asserts that its min/height and width are 2.75rem. Assert that the rule exists before
+  you check its body (lesson 13).
+- Screenshots of map.html cannot show Leaflet controls, because lesson 14 strips Leaflet.
+  Say so in the commit body instead of trying to load Leaflet. Never make a live request.
+created: 2026-10-12T02:09:39+0200
+max_diff_lines: 120
+timeout_min: 45
+max_turns: 40
+status: done
+id: T-0041
+project: berlin-bike-data
+charter_goal: G5
+roadmap_ref: M5
+title: 44px touch targets for Leaflet's zoom buttons on the map page
+why: G5 requires 44px touch targets for controls. T-0034 covered nav and the map's
+  own controls but, as its worker noted, it left Leaflet's zoom +/- buttons at Leaflet's
+  default size, which is below 44px. leaflet.css is loaded in map.html's head block
+  after site.css, so a plain same-specificity rule in site.css loses.
+acceptance:
+- env PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_meta.py
+- test -z "$(git status --porcelain)"
+allowed_paths:
+- src/berlinbikes/site/static/site.css
+- tests/test_site_meta.py
+protected_paths:
+- src/berlinbikes/site/static/map.js
+- src/berlinbikes/site/templates/map.html
+- src/berlinbikes/analysis/**
+- src/berlinbikes/collector.py
+- deploy/**
+- Dockerfile
+- .github/**
+- pyproject.toml
+- uv.lock
+- '**/__pycache__/**'
+- '**/*.pyc'
+rank: 1
+merged_sha: da513b8
+merged_at: 2026-10-12T03:46:36+0200

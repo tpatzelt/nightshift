@@ -1,0 +1,90 @@
+depends_on: []
+new_tests_required: true
+attempts: 1
+notes:
+- 'A consistent layout is the goal: label on its own line, then input and button on
+  one row with a token gap, with the input taking the remaining width. Do not use
+  fixed px widths, because the 360px layout test must pass.'
+- Wrap input and button in a container only if needed, and keep id=q, name=q and the
+  label's for=q.
+- Add test_stop_search_row_keeps_input_and_button_together to tests/test_design.py.
+- Screenshot the five stops scenarios into .shots/ at 360 and 1280px, light and dark,
+  de and en. Report each one.
+- "attempt 1: reviewer said revise: The diff is small and in scope. It adds a class\
+  \ on the existing form and changes no ids, names or `for`. The CSS grid with `minmax(0,\
+  \ 1fr) auto`, a label spanning both columns and `min-width: 0` on the input stops\
+  \ the button wrapping, whatever the label length, and uses no fixed px widths. The\
+  \ hidden inputs are `display:none`, so they take no grid cells. The new test fails\
+  \ without the template class and checks element order in both languages plus the\
+  \ grid rules. Gates are green: 845 passed. I could not view screenshots myself.\
+  \ The guard refuses Read outside /work, and I am read-only, so I did not write into\
+  \ the worktree's `.shots/`. The only blocker is the process step that lesson 10\
+  \ requires: a before screenshot confirming the defect, then after shots.\nBlocking,\
+  \ fix all of these:\n  1. Worker report / visual verification: Lesson 10 requires\
+  \ every visual fix task to confirm the defect by eye in screenshots before and after\
+  \ the fix. The worker says outright 'Defect confirmed by CSS inspection, not by\
+  \ a before screenshot', so nobody has seen the reported German 1280px wrap reproduce.\
+  \ That means nobody has checked that this change fixes the wrap they actually saw.\
+  \ Fix: render the pre-fix page from main or a stash with `uv run python tests/visual_pages.py\
+  \ .shots/pages` and the real stylesheet. Screenshot stops-step1.de.html at --width\
+  \ 1280 in light and dark into .shots/, open the shots and report that the 'Suchen'\
+  \ button wraps below the input. Then render the same combinations after the fix\
+  \ and report each one, following lessons 1–3. Code changes are not needed."
+- 'attempt 1 handoff from the worker:
+
+  T-0047 done; committed. grid .stop-search'
+created: 2026-11-09T09:42:34+0100
+max_diff_lines: 200
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0047
+project: mein-pendel
+charter_goal: G1
+roadmap_ref: M1
+title: 'Fix: stop-search ''Suchen'' button wraps below the input on stops pages, 1280px,
+  light and dark, German'
+why: 'Audit T-0035: on stops-step1, stops-step1-results, stops-step1-no-results, stops-error
+  and stops-step2-results, at 1280px in light and dark and only in German, the search
+  label, input and ''Suchen'' button do not stay together and the button wraps below
+  the input. English renders on one row, so the layout depends on label length.'
+acceptance:
+- uv run pytest -q tests/test_design.py -k stop_search_row
+- uv run pytest -q tests/test_web_stops.py
+- uv run pytest -q
+allowed_paths:
+- src/pendel/static/css/style.css
+- src/pendel/templates/stops.html
+- tests/test_design.py
+- tests/test_web_stops.py
+protected_paths:
+- docs/CHARTER.md
+- Dockerfile
+- deploy/**
+- .github/**
+- pyproject.toml
+- uv.lock
+- src/pendel/migrations/**
+- src/pendel/hafas/**
+- src/pendel/notify/**
+- src/pendel/engine.py
+- src/pendel/scheduler.py
+- src/pendel/templates/impressum.html
+- src/pendel/templates/datenschutz.html
+- tests/fixtures/**
+- tests/test_web_a11y.py
+rank: 6
+prior_blocking:
+- 'Worker report / visual verification: Lesson 10 requires every visual fix task to
+  confirm the defect by eye in screenshots before and after the fix. The worker says
+  outright ''Defect confirmed by CSS inspection, not by a before screenshot'', so
+  nobody has seen the reported German 1280px wrap reproduce. That means nobody has
+  checked that this change fixes the wrap they actually saw. Fix: render the pre-fix
+  page from main or a stash with `uv run python tests/visual_pages.py .shots/pages`
+  and the real stylesheet. Screenshot stops-step1.de.html at --width 1280 in light
+  and dark into .shots/, open the shots and report that the ''Suchen'' button wraps
+  below the input. Then render the same combinations after the fix and report each
+  one, following lessons 1–3. Code changes are not needed.'
+saved_attempt: bd80bc2
+merged_sha: 2aa1884
+merged_at: 2026-11-10T00:35:26+0100

@@ -1,0 +1,80 @@
+depends_on:
+- T-0026
+- T-0025
+new_tests_required: true
+attempts: 0
+notes:
+- 'Read /plan/parked/T-0007.yaml first. Both of its reviews list concrete pitfalls.
+  Do NOT write collector_down gaps in this task: T-0028 does that.'
+- Resume on start of Collector.run(), not in __init__ (existing tests depend on a
+  fresh collector returning DUPLICATE from poll_feed). For each feed in source.feeds,
+  set _last_written[feed] = storage.latest_snapshot(source.name, FEED_TO_DATASET[feed])
+  when that is not None.
+- 'Daily feeds (FEED_INTERVALS_S == 86400: station_information, vehicle_types): if
+  the restored snapshot''s Europe/Berlin calendar date (zoneinfo.ZoneInfo(''Europe/Berlin''))
+  equals today''s Berlin date from clock.now(), do not fetch on restart. The feed
+  becomes due at the next Europe/Berlin midnight, converted to UTC. Reusing _retry_at
+  for that due time is fine as long as _effective_due still takes the max. Assumption
+  to record: ''today''s snapshot'' is judged by snapshot_ts (the feed''s last_updated),
+  not fetched_at.'
+- 'Test 1 (quick restart): run a simulated morning with the fixture-replay transport,
+  stop, and start a new Collector on the same data dir at the same simulated time
+  while the feed replays the same last_updated. Assert the restarted collector''s
+  first poll returns PollResult.UNCHANGED (this proves resume ran, not just storage
+  dedupe), there are no duplicate (source, snapshot_ts, station_id) rows, and there
+  are no gaps rows.'
+- 'Test 2 (daily skip, table-driven, source including station_information): (a) a
+  stored snapshot from today in Berlin time means no station_information request on
+  restart (assert the transport call count) and the feed''s due time is the next Berlin
+  midnight in UTC; (b) a snapshot from yesterday in Berlin time means it is fetched;
+  (c) a near-midnight case where the UTC date and the Berlin date differ, e.g. a snapshot
+  at 22:30 UTC and now at 23:10 UTC on the same UTC day (already the next Berlin day),
+  so it must be fetched.'
+- 'Test 3 (crash during write): monkeypatch os.link inside berlinbikes.storage to
+  raise during Collector.poll_feed, after the temp file exists. Assert no part-*.parquet
+  and no .tmp-* file remains for that snapshot, and that a fresh Collector on the
+  same dir then writes that snapshot normally (PollResult.WRITTEN).'
+- Share test helpers through tests/helpers/__init__.py rather than copying the StubSource/_settings
+  boilerplate, to keep the diff small.
+created: 2026-10-02T17:15:24+0200
+max_diff_lines: 400
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0027
+project: berlin-bike-data
+charter_goal: G1
+roadmap_ref: M1
+title: 'Restart resume part 1 (rework of parked T-0007): restore last-written state
+  from storage, skip daily feeds already fetched today (Berlin day), crash-during-write
+  recovery'
+why: G1's definition of done says a test must simulate a restart mid-day and prove
+  there are no duplicates and no gap. Right now a fresh Collector starts with an empty
+  _last_written, so after a restart it only avoids duplicates by accident through
+  storage's DuplicateSnapshotError. It also refetches the daily feeds on every restart.
+  T-0007 was parked after two revisions, partly because its diff hit 386/400 lines.
+  This task is the resume half. The collector_down gap half is T-0028.
+acceptance:
+- uv run pytest -q tests/test_restart.py
+- uv run pytest -q
+allowed_paths:
+- src/berlinbikes/collector.py
+- tests/test_restart.py
+- tests/helpers/__init__.py
+protected_paths:
+- docs/CHARTER.md
+- LICENSE
+- README.md
+- tests/fixtures/**
+- src/berlinbikes/storage.py
+- src/berlinbikes/schemas.py
+- '*.sql'
+- '*.sh'
+- '*.rb'
+- analysis/**
+- nyct2010_15b/**
+- taxi_zones/**
+- data/**
+rank: 0
+merged_sha: 399bc58
+merged_at: 2026-10-02T17:22:32+0200

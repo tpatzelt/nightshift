@@ -1,0 +1,61 @@
+depends_on: []
+new_tests_required: true
+attempts: 0
+notes:
+- 'Migration 0010_commute_briefing.sql: `ALTER TABLE commutes ADD COLUMN briefing_lead_min
+  INTEGER NOT NULL DEFAULT 0;` plus `CREATE TABLE briefings (id INTEGER PRIMARY KEY
+  AUTOINCREMENT, commute_id INTEGER NOT NULL REFERENCES commutes(id) ON DELETE CASCADE,
+  day TEXT NOT NULL, sent_at TEXT NOT NULL, UNIQUE (commute_id, day));` and an index
+  on commute_id. `day` is the Berlin ISO date the window starts on.'
+- 'In commute.py, add `BRIEFING_LEAD_CHOICES = (0, 45, 60, 90, 120)` and a field `briefing_lead_min:
+  int = 0` on Commute. `__post_init__` raises ValueError for a value not in the tuple.
+  0 means off.'
+- db.add_commute, update_commute and _commute_from_row (and so get_commute and list_commutes)
+  read and write briefing_lead_min. scheduler._commute_from_row and the SELECT in
+  _all_commute_rows also read it. Do not add any briefing logic to the scheduler in
+  this task.
+- Update test_db's migration-list test to the 10 files, and its 'exactly N' message
+  to match. Add a test, modelled on test_migration_0009_keeps_existing_commutes_and_notifications,
+  that applies 0001-0009, inserts a commute, then applies 0010 and asserts that the
+  commute's briefing_lead_min is 0 and that the briefings table exists and is empty.
+  Give every assert a message (lesson 6).
+- Add round-trip tests in test_db for 60 through add_commute and get_commute, and
+  for a change to 120 through update_commute. Add a test_commute test that 30 raises
+  ValueError and that every value in BRIEFING_LEAD_CHOICES is accepted.
+created: 2026-11-10T11:17:46+0100
+max_diff_lines: 300
+timeout_min: 45
+max_turns: 70
+status: done
+id: T-0199
+project: mein-pendel
+charter_goal: G6
+roadmap_ref: M15
+title: 'Briefing storage: additive migration 0010 adds commutes.briefing_lead_min
+  (default 0) and a briefings table; Commute and db round-trip the setting'
+why: M15 needs a stored per-commute briefing lead time, plus a record of which windows
+  were already briefed, so each briefing is sent once. The schema change must be additive
+  and keep existing databases working, with no briefing for existing commutes.
+acceptance:
+- test -f src/pendel/migrations/0010_commute_briefing.sql
+- uv run pytest -q tests/test_db.py tests/test_commute.py
+- uv run pytest -q
+allowed_paths:
+- src/pendel/migrations/0010_commute_briefing.sql
+- src/pendel/commute.py
+- src/pendel/db.py
+- src/pendel/scheduler.py
+- tests/test_db.py
+- tests/test_commute.py
+protected_paths:
+- src/pendel/migrations/000*.sql
+- tests/test_design.py
+- tests/test_web_a11y.py
+- docs/CHARTER.md
+- Dockerfile
+- deploy/**
+- pyproject.toml
+- uv.lock
+rank: 0
+merged_sha: a018a3c
+merged_at: 2026-11-10T11:20:55+0100

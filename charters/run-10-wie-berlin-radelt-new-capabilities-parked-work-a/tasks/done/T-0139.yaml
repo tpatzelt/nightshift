@@ -1,0 +1,59 @@
+depends_on:
+- T-0138
+new_tests_required: true
+attempts: 0
+notes:
+- 'Create src/berlinbikes/site/opendata.py with a frozen dataclass OpenTable(name,
+  columns: tuple[tuple[str, str], ...]) of (column, type) pairs, where the types are
+  ''str'', ''int'' or ''float''. Add a tuple OPEN_TABLES and a function open_tables(data_dir)
+  -> dict[str, list[tuple]] | None that returns None when the metrics are below the
+  14-day guard (MetricResult.status != ''ok'').'
+- 'Part 1 covers the index.html charts, using the same calls charts.py makes: availability_by_hour(con,
+  by=''city''), availability_by_hour(con, by=''bezirk''), net_flow_by_bezirk(con),
+  morning_shortage(con), weather_effect(con, ''rain''), weather_effect(con, ''temperature'')
+  and daily_footprint(con). Read each metric''s docstring/SQL for its row layout and
+  name the columns after it. Do not change any metric, so definitions stay as they
+  are.'
+- Round floats to 2 decimals. No column may hold a bike id. Add a test that no column
+  name contains 'bike_id' or 'vehicle_id'.
+- 'Tests: one known value per table from synthetic_data_dir, checked against the metric''s
+  own row (lesson 7 messages naming the table). Also check that the number of columns
+  equals the length of every row, and that open_tables returns None for an empty/below-guard
+  data dir. Use opendata.py names only and no i18n strings yet. The DE/EN descriptions
+  come in part 4.'
+created: 2026-11-10T21:59:02+0100
+max_diff_lines: 300
+timeout_min: 45
+max_turns: 60
+status: done
+id: T-0139
+project: berlin-bike-data
+charter_goal: G1
+roadmap_ref: M11
+title: 'Open data part 1: site/opendata.py registry and pure open_tables() for the
+  article charts'' tables'
+why: Need 5 (open data downloads) starts with a single registry that names each aggregated
+  table, its columns and their types, and returns header plus rows from the existing
+  metrics. The CSV writer, methodology schema and links all build on it.
+acceptance:
+- PYTHONDONTWRITEBYTECODE=1 uv run pytest -q tests/test_site_opendata.py
+allowed_paths:
+- src/berlinbikes/site/opendata.py
+- tests/test_site_opendata.py
+protected_paths:
+- src/berlinbikes/collector.py
+- src/berlinbikes/analysis/**
+- src/berlinbikes/site/builder.py
+- src/berlinbikes/site/templates/**
+- src/berlinbikes/site/static/**
+- tests/synthetic.py
+- tests/__pycache__/**
+- tests/helpers/__pycache__/**
+- '**/*.pyc'
+- pyproject.toml
+- uv.lock
+- Dockerfile
+- deploy/**
+- .github/**
+merged_sha: 55b2d00
+merged_at: 2026-11-10T23:04:26+0100
