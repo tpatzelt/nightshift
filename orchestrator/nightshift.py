@@ -1847,6 +1847,7 @@ def cmd_run() -> int:
     state = state_load()
     gov = Governor(cfg)
     idle_logged = 0.0
+    quiet_logged = False
 
     while True:
         try:
@@ -1878,6 +1879,22 @@ def cmd_run() -> int:
             if armed and state.get("finish_requested"):
                 finish_run(state, cfg, "finished on request")
                 continue
+
+            live_cfg = load_config()      # so the window can change without a restart
+            if not in_active_hours(live_cfg):
+                # Outside the work window nothing new starts: no task, no planner,
+                # no auditor, and no arming of the next charter (arming starts its
+                # deadline clock). A run whose deadline passed still finishes above.
+                if not quiet_logged:
+                    w = live_cfg["loop"]["active_hours"]
+                    log(f"outside active hours ({w['start']:02d}:00-{w['end']:02d}:00); "
+                        f"idling until {w['start']:02d}:00")
+                    quiet_logged = True
+                time.sleep(cfg["loop"]["idle_sleep_sec"])
+                continue
+            if quiet_logged:
+                log("active hours started; resuming")
+                quiet_logged = False
 
             if not armed:
                 # One charter ends, the next begins: this is what makes the stack a
@@ -1979,6 +1996,23 @@ def cmd_run() -> int:
                 ntfy(f"Paused after {state['other_error_streak']} consecutive loop errors.\n"
                      f"Last: {type(exc).__name__}: {exc}",
                      title="NIGHTSHIFT: loop errors", priority="urgent", tags="rotating_light")
+
+
+def in_active_hours(cfg: dict, at: "datetime | None" = None) -> bool:
+    """Whether the loop may start work now, per loop.active_hours (local time).
+
+    start > end wraps past midnight (20 -> 5 is a night window). start == end, or
+    no block at all, means always active.
+    """
+    window = cfg["loop"].get("active_hours") or {}
+    start, end = window.get("start"), window.get("end")
+    if start is None or end is None or int(start) == int(end):
+        return True
+    hour = (at or now()).hour
+    start, end = int(start), int(end)
+    if start < end:
+        return start <= hour < end
+    return hour >= start or hour < end
 
 
 def run_hours(state: dict, cfg: dict) -> int:

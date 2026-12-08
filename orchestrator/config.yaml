@@ -11,6 +11,13 @@ loop:
   # merges on the retry is the loop working as designed; only a task that gives
   # up after both attempts counts against this.
   max_consecutive_failures: 3 # parked tasks in a row, then pause and alert
+  # Work only inside this window, in the container's local time (TZ=Europe/Berlin).
+  # start > end wraps past midnight: 20 -> 5 means 20:00 to 04:59. A task still
+  # running at the end of the window finishes; nothing new starts until the next
+  # start. Set start == end, or remove the block, to work around the clock.
+  active_hours:
+    start: 20
+    end: 5
 
 models:
   # An alias tracks the newest model of that family that the pinned CLI knows about
