@@ -119,6 +119,91 @@ def check_charter(text: str) -> dict:
 
 
 # ---------------------------------------------------------------------- queue
+
+# --------------------------------------------------------------- active hours
+# A window is {"start": H, "end": H} in local hours. start > end wraps past
+# midnight (20 -> 5 is a night window); start == end means around the clock.
+# A run's own window wins over the config default (loop.active_hours).
+def check_window(window) -> dict | None:
+    """Normalise a window from a form or a file. None means "use the default"."""
+    if window in (None, "", {}):
+        return None
+    if not isinstance(window, dict):
+        raise RunError("active_hours must be {start, end} or empty")
+    try:
+        start, end = int(window.get("start")), int(window.get("end"))
+    except (TypeError, ValueError) as exc:
+        raise RunError("active_hours start and end must be whole hours") from exc
+    if not (0 <= start <= 23 and 0 <= end <= 23):
+        raise RunError("active_hours start and end must be between 0 and 23")
+    return {"start": start, "end": end}
+
+
+def effective_window(run: dict | None, cfg: dict) -> dict | None:
+    """The window in force for a run (or a queue entry): its own, else the config's."""
+    own = (run or {}).get("active_hours")
+    if own:
+        return own
+    return ((cfg or {}).get("loop") or {}).get("active_hours") or None
+
+
+def window_text(window: dict | None) -> str:
+    if not window or int(window["start"]) == int(window["end"]):
+        return "around the clock"
+    return f"{int(window['start']):02d}:00-{int(window['end']):02d}:00"
+
+
+def in_window(window: dict | None, at: datetime | None = None) -> bool:
+    if not window:
+        return True
+    start, end = int(window["start"]), int(window["end"])
+    if start == end:
+        return True
+    hour = (at or now()).hour
+    if start < end:
+        return start <= hour < end
+    return hour >= start or hour < end
+
+
+def _next_hour(t: float) -> float:
+    """Unix time of the next local top of the hour after t (DST-safe)."""
+    local = datetime.fromtimestamp(t).astimezone()
+    top = local.replace(minute=0, second=0, microsecond=0).timestamp()
+    return top + 3600 if top + 3600 > t else top + 7200
+
+
+def active_seconds(window: dict | None, start: float, end: float) -> float:
+    """Seconds between two unix times that fall inside the window."""
+    if end <= start:
+        return 0.0
+    if not window or int(window["start"]) == int(window["end"]):
+        return end - start
+    total, t = 0.0, start
+    while t < end:
+        step = min(_next_hour(t), end)
+        if in_window(window, datetime.fromtimestamp(t).astimezone()):
+            total += step - t
+        t = step
+    return total
+
+
+def deadline_ts(window: dict | None, armed: float, hours: float,
+                limit_days: int = 120) -> float | None:
+    """Unix time at which `hours` of active time since `armed` will have passed."""
+    need = hours * 3600
+    if not window or int(window["start"]) == int(window["end"]):
+        return armed + need
+    t, stop = armed, armed + limit_days * 86400
+    while t < stop:
+        step = _next_hour(t)
+        if in_window(window, datetime.fromtimestamp(t).astimezone()):
+            if step - t >= need:
+                return t + need
+            need -= step - t
+        t = step
+    return None
+
+
 def queue_list() -> list[dict]:
     """Queued charters, in the order they will run."""
     entries = []
@@ -139,7 +224,8 @@ def queue_get(qid: str) -> dict | None:
 
 
 def queue_add(*, title: str, charter_md: str, roadmap_md: str = "",
-              sources: dict | None = None, run_until_hours: int | None = None) -> dict:
+              sources: dict | None = None, run_until_hours: int | None = None,
+              active_hours: dict | None = None) -> dict:
     """Validate and enqueue a charter. Returns the stored entry."""
     declared = check_charter(charter_md)
     title = (title or "").strip() or f"Charter {now():%Y-%m-%d %H:%M}"
@@ -152,6 +238,7 @@ def queue_add(*, title: str, charter_md: str, roadmap_md: str = "",
             raise RunError("run_until_hours must be a whole number of hours") from exc
         if not 0 <= run_until_hours <= 24 * 30:
             raise RunError("run_until_hours must be between 0 (no deadline) and 720")
+    active_hours = check_window(active_hours)
 
     resolved: dict[str, dict] = {}
     for name in declared["projects"]:
@@ -174,6 +261,8 @@ def queue_add(*, title: str, charter_md: str, roadmap_md: str = "",
         "projects": resolved,
         "goals": declared["goals"],
         "run_until_hours": run_until_hours,
+        # None: the config default (loop.active_hours) at the time the run works.
+        "active_hours": active_hours,
         "created": ts(),
         "position": len(queue_list()) + 1,
         "status": "queued",
@@ -422,6 +511,7 @@ def activate_next(state: dict, *, log=_noop, notify=_noop) -> dict | None:
         "projects": entry.get("projects", {}),
         "test_cmds": {n: p.get("test_cmd", "") for n, p in declared["projects"].items()},
         "run_until_hours": entry.get("run_until_hours"),
+        "active_hours": entry.get("active_hours"),
         "armed_at": ts(),
         "charter_sha256": plan.charter_hash(),
     }

@@ -33,6 +33,12 @@ things — a queue entry and a command file — so `state.json` keeps a single w
 | `data/state/runs.json` | the ledger of finished runs |
 | `charters/run-N-<slug>/` | a finished run: charter, roadmap, tasks, decisions, digests, `usage.jsonl`, generated `RESULT.md` |
 
+Work happens only inside a run's **active hours**: local hours set per charter
+in the queue form, or the default `loop.active_hours` (20:00 to 05:00). Outside them
+the loop starts nothing new and does not arm the next charter. A run's deadline
+counts only hours inside its window, so an 18 h run working nights gets 18 working
+hours spread over two nights.
+
 A run ends when its deadline passes, when the planner has added nothing for three
 runs in a row (`runs.finish_after_idle_planner_runs`), or when **Finish run** is
 pressed. Ending a run archives it, tags each project's `agent/integration` as

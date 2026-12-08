@@ -1241,14 +1241,15 @@ def status_text(state: dict) -> str:
 
 def run_deadline_text(state: dict) -> str:
     cfg = load_config()
-    hours = run_hours(state, cfg)
-    armed_at = state.get("armed_at")
-    if not hours or not armed_at:
+    ends = run_deadline_ts(state, cfg)
+    if ends is None:
         return "none"
-    ends = datetime.fromisoformat(armed_at).timestamp() + hours * 3600
-    left = (ends - time.time()) / 3600
+    if time.time() >= ends:
+        return "passed"
+    window = runs.effective_window(runs.active_run(), cfg)
+    left = runs.active_seconds(window, time.time(), ends) / 3600
     return (f"{datetime.fromtimestamp(ends).strftime('%a %H:%M')} "
-            f"({left:.1f} h left)" if left > 0 else "passed")
+            f"({left:.1f} working h left, {runs.window_text(window)})")
 
 
 def read_usage(limit: int = 2000) -> list[dict]:
@@ -1881,14 +1882,15 @@ def cmd_run() -> int:
                 continue
 
             live_cfg = load_config()      # so the window can change without a restart
-            if not in_active_hours(live_cfg):
+            window = current_window(live_cfg, armed)
+            if not in_active_hours(live_cfg, window=window):
                 # Outside the work window nothing new starts: no task, no planner,
-                # no auditor, and no arming of the next charter (arming starts its
-                # deadline clock). A run whose deadline passed still finishes above.
+                # no auditor, and no arming of the next charter. A run whose deadline
+                # passed still finishes above. Before arming, the window is the next
+                # queued charter's, so a charter set to run by day arms by day.
                 if not quiet_logged:
-                    w = live_cfg["loop"]["active_hours"]
-                    log(f"outside active hours ({w['start']:02d}:00-{w['end']:02d}:00); "
-                        f"idling until {w['start']:02d}:00")
+                    log(f"outside active hours ({runs.window_text(window)}); "
+                        f"idling until {int(window['start']):02d}:00")
                     quiet_logged = True
                 time.sleep(cfg["loop"]["idle_sleep_sec"])
                 continue
@@ -1998,21 +2000,35 @@ def cmd_run() -> int:
                      title="NIGHTSHIFT: loop errors", priority="urgent", tags="rotating_light")
 
 
-def in_active_hours(cfg: dict, at: "datetime | None" = None) -> bool:
-    """Whether the loop may start work now, per loop.active_hours (local time).
+def current_window(cfg: dict, armed: bool) -> "dict | None":
+    """The active-hours window in force: the active run's, or - before arming -
+    the next queued charter's, else the config default."""
+    if armed:
+        run = runs.active_run()
+    else:
+        queue = runs.queue_list()
+        run = queue[0] if queue else None
+    return runs.effective_window(run, cfg)
 
-    start > end wraps past midnight (20 -> 5 is a night window). start == end, or
-    no block at all, means always active.
-    """
-    window = cfg["loop"].get("active_hours") or {}
-    start, end = window.get("start"), window.get("end")
-    if start is None or end is None or int(start) == int(end):
-        return True
-    hour = (at or now()).hour
-    start, end = int(start), int(end)
-    if start < end:
-        return start <= hour < end
-    return hour >= start or hour < end
+
+def in_active_hours(cfg: dict, at: "datetime | None" = None,
+                    window: "dict | None" = None) -> bool:
+    """Whether the loop may start work now. `window` overrides the config's
+    loop.active_hours; start > end wraps past midnight, start == end is always."""
+    if window is None:
+        window = runs.effective_window(None, cfg)
+    return runs.in_window(window, at)
+
+
+def run_deadline_ts(state: dict, cfg: dict) -> "float | None":
+    """When the run's deadline falls. Only hours inside its active-hours window
+    count, so an 18 h run working 20:00-05:00 gets 18 working hours."""
+    hours = run_hours(state, cfg)
+    armed_at = state.get("armed_at")
+    if not hours or not armed_at:
+        return None
+    window = runs.effective_window(runs.active_run(), cfg)
+    return runs.deadline_ts(window, datetime.fromisoformat(armed_at).timestamp(), hours)
 
 
 def run_hours(state: dict, cfg: dict) -> int:
@@ -2024,11 +2040,8 @@ def run_hours(state: dict, cfg: dict) -> int:
 
 
 def deadline_reached(state: dict, cfg: dict) -> bool:
-    hours = run_hours(state, cfg)
-    armed_at = state.get("armed_at")
-    if not hours or not armed_at:
-        return False
-    return time.time() >= datetime.fromisoformat(armed_at).timestamp() + hours * 3600
+    ends = run_deadline_ts(state, cfg)
+    return ends is not None and time.time() >= ends
 
 
 def finish_run(state: dict, cfg: dict, reason: str) -> None:
@@ -2096,13 +2109,10 @@ def cmd_arm() -> int:
             "title": title, "slug": runs.slugify(title), "goals": goals,
             "projects": {name: {"source": "", "ref": "HEAD"} for name in projects},
             "test_cmds": {n: p.get("test_cmd", "") for n, p in projects.items()},
-            "run_until_hours": None, "armed_at": state["armed_at"],
+            "run_until_hours": None, "active_hours": None, "armed_at": state["armed_at"],
             "charter_sha256": state["charter_sha256"],
         }, indent=2) + "\n")
-    hours = load_config()["loop"].get("run_until_hours", 0)
-    if hours:
-        ends = datetime.fromtimestamp(time.time() + hours * 3600)
-        print(f"run deadline: {hours}h from now ({ends.strftime('%a %d %b %H:%M')})")
+    print(f"run deadline: {run_deadline_text(state)}")
     print(f"armed: goals={goals} projects={list(projects)}")
     print(f"charter sha256={state['charter_sha256']}")
     ntfy(f"Armed with goals {', '.join(goals)} across {len(projects)} project(s).",

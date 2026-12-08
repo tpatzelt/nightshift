@@ -94,9 +94,16 @@
               placeholder="uv run pytest -q must stay green."></textarea>
           </label>
 
-          <label>Run deadline <span class="sub">hours; 0 means no deadline</span>
+          <label>Run deadline <span class="sub">working hours (inside the active hours); 0 means no deadline</span>
             <input name="run_until_hours" type="number" min="0" max="720" value="48">
           </label>
+
+          <fieldset class="hours">
+            <legend>Active hours <span class="sub">local time; empty uses the default
+              (<span id="default-window">config</span>); same start and end means around the clock</span></legend>
+            <label>from <input name="active_start" type="number" min="0" max="23" placeholder="20"></label>
+            <label>until <input name="active_end" type="number" min="0" max="23" placeholder="5"></label>
+          </fieldset>
 
           <details class="preview">
             <summary>Charter markdown</summary>
