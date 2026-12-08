@@ -244,5 +244,20 @@ check("more turns than the limit counts without the subtype",
 check("a normal run has no stop reason", raw(0, {"num_turns": 20}).stop_reason(), None)
 check("a timeout's stop reason", timed.stop_reason(), "timed out")
 
+print("\n--- active hours ---")
+from datetime import datetime as _dt
+def _at(h):
+    return _dt(2026, 12, 8, h, 30)
+night = {"loop": {"active_hours": {"start": 20, "end": 5}}}
+for h, want in [(19, False), (20, True), (23, True), (0, True), (4, True), (5, False), (12, False)]:
+    check(f"night window 20-5 at {h:02d}:30 -> {want}", ns.in_active_hours(night, _at(h)), want)
+day = {"loop": {"active_hours": {"start": 9, "end": 17}}}
+check("day window 9-17 at 08:30 is off", ns.in_active_hours(day, _at(8)), False)
+check("day window 9-17 at 09:30 is on", ns.in_active_hours(day, _at(9)), True)
+check("day window 9-17 at 17:30 is off", ns.in_active_hours(day, _at(17)), False)
+check("no block means always on", ns.in_active_hours({"loop": {}}, _at(12)), True)
+check("start == end means always on",
+      ns.in_active_hours({"loop": {"active_hours": {"start": 0, "end": 0}}}, _at(12)), True)
+
 print(f"\n{'ALL GOVERNOR TESTS PASSED' if not failures else 'FAILURES: ' + ', '.join(failures)}")
 sys.exit(1 if failures else 0)

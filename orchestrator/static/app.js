@@ -100,10 +100,18 @@ function renderHeader(d) {
   }
 }
 
+function windowText(w) {
+  if (!w || Number(w.start) === Number(w.end)) return "around the clock";
+  const p = (n) => String(n).padStart(2, "0");
+  return `${p(w.start)}:00-${p(w.end)}:00`;
+}
+
 /* ------------------------------------------------------------------ tiles */
 function renderTiles(d) {
   const s = d.stats;
   const dl = d.deadline || {};
+  const dw = $("#default-window");
+  if (dw && d.default_window !== undefined) dw.textContent = windowText(d.default_window);
   const hb = d.health.heartbeat_min;
   const tiles = [
     ["merged", s.merges, `${s.tasks.backlog} in backlog`],
@@ -112,7 +120,9 @@ function renderTiles(d) {
     ["spend", money(s.cost_usd), `${s.agent_runs} agent runs`],
     ["deadline", dl.hours_left === null || dl.hours_left === undefined
       ? (dl.hours ? "—" : "none")
-      : `${dl.hours_left}h`, dl.ends ? dl.ends.replace("T", " ") : "no deadline",
+      : `${dl.hours_left}h`,
+      `${dl.ends ? dl.ends.replace("T", " ") : "no deadline"} · ${dl.window_text || ""}`
+        + (dl.working_now === false ? " (idle now)" : ""),
       dl.hours_left !== null && dl.hours_left !== undefined && dl.hours_left < 4 ? "warn" : ""],
     ["queued", d.queue.length, d.queue.length ? short(d.queue[0].title, 26) : "nothing waiting"],
     ["heartbeat", hb === null ? "—" : `${hb}m`, "since last progress",
@@ -236,6 +246,7 @@ function renderQueue(d) {
       el("div", { class: "m" },
         `${(q.goals || []).join(" ")} · ${Object.keys(q.projects || {}).join(", ")} · `,
         q.run_until_hours ? `${q.run_until_hours}h · ` : "no deadline · ",
+        q.active_hours ? `${windowText(q.active_hours)} · ` : "default hours · ",
         `queued ${ago(q.created)}`)),
     d.read_only ? null : el("div", { class: "acts" },
       el("button", { class: "ghost", title: "move up",
@@ -382,6 +393,14 @@ async function submitCharter(validateOnly) {
       title: f.title, charter_md: charter, sources,
       run_until_hours: Number(f.run_until_hours || 0),
     };
+    const hasStart = f.active_start !== "" && f.active_start !== undefined;
+    const hasEnd = f.active_end !== "" && f.active_end !== undefined;
+    if (hasStart !== hasEnd) {
+      throw new Error("Give both active-hours fields, or leave both empty for the default.");
+    }
+    if (hasStart) {
+      body.active_hours = { start: Number(f.active_start), end: Number(f.active_end) };
+    }
     const res = await api("queue", { method: "POST", body: JSON.stringify(body) });
     msg.className = "msg ok";
     msg.textContent = `Queued "${res.queued.title}" at position ${res.queued.position}.`;

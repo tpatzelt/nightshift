@@ -209,18 +209,28 @@ def disk_free_gb() -> float:
 
 
 def deadline_info(state: dict, run: dict) -> dict:
+    """Only hours inside the run's active-hours window count toward its deadline."""
+    cfg = config()
+    window = runs.effective_window(run, cfg)
+    base = {"window": window, "window_text": runs.window_text(window),
+            "working_now": runs.in_window(window)}
     hours = run.get("run_until_hours")
     if hours is None:
-        hours = (config().get("loop", {}) or {}).get("run_until_hours", 0)
+        hours = (cfg.get("loop", {}) or {}).get("run_until_hours", 0)
     armed_at = state.get("armed_at")
     if not hours or not armed_at:
-        return {"hours": hours or 0, "ends": None, "hours_left": None}
+        return {**base, "hours": hours or 0, "ends": None, "hours_left": None}
     try:
-        ends = datetime.fromisoformat(armed_at).timestamp() + float(hours) * 3600
+        ends = runs.deadline_ts(window, datetime.fromisoformat(armed_at).timestamp(),
+                                float(hours))
     except ValueError:
-        return {"hours": hours, "ends": None, "hours_left": None}
-    return {"hours": hours, "ends": datetime.fromtimestamp(ends).isoformat(timespec="minutes"),
-            "hours_left": round((ends - time.time()) / 3600, 1)}
+        ends = None
+    if ends is None:
+        return {**base, "hours": hours, "ends": None, "hours_left": None}
+    left = runs.active_seconds(window, time.time(), ends) / 3600
+    return {**base, "hours": hours,
+            "ends": datetime.fromtimestamp(ends).isoformat(timespec="minutes"),
+            "hours_left": round(left, 1)}
 
 
 def latest_digest() -> dict | None:
@@ -278,6 +288,7 @@ def overview() -> dict:
         "armed": bool(plan.CHARTER.exists() and state.get("charter_sha256")),
         "run": run,
         "deadline": deadline_info(state, run),
+        "default_window": runs.effective_window(None, config()),
         "goals": charter_goal_texts(),
         "state": {k: state.get(k) for k in
                   ("paused", "pause_reason", "current_task", "consecutive_failures",
@@ -472,7 +483,8 @@ class Handler(BaseHTTPRequestHandler):
                 charter_md=payload.get("charter_md", ""),
                 roadmap_md=payload.get("roadmap_md", "") or "",
                 sources=payload.get("sources") or {},
-                run_until_hours=payload.get("run_until_hours"))
+                run_until_hours=payload.get("run_until_hours"),
+                active_hours=payload.get("active_hours"))
             print(f"{ts()} [web] queued charter {entry['id']}: {entry['title']}",
                   flush=True)
             return self.json({"queued": {k: v for k, v in entry.items()

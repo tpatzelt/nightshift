@@ -121,6 +121,39 @@ check("queue can be reordered",
 runs.queue_remove(second["id"])
 check("queue entry can be removed", [e["id"] for e in runs.queue_list()] == [entry["id"]])
 
+# -------------------------------------------------------------- active hours
+from datetime import datetime as _dt
+night = {"start": 20, "end": 5}
+check("a queue entry without hours uses the default", entry["active_hours"] is None)
+own = runs.queue_add(title="Day run", charter_md=CHARTER,
+                     sources={"toy": {"source": str(source)}},
+                     active_hours={"start": "9", "end": "17"})
+check("a queue entry keeps its own hours", own["active_hours"] == {"start": 9, "end": 17})
+runs.queue_remove(own["id"])
+raises("hours past 23 are refused",
+       lambda: runs.check_window({"start": 20, "end": 24}), "between 0 and 23")
+raises("a half-given window is refused",
+       lambda: runs.check_window({"start": 20}), "whole hours")
+cfg = {"loop": {"active_hours": night}}
+check("a run's own window wins", runs.effective_window({"active_hours": {"start": 9, "end": 17}}, cfg)
+      == {"start": 9, "end": 17})
+check("no own window falls back to the config", runs.effective_window({}, cfg) == night)
+t0 = _dt(2026, 12, 8, 10, 0).astimezone().timestamp()          # Tue 10:00, outside
+t20 = _dt(2026, 12, 8, 20, 0).astimezone().timestamp()
+check("no active time before the window opens", runs.active_seconds(night, t0, t20) == 0)
+check("a whole night is 9 hours",
+      runs.active_seconds(night, t0, t0 + 86400) == 9 * 3600)
+check("an 18 h run armed at 10:00 ends after two nights at 05:00 Thu",
+      _dt.fromtimestamp(runs.deadline_ts(night, t0, 18)) == _dt(2026, 12, 10, 5, 0))
+check("a 3 h run armed at 10:00 ends 23:00 the same day",
+      _dt.fromtimestamp(runs.deadline_ts(night, t0, 3)) == _dt(2026, 12, 8, 23, 0))
+t2330 = _dt(2026, 12, 8, 23, 30).astimezone().timestamp()
+check("a run armed mid-window counts from the arming minute",
+      _dt.fromtimestamp(runs.deadline_ts(night, t2330, 1)) == _dt(2026, 12, 9, 0, 30))
+check("around the clock is wall-clock",
+      runs.deadline_ts({"start": 0, "end": 0}, t0, 5) == t0 + 5 * 3600)
+check("no window is wall-clock", runs.deadline_ts(None, t0, 5) == t0 + 5 * 3600)
+
 raises("a clone source outside the coding root is refused",
        lambda: runs.check_source("toy", "/etc"), "must live under")
 raises("a traversal source is refused",
